@@ -3,6 +3,12 @@
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import Link from "next/link";
 import { useState } from "react";
+import {
+  STUDIO_BTN_GOLD,
+  STUDIO_BTN_PRIMARY,
+  STUDIO_INPUT,
+  StudioTopBar,
+} from "@/components/studio/StudioTopBar";
 import { PRICING } from "@/lib/constants";
 import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable";
 import { formatIndonesianDateLong, formatRupiah } from "@/lib/format";
@@ -201,247 +207,214 @@ export function ResellerClient({
   }
 
   const vaExtra = paymentMethod === "va" ? PRICING.VA_ADMIN_FEE_IDR : 0;
+  const perUnit10 = prices.WO_QUOTA_10_IDR / 10;
+  const perUnit25 = prices.WO_QUOTA_25_IDR / 25;
+  const savePct = perUnit10 > 0 ? Math.round((1 - perUnit25 / perUnit10) * 100) : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 h-15 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              ← Dashboard
-            </Link>
-            <div>
-              <div className="text-sm font-bold text-slate-900">
-                Portal Reseller &amp; Wedding Organizer
-              </div>
-              <div className="text-[11px] text-slate-500">
-                Kelola saldo kuota &amp; identitas White-Label pada footer undangan klien
-              </div>
-            </div>
-          </div>
-
-          <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold tabular-nums">
-            Saldo: {quotaBalance} Kuota
+    <div className="vowli-ui min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
+      <StudioTopBar
+        maxWidth="max-w-5xl"
+        back={{ href: "/dashboard", label: "← Dashboard" }}
+        title="Portal Wedding Organizer"
+        subtitle="Kuota klien dan identitas white-label"
+        actions={
+          <span className="vowli-num h-8 px-3 inline-flex items-center rounded-pill bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">
+            Saldo {quotaBalance} kuota
           </span>
-        </div>
-      </header>
+        }
+      />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-10 space-y-10">
         {notice && (
-          <div
-            role="status"
-            className="p-3.5 rounded-xl bg-slate-900 text-white text-xs font-medium"
-          >
+          <div role="status" className="rounded-control bg-vowli-ink text-white text-sm px-4 py-3">
             {notice}
           </div>
         )}
 
-        {/* Ringkasan Saldo & Top-Up Paket Kuota */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between gap-6">
-            <div className="space-y-1.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Saldo Kuota White-Label
+        {/* Blok A: saldo kuota + isi ulang */}
+        <section aria-labelledby="blok-kuota" className="space-y-4">
+          <h2 id="blok-kuota" className="text-xl font-bold tracking-tight">Kuota klien</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-4 rounded-card bg-vowli-ink text-white p-6 flex flex-col justify-between gap-6">
+              <div>
+                <div className="text-sm text-white/70">Saldo saat ini</div>
+                <div className="vowli-num text-5xl font-bold mt-1">{quotaBalance}</div>
+                <p className="text-sm text-white/70 mt-1">
+                  {quotaExpiresAt
+                    ? `Berlaku sampai ${formatIndonesianDateLong(quotaExpiresAt.slice(0, 10))}`
+                    : "Tiap pengisian kuota aktif selama 365 hari."}
+                </p>
               </div>
-              <div className="text-4xl font-bold tabular-nums">{quotaBalance} Kuota</div>
-              <p className="text-xs text-slate-300 pt-1">
-                {quotaExpiresAt
-                  ? `Berlaku hingga ${formatIndonesianDateLong(quotaExpiresAt.slice(0, 10))}`
-                  : "Setiap pengisian paket kuota aktif selama 365 hari."}
+              <p className="text-sm text-white/80 leading-relaxed border-t border-white/15 pt-4">
+                1 kuota mengaktifkan 1 undangan klien dengan fitur Pro dan nama brand Anda di bagian penutup.
               </p>
             </div>
-            <div className="text-[11px] text-slate-300 border-t border-slate-800 pt-3 leading-relaxed">
-              1 kuota mengaktifkan 1 undangan klien setara fitur penuh <strong>Pro 3D</strong>{" "}
-              dengan identitas brand WO Anda di bagian penutup undangan.
-            </div>
-          </div>
 
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">Isi Ulang Paket Kuota WO</h2>
-              <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod("qris")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] cursor-pointer ${
-                    paymentMethod === "qris"
-                      ? "font-semibold bg-white text-slate-900 shadow-xs"
-                      : "font-medium text-slate-600"
-                  }`}
-                >
-                  QRIS (Rp0 Admin)
-                </button>
-                {!isManualPaymentMode() && (
+            <div className="lg:col-span-8 rounded-card bg-white border border-vowli-line shadow-sm p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-base font-semibold">Isi ulang kuota</h3>
+                <div role="group" aria-label="Metode bayar" className="inline-flex p-1 rounded-pill bg-vowli-canvas gap-1">
                   <button
                     type="button"
-                    onClick={() => setPaymentMethod("va")}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] cursor-pointer ${
-                      paymentMethod === "va"
-                        ? "font-semibold bg-white text-slate-900 shadow-xs"
-                        : "font-medium text-slate-600"
-                    }`}
+                    aria-pressed={paymentMethod === "qris"}
+                    onClick={() => setPaymentMethod("qris")}
+                    className={`h-8 px-3 rounded-pill text-sm cursor-pointer ${paymentMethod === "qris" ? "bg-white font-semibold shadow-sm" : "text-vowli-muted font-medium"}`}
                   >
-                    Virtual Account (+Rp4.440)
+                    QRIS
                   </button>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="text-xs font-bold text-slate-900">Paket 10 Kuota Klien</div>
-                  <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
-                    {formatRupiah(prices.WO_QUOTA_10_IDR + vaExtra)}
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
-                    Modal {formatRupiah(Math.round(prices.WO_QUOTA_10_IDR / 10))} / undangan klien
-                  </div>
+                  {!isManualPaymentMode() && (
+                    <button
+                      type="button"
+                      aria-pressed={paymentMethod === "va"}
+                      onClick={() => setPaymentMethod("va")}
+                      className={`h-8 px-3 rounded-pill text-sm cursor-pointer ${paymentMethod === "va" ? "bg-white font-semibold shadow-sm" : "text-vowli-muted font-medium"}`}
+                    >
+                      Virtual Account (+{formatRupiah(PRICING.VA_ADMIN_FEE_IDR)})
+                    </button>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  disabled={buyingPack !== null}
-                  onClick={() => void handlePurchaseQuota("quota_10")}
-                  className="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-                >
-                  {buyingPack === "quota_10" ? "Memproses..." : "Beli 10 Kuota"}
-                </button>
               </div>
 
-              <div className="rounded-xl border-2 border-emerald-700 bg-emerald-50/40 p-4 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-bold text-slate-900">Paket 25 Kuota Klien</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                      Hemat 25%
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-control border border-vowli-line p-4 flex flex-col gap-4">
+                  <div>
+                    <div className="text-sm font-semibold">10 kuota</div>
+                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_10_IDR + vaExtra)}</div>
+                    <div className="vowli-num text-sm text-vowli-muted mt-0.5">{formatRupiah(Math.round(perUnit10))} per klien</div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={buyingPack !== null}
+                    onClick={() => void handlePurchaseQuota("quota_10")}
+                    className={`${STUDIO_BTN_PRIMARY} w-full mt-auto`}
+                  >
+                    {buyingPack === "quota_10" ? "Memproses..." : "Beli 10 kuota"}
+                  </button>
+                </div>
+
+                <div className="relative rounded-control border-2 border-vowli-gold p-4 flex flex-col gap-4">
+                  {savePct > 0 && (
+                    <span className="absolute -top-3 right-4 h-6 px-3 inline-flex items-center rounded-pill bg-vowli-gold text-white text-xs font-bold vowli-num">
+                      Hemat {savePct}%
                     </span>
+                  )}
+                  <div>
+                    <div className="text-sm font-semibold">25 kuota</div>
+                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_25_IDR + vaExtra)}</div>
+                    <div className="vowli-num text-sm text-vowli-muted mt-0.5">{formatRupiah(Math.round(perUnit25))} per klien</div>
                   </div>
-                  <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
-                    {formatRupiah(prices.WO_QUOTA_25_IDR + vaExtra)}
-                  </div>
-                  <div className="text-[11px] text-slate-600 mt-0.5">
-                    Modal {formatRupiah(Math.round(prices.WO_QUOTA_25_IDR / 25))} / undangan klien
-                  </div>
+                  <button
+                    type="button"
+                    disabled={buyingPack !== null}
+                    onClick={() => void handlePurchaseQuota("quota_25")}
+                    className={`${STUDIO_BTN_GOLD} w-full mt-auto`}
+                  >
+                    {buyingPack === "quota_25" ? "Memproses..." : "Beli 25 kuota"}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  disabled={buyingPack !== null}
-                  onClick={() => void handlePurchaseQuota("quota_25")}
-                  className="w-full py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold hover:bg-emerald-900 disabled:opacity-50 cursor-pointer"
-                >
-                  {buyingPack === "quota_25" ? "Memproses..." : "Beli 25 Kuota"}
-                </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Pengaturan Identitas White-Label */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        {/* Blok B: profil white-label + pratinjau footer */}
+        <section aria-labelledby="blok-brand" className="space-y-4">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Identitas Brand White-Label WO</h2>
-            <p className="text-xs text-slate-500">
-              Ditampilkan otomatis menggantikan watermark Vowli pada seluruh undangan klien yang
-              diaktifkan memakai kuota WO.
+            <h2 id="blok-brand" className="text-xl font-bold tracking-tight">Identitas brand</h2>
+            <p className="text-sm text-vowli-muted mt-1">
+              Tampil di penutup undangan klien yang diaktifkan dengan kuota, menggantikan penanda Vowli.
             </p>
           </div>
 
-          <form onSubmit={handleSaveBranding} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Nama Brand Wedding Organizer
-              </label>
-              <input
-                type="text"
-                required
-                value={brandName}
-                onChange={(e) => setBrandName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Kontak WhatsApp / Instagram WO
-              </label>
-              <input
-                type="text"
-                value={waNumber}
-                onChange={(e) => setWaNumber(e.target.value)}
-                placeholder="@aurelia.wedding / 0812..."
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
-              />
-            </div>
-
-            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex min-w-0 max-w-full items-center gap-3">
-                {logoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={logoUrl}
-                    alt="Logo WO"
-                    className="w-10 h-10 rounded-lg object-cover border border-slate-200"
-                  />
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form onSubmit={handleSaveBranding} className="lg:col-span-7 rounded-card bg-white border border-vowli-line shadow-sm p-6 space-y-5">
+              <div>
+                <label htmlFor="wo-brand" className="block text-xs font-semibold text-vowli-muted mb-1.5">Nama brand</label>
+                <input id="wo-brand" type="text" required value={brandName} onChange={(e) => setBrandName(e.target.value)} className={STUDIO_INPUT} />
+              </div>
+              <div>
+                <label htmlFor="wo-kontak" className="block text-xs font-semibold text-vowli-muted mb-1.5">WhatsApp atau Instagram</label>
                 <input
-                  type="file"
-                  accept="image/*"
-                  disabled={uploadingLogo}
-                  onChange={(e) => void handleUploadLogo(e.target.files?.[0])}
-                  className="w-full min-w-0 max-w-full text-xs text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700"
+                  id="wo-kontak"
+                  type="text"
+                  value={waNumber}
+                  onChange={(e) => setWaNumber(e.target.value)}
+                  placeholder="@aurelia.wedding atau 0812..."
+                  className={STUDIO_INPUT}
                 />
               </div>
-
-              <button
-                type="submit"
-                disabled={savingBrand}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-              >
-                {savingBrand ? "Menyimpan..." : "Simpan Identitas WO"}
+              <div>
+                <span className="block text-xs font-semibold text-vowli-muted mb-1.5">Logo</span>
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-control border border-dashed border-vowli-border bg-vowli-canvas flex items-center justify-center overflow-hidden shrink-0">
+                    {logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={logoUrl} alt="Logo WO" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xs text-vowli-muted">Logo</span>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingLogo}
+                    onChange={(e) => void handleUploadLogo(e.target.files?.[0])}
+                    aria-label="Unggah logo WO"
+                    className="min-w-0 max-w-full text-sm text-vowli-muted file:mr-3 file:h-9 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-vowli-canvas file:text-vowli-ink file:cursor-pointer"
+                  />
+                </div>
+                {uploadingLogo && <p className="text-sm text-vowli-muted mt-2">Mengunggah logo...</p>}
+              </div>
+              <button type="submit" disabled={savingBrand} className={STUDIO_BTN_PRIMARY}>
+                {savingBrand ? "Menyimpan..." : "Simpan identitas"}
               </button>
+            </form>
+
+            <div className="lg:col-span-5">
+              <div className="text-xs font-semibold text-vowli-muted mb-2">Pratinjau footer undangan</div>
+              <div className="rounded-card border border-vowli-border bg-vowli-ivory p-6 text-center">
+                <div className="mx-auto w-12 h-12 rounded-full border border-vowli-border bg-white overflow-hidden flex items-center justify-center">
+                  {logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={logoUrl} alt="" aria-hidden="true" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="font-editorial text-xl font-semibold text-vowli-gold-deep">{(brandName.trim()[0] || "W").toUpperCase()}</span>
+                  )}
+                </div>
+                <div className="font-editorial text-xl font-semibold mt-3">{brandName.trim() || "Nama brand Anda"}</div>
+                <div className="text-sm text-vowli-muted mt-0.5">{waNumber.trim() || "Kontak WO"}</div>
+                <div className="text-xs text-vowli-muted mt-4 pt-3 border-t border-vowli-border">Undangan ini disiapkan oleh {brandName.trim() || "brand Anda"}</div>
+              </div>
             </div>
-          </form>
+          </div>
         </section>
 
-        {/* Riwayat Mutasi Kuota (quota_ledgers) */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 className="text-sm font-bold text-slate-900">Jejak Audit Saldo Kuota (`quota_ledgers`)</h2>
-          {ledgers.length === 0 ? (
-            <p className="text-xs text-slate-500">Belum ada riwayat pembelian atau pemakaian kuota.</p>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {ledgers.map((item) => (
-                <div
-                  key={item.id}
-                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.note || item.reason}
+        {/* Riwayat kuota */}
+        <section aria-labelledby="blok-riwayat" className="space-y-4">
+          <h2 id="blok-riwayat" className="text-xl font-bold tracking-tight">Riwayat kuota</h2>
+          <div className="rounded-card bg-white border border-vowli-line shadow-sm">
+            {ledgers.length === 0 ? (
+              <p className="text-sm text-vowli-muted p-6">Belum ada pembelian atau pemakaian kuota. Isi ulang kuota di atas untuk mulai mengaktifkan undangan klien.</p>
+            ) : (
+              <ul className="divide-y divide-vowli-line">
+                {ledgers.map((item) => (
+                  <li key={item.id} className="px-6 py-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold truncate">{item.note || item.reason}</div>
+                      <div className="vowli-num text-sm text-vowli-muted">{item.created_at.slice(0, 10)}</div>
                     </div>
-                    <div className="text-[11px] text-slate-400">
-                      {item.created_at.slice(0, 10)}
+                    <div className="text-right vowli-num shrink-0">
+                      <div className={`text-sm font-bold ${item.delta > 0 ? "text-vowli-ok" : "text-vowli-ink"}`}>
+                        {item.delta > 0 ? `+${item.delta}` : item.delta} kuota
+                      </div>
+                      <div className="text-sm text-vowli-muted">Sisa {item.balance_after}</div>
                     </div>
-                  </div>
-                  <div className="text-right tabular-nums">
-                    <div
-                      className={`font-bold ${
-                        item.delta > 0 ? "text-emerald-700" : "text-slate-800"
-                      }`}
-                    >
-                      {item.delta > 0 ? `+${item.delta}` : item.delta} Kuota
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      Sisa: {item.balance_after}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       </main>
     </div>

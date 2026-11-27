@@ -3,6 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { VowliMark } from "@/components/brand/VowliLogo";
+import {
+  STUDIO_BTN_GOLD,
+  STUDIO_BTN_PRIMARY,
+  STUDIO_BTN_SECONDARY,
+  StudioTopBar,
+} from "@/components/studio/StudioTopBar";
 import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable";
 import { formatCoupleNickTitle, formatIndonesianDateLong, formatRupiah } from "@/lib/format";
 import {
@@ -67,6 +74,8 @@ export function DashboardClient({
   const [items, setItems] = useState<DashboardSummaryItem[]>(initialInvitations);
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     if (mode === "local") {
@@ -166,249 +175,280 @@ export function DashboardClient({
     router.push(`/builder/${encodeURIComponent(item.id)}?tab=8&intent=renew`);
   }
 
+
+  async function handleCopyLink(inv: DashboardSummaryItem) {
+    try {
+      await navigator.clipboard.writeText(`https://vowli.art/${inv.slug}`);
+      setCopiedId(inv.id);
+      window.setTimeout(() => setCopiedId((c) => (c === inv.id ? null : c)), 1800);
+    } catch {
+      setNotice("Tautan tidak bisa disalin otomatis. Salin manual dari alamat di kartu.");
+    }
+  }
+
   const activeCount = items.filter((i) => i.status === "active").length;
   const draftCount = items.filter((i) => i.status === "draft").length;
+  const expiredCount = items.filter((i) => i.status === "expired").length;
+  const firstName = userName.trim().split(/\s+/)[0] || "Anda";
+  const summary = [
+    activeCount ? `${activeCount} aktif` : null,
+    draftCount ? `${draftCount} draf` : null,
+    expiredCount ? `${expiredCount} kedaluwarsa` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 h-15 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/"
-              className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0"
-            >
-              V
-            </Link>
-            <div className="truncate">
-              <div className="text-sm font-bold text-slate-900 truncate">Dashboard Undangan</div>
-              <div className="text-[11px] text-slate-500 truncate">
-                {userName} · {mode === "local" ? "Mode Studio Lokal" : "Akun Terhubung"}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
+    <div className="vowli-ui min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
+      <StudioTopBar
+        title="Dashboard"
+        subtitle={mode === "local" ? "Mode Studio Lokal" : userName}
+        actions={
+          <>
             {userRole === "admin" && (
-              <Link
-                href="/admin"
-                className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
-              >
+              <Link href="/admin" className="h-9 px-3 inline-flex items-center rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937] transition-colors duration-150">
                 Panel Admin
               </Link>
             )}
             <Link
               href="/reseller"
-              className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition"
+              className="h-9 px-3 inline-flex items-center gap-1.5 rounded-control border border-vowli-line text-sm font-semibold hover:bg-white transition-colors duration-150"
             >
-              Portal WO{woQuotaBalance !== null ? ` (${woQuotaBalance})` : ""}
+              Portal WO
+              {woQuotaBalance !== null && (
+                <span className="vowli-num h-5 min-w-5 px-1.5 inline-flex items-center justify-center rounded-pill bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                  {woQuotaBalance}
+                </span>
+              )}
             </Link>
-
             {mode === "cloud" ? (
               <form action="/auth/logout" method="POST">
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="h-9 px-3 rounded-control text-sm font-semibold text-vowli-muted hover:text-vowli-ink hover:bg-white cursor-pointer transition-colors duration-150"
                 >
                   Keluar
                 </button>
               </form>
             ) : (
-              <Link
-                href="/login"
-                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-slate-400"
-              >
+              <Link href="/login" className="h-9 px-3 inline-flex items-center rounded-control border border-vowli-line text-sm font-semibold hover:bg-white">
                 Hubungkan Akun
               </Link>
             )}
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
         {mode === "local" && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
-            <div>
-              <span className="font-bold">Pratinjau Studio Lokal: </span>
-              <span>
-                Seluruh fitur 9-Tab Builder, kompresi WebP &lt; 300 KB, batas 15 foto galeri, dan
-                auto-save aktif di penyimpanan lokal browser Anda.
-              </span>
-            </div>
+          <div className="rounded-card bg-vowli-gate border border-vowli-gate-line px-4 py-3 text-sm text-amber-950">
+            <strong>Pratinjau Studio Lokal.</strong> Builder, kompresi foto, dan simpan otomatis berjalan di penyimpanan browser ini.
           </div>
         )}
 
         {notice && (
-          <div
-            role="status"
-            className="p-3.5 rounded-xl bg-slate-900 text-white text-xs font-medium flex items-center justify-between gap-3"
-          >
+          <div role="status" className="rounded-control bg-vowli-ink text-white text-sm px-4 py-3 flex items-center justify-between gap-3">
             <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              className="text-slate-300 hover:text-white cursor-pointer"
-            >
+            <button type="button" onClick={() => setNotice(null)} className="text-white/70 hover:text-white font-semibold cursor-pointer">
               Tutup
             </button>
           </div>
         )}
 
-        {/* Header Action Card */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-lg font-bold text-slate-900">Kelola Semua Undangan Anda</h1>
-            <p className="text-xs text-slate-500">
-              Buat beberapa undangan dalam satu akun, buka Studio Builder 9-Tab, atau perpanjang
-              masa aktif +1 tahun tanpa menyusun ulang.
+        {/* Header aksi tunggal */}
+        <section className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Halo, {firstName}</h1>
+            <p className="vowli-num text-sm text-vowli-muted mt-1.5">
+              {items.length === 0 ? "Belum ada undangan. Mulai dari yang pertama." : summary}
             </p>
           </div>
-
           <button
             type="button"
             disabled={creating}
             onClick={() => void handleCreateNewInvitation()}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
+            className={STUDIO_BTN_PRIMARY}
           >
             {creating ? "Menyiapkan..." : "+ Buat Undangan Baru"}
           </button>
         </section>
 
-        {/* KPI Strip */}
-        <section className="grid grid-cols-3 gap-3 sm:gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
-            <div className="text-[11px] font-medium text-slate-500">Total Undangan</div>
-            <div className="text-2xl font-bold tabular-nums text-slate-900 mt-1">
-              {items.length}
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
-            <div className="text-[11px] font-medium text-slate-500">Status Aktif (1 Tahun)</div>
-            <div className="text-2xl font-bold tabular-nums text-emerald-700 mt-1">
-              {activeCount}
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
-            <div className="text-[11px] font-medium text-slate-500">Draf Belum Dibayar</div>
-            <div className="text-2xl font-bold tabular-nums text-amber-700 mt-1">
-              {draftCount}
-            </div>
-          </div>
-        </section>
-
-        {/* Daftar Kartu Undangan */}
         {items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
-            <div className="text-sm font-bold text-slate-900">Belum ada undangan</div>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Tekan tombol <strong>+ Buat Undangan Baru</strong> di kanan atas untuk mulai menyusun
-              draf pertama Anda secara gratis.
+          <section className="rounded-card border border-dashed border-vowli-border bg-white px-6 py-14 text-center">
+            <VowliMark size={44} className="mx-auto" />
+            <h2 className="text-lg font-semibold mt-4">Undangan pertama Anda dimulai dari satu tema</h2>
+            <p className="text-sm text-vowli-muted mt-1.5 max-w-sm mx-auto">
+              Susun gratis dan lihat pratinjaunya di HP. Anda baru membayar saat siap disebar.
             </p>
-          </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
+              <button type="button" disabled={creating} onClick={() => void handleCreateNewInvitation()} className={STUDIO_BTN_PRIMARY}>
+                {creating ? "Menyiapkan..." : "Buat undangan pertama"}
+              </button>
+              <Link href="/#tema" className={STUDIO_BTN_SECONDARY}>
+                Lihat koleksi tema
+              </Link>
+            </div>
+          </section>
         ) : (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {items.map((inv) => {
               const isActive = inv.status === "active";
               const isExpired = inv.status === "expired";
-              const renewCost =
-                inv.tier === "lite" ? prices.RENEW_LITE_IDR : prices.RENEW_PRO_IDR;
+              const isDraft = inv.status === "draft";
+              const renewCost = inv.tier === "lite" ? prices.RENEW_LITE_IDR : prices.RENEW_PRO_IDR;
+              const initials = inv.title
+                .split(/\s*&\s*/)
+                .map((n) => n.trim()[0] ?? "")
+                .join(" & ");
+              const builderHref = `/builder/${encodeURIComponent(inv.id)}`;
 
               return (
-                <article
-                  key={inv.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-5 shadow-xs"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-base font-bold text-slate-900 truncate">{inv.title}</h2>
-                      <span
-                        className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                          isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : isExpired
-                              ? "bg-rose-50 text-rose-700 border-rose-200"
-                              : "bg-amber-50 text-amber-800 border-amber-200"
-                        }`}
-                      >
-                        {isActive ? "Aktif · 1 Thn" : isExpired ? "Kedaluwarsa" : "Draft"}
-                      </span>
-                    </div>
-
-                    <div className="font-mono-tabular text-xs text-slate-500 truncate">
-                      vowli.art/{inv.slug}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold uppercase">
-                        {inv.is_whitelabel ? "WO White-Label" : `Paket ${inv.tier}`}
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">
-                        {inv.theme_id}
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] text-slate-500 pt-1">
-                      {isActive && inv.expires_at ? (
-                        <>
-                          Berlaku s/d{" "}
-                          <strong className="text-slate-800">
-                            {formatIndonesianDateLong(inv.expires_at.slice(0, 10))}
-                          </strong>
-                        </>
-                      ) : isExpired ? (
-                        inv.media_purged_at
-                          ? "Masa aktif berakhir (>45 hari) — unggah ulang media setelah perpanjangan"
-                          : "Masa aktif berakhir — perpanjang dalam 45 hari agar media tetap utuh"
-                      ) : (
-                        "Generator Pesan WA & Buku Tamu terkunci hingga pembayaran selesai"
-                      )}
-                    </p>
+                <article key={inv.id} className="bg-white rounded-card border border-vowli-line shadow-sm flex flex-col overflow-hidden">
+                  <div className={`relative h-28 flex items-center justify-center bg-vowli-ivory border-b border-vowli-border ${isExpired ? "opacity-70" : ""}`}>
+                    <span className="font-editorial text-4xl font-semibold text-vowli-ink/80" aria-hidden="true">
+                      {initials}
+                    </span>
+                    <span className="absolute top-3 left-3 h-6 px-2.5 inline-flex items-center rounded-pill bg-white/90 border border-vowli-border text-xs font-semibold">
+                      {inv.is_whitelabel ? "White-Label WO" : inv.tier === "pro" ? "Pro" : "Lite"}
+                    </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-                    <Link
-                      href={`/builder/${encodeURIComponent(inv.id)}`}
-                      className="flex-1 text-center px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
-                    >
-                      Buka Builder
-                    </Link>
+                  <div className="p-5 flex flex-col gap-4 grow">
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="text-base font-semibold truncate">{inv.title}</h2>
+                        <span
+                          className={`shrink-0 h-6 px-2.5 inline-flex items-center rounded-pill text-xs font-semibold border ${
+                            isActive
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : isExpired
+                                ? "bg-gray-100 text-gray-600 border-gray-200"
+                                : "bg-vowli-gate text-amber-900 border-vowli-gate-line"
+                          }`}
+                        >
+                          {isActive ? "Aktif" : isExpired ? "Kedaluwarsa" : "Draft"}
+                        </span>
+                      </div>
 
-                    {isActive && (
-                      <Link
-                        href={`/${encodeURIComponent(inv.slug)}`}
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-50 transition"
-                      >
-                        Lihat Live
-                      </Link>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="vowli-num text-sm text-vowli-muted truncate">vowli.art/{inv.slug}</span>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyLink(inv)}
+                          className="shrink-0 h-7 px-2 rounded-field border border-vowli-line text-xs font-semibold text-vowli-muted hover:text-vowli-ink hover:border-vowli-ink cursor-pointer transition-colors duration-150"
+                          aria-label={`Salin tautan ${inv.slug}`}
+                        >
+                          {copiedId === inv.id ? "Tersalin" : "Salin"}
+                        </button>
+                      </div>
+
+                      <p className="text-sm text-vowli-muted">
+                        {isActive && inv.expires_at ? (
+                          <>
+                            Aktif sampai{" "}
+                            <strong className="vowli-num text-vowli-ink">{formatIndonesianDateLong(inv.expires_at.slice(0, 10))}</strong>
+                          </>
+                        ) : isExpired ? (
+                          inv.media_purged_at
+                            ? "Masa aktif berakhir lebih dari 45 hari lalu. Unggah ulang foto setelah memperpanjang."
+                            : "Masa aktif berakhir. Perpanjang dalam 45 hari agar foto tetap utuh."
+                        ) : (
+                          "Pesan WhatsApp dan buku tamu terbuka setelah pembayaran."
+                        )}
+                      </p>
+                    </div>
+
+                    {isExpired && (
+                      <div className="rounded-control bg-vowli-gate border border-vowli-gate-line px-3 py-2.5 text-sm text-amber-950">
+                        Perpanjang <span className="vowli-num font-semibold">{formatRupiah(renewCost)}</span> untuk 365 hari lagi.
+                      </div>
                     )}
 
-                    {isActive && inv.has_qr_checkin && inv.checkin_key && (
-                      <Link
-                        href={`/scan/${encodeURIComponent(inv.id)}?key=${encodeURIComponent(inv.checkin_key)}`}
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
-                      >
-                        Meja QR
-                      </Link>
-                    )}
+                    <div className="mt-auto pt-4 border-t border-vowli-line space-y-2">
+                      {isDraft && (
+                        <>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Link href={builderHref} className={STUDIO_BTN_PRIMARY}>
+                              Lanjutkan Edit
+                            </Link>
+                            <Link href={`${builderHref}?tab=8`} className={STUDIO_BTN_GOLD}>
+                              Aktifkan (QRIS)
+                            </Link>
+                          </div>
+                          {confirmDeleteId === inv.id ? (
+                            <div className="flex items-center justify-between gap-2 rounded-control bg-red-50 border border-red-200 px-3 py-2 text-sm">
+                              <span className="text-red-800">Hapus draf ini?</span>
+                              <span className="flex items-center gap-1.5">
+                                <button type="button" onClick={() => setConfirmDeleteId(null)} className="h-8 px-3 rounded-field text-sm font-semibold hover:bg-white cursor-pointer">
+                                  Batal
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setConfirmDeleteId(null);
+                                    void handleDeleteDraft(inv.id);
+                                  }}
+                                  className="h-8 px-3 rounded-field bg-vowli-err text-white text-sm font-semibold cursor-pointer"
+                                >
+                                  Hapus
+                                </button>
+                              </span>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(inv.id)}
+                              className="h-9 w-full rounded-field text-sm font-semibold text-vowli-err hover:bg-red-50 cursor-pointer transition-colors duration-150"
+                            >
+                              Hapus draf
+                            </button>
+                          )}
+                        </>
+                      )}
 
-                    {isActive || isExpired ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleExtendOneYear(inv)}
-                        title={`Perpanjang 365 hari (${formatRupiah(renewCost)})`}
-                        className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition cursor-pointer"
-                      >
-                        Perpanjang +1 Thn
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteDraft(inv.id)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    )}
+                      {isActive && (
+                        <>
+                          <div className="grid grid-cols-3 gap-2">
+                            <Link href={builderHref} className={`${STUDIO_BTN_PRIMARY} !px-2`}>
+                              Edit Builder
+                            </Link>
+                            <Link href={`${builderHref}?tab=8`} className={`${STUDIO_BTN_SECONDARY} !px-2`}>
+                              Sebar WA
+                            </Link>
+                            <Link href={`${builderHref}?tab=9`} className={`${STUDIO_BTN_SECONDARY} !px-2`}>
+                              Buku Tamu
+                            </Link>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <Link href={`/${encodeURIComponent(inv.slug)}`} className="h-9 inline-flex items-center text-sm font-semibold text-vowli-royal hover:underline">
+                              Lihat live
+                            </Link>
+                            {inv.has_qr_checkin && inv.checkin_key && (
+                              <Link
+                                href={`/scan/${encodeURIComponent(inv.id)}?key=${encodeURIComponent(inv.checkin_key)}`}
+                                className="h-9 inline-flex items-center text-sm font-semibold text-vowli-royal hover:underline"
+                              >
+                                Meja QR
+                              </Link>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void handleExtendOneYear(inv)}
+                              title={`Perpanjang 365 hari (${formatRupiah(renewCost)})`}
+                              className="h-9 ml-auto text-sm font-semibold text-vowli-muted hover:text-vowli-ink cursor-pointer"
+                            >
+                              Perpanjang +1 Thn
+                            </button>
+                          </div>
+                        </>
+                      )}
+
+                      {isExpired && (
+                        <button type="button" onClick={() => void handleExtendOneYear(inv)} className={`${STUDIO_BTN_GOLD} w-full`}>
+                          Aktifkan Kembali (+1 Thn)
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
