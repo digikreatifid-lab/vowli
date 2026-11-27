@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="stoneBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F1E8"/>
+      <stop offset="55%" stop-color="#E5DAC8"/>
+      <stop offset="100%" stop-color="#CBBBA2"/>
+    </linearGradient>
+    <linearGradient id="stoneLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#DDD0BC"/>
+    </linearGradient>
+    <linearGradient id="bronzeRibbon" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DFC18A"/>
+      <stop offset="50%" stop-color="#B68F52"/>
+      <stop offset="100%" stop-color="#8A6732"/>
+    </linearGradient>
+    <linearGradient id="mossLeaf" x1="32" y1="16" x2="96" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B9177"/>
+      <stop offset="100%" stop-color="#4A5E48"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#362E26" fill-opacity="0.16"/>
+
+  <!-- Sculpted Moss Pine Leaves tucked behind bow -->
+  <path d="M47 38 C34 34, 26 25, 31 18 C38 16, 48 25, 51 38 Z" fill="url(#mossLeaf)" stroke="#362E26" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M81 38 C94 34, 102 25, 97 18 C90 16, 80 25, 77 38 Z" fill="url(#mossLeaf)" stroke="#362E26" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Antique Bronze Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 36 18, 39 30 C41 39, 54 40, 64 38 Z" fill="url(#bronzeRibbon)" stroke="#362E26" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 92 18, 89 30 C87 39, 74 40, 64 38 Z" fill="url(#bronzeRibbon)" stroke="#362E26" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#stoneBox)" stroke="#362E26" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#A6957C" fill-opacity="0.4"/>
+
+  <!-- Subtle zen carved wave accent lines on box body -->
+  <path d="M28 84 Q38 79 48 84" stroke="#B5A48B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M80 92 Q90 87 100 92" stroke="#B5A48B" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Vertical Antique Bronze Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#bronzeRibbon)" stroke="#362E26" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#stoneLid)" stroke="#362E26" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Antique Bronze Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#bronzeRibbon)" stroke="#362E26" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Center Knot -->
+  <rect x="57" y="29" width="14" height="11" rx="4.5" fill="#E8CE9B" stroke="#362E26" stroke-width="2.6"/>
+
+  <!-- Subtle bronze sparkle -->
+  <path d="M107 16 L109 21 L114 23 L109 25 L107 30 L105 25 L100 23 L105 21 Z" fill="#B68F52"/>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="midnightBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#273D73"/>
+      <stop offset="55%" stop-color="#19284F"/>
+      <stop offset="100%" stop-color="#0E1730"/>
+    </linearGradient>
+    <linearGradient id="midnightLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334E8F"/>
+      <stop offset="100%" stop-color="#1D2F5E"/>
+    </linearGradient>
+    <linearGradient id="starlightGold" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2C2"/>
+      <stop offset="48%" stop-color="#E8C170"/>
+      <stop offset="100%" stop-color="#B58932"/>
+    </linearGradient>
+    <linearGradient id="celestialBow" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCEBB6"/>
+      <stop offset="55%" stop-color="#E4B861"/>
+      <stop offset="100%" stop-color="#B0812A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#070B18" fill-opacity="0.28"/>
+
+  <!-- Starlight Gold Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#celestialBow)" stroke="#0D1428" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#celestialBow)" stroke="#0D1428" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#midnightBox)" stroke="#E8C170" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#070C1B" fill-opacity="0.5"/>
+
+  <!-- Tiny constellation stars on box body -->
+  <circle cx="34" cy="72" r="1.8" fill="#F7E0A3"/>
+  <circle cx="42" cy="96" r="1.4" fill="#9FB8E3"/>
+  <circle cx="92" cy="76" r="1.6" fill="#F7E0A3"/>
+  <circle cx="86" cy="98" r="1.4" fill="#9FB8E3"/>
+
+  <!-- Vertical Starlight Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#starlightGold)" stroke="#0D1428" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#midnightLid)" stroke="#E8C170" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Vertical Starlight Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#starlightGold)" stroke="#0D1428" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Center Star Jewel Knot -->
+  <rect x="57" y="29" width="14" height="11" rx="4.5" fill="#FFF2C2" stroke="#0D1428" stroke-width="2.5"/>
+
+  <!-- Crescent Moon & Star Sparkle -->
+  <path d="M107 14 L109 19.5 L114.5 21.5 L109 23.5 L107 29 L105 23.5 L99.5 21.5 L105 19.5 Z" fill="#E8C170"/>
+  <path d="M23 16 C18 17, 15 22, 17 27 C19 31, 24 33, 28 30 C23 30, 20 26, 21 21 C21.5 19, 22 17.5, 23 16 Z" fill="#F5D993"/>
+</svg>

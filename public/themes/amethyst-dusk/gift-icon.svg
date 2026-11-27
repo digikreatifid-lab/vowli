@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="amethystBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A74C4"/>
+      <stop offset="55%" stop-color="#7E5AA6"/>
+      <stop offset="100%" stop-color="#583A7E"/>
+    </linearGradient>
+    <linearGradient id="amethystLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#AE89D6"/>
+      <stop offset="100%" stop-color="#724F9B"/>
+    </linearGradient>
+    <linearGradient id="lanternGold" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="48%" stop-color="#F0B85A"/>
+      <stop offset="100%" stop-color="#C48528"/>
+    </linearGradient>
+    <linearGradient id="sunsetRose" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5C3DA"/>
+      <stop offset="55%" stop-color="#D98CB3"/>
+      <stop offset="100%" stop-color="#B0628C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#2C1E3E" fill-opacity="0.18"/>
+
+  <!-- Sunset Rose-Mauve Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#sunsetRose)" stroke="#2C1E3E" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#sunsetRose)" stroke="#2C1E3E" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#amethystBox)" stroke="#2C1E3E" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#3B2358" fill-opacity="0.38"/>
+
+  <!-- Golden lantern corner accents -->
+  <path d="M29 66 L29 62 L33 62" stroke="#F7D58B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 66 L99 62 L95 62" stroke="#F7D58B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M29 101 L29 105 L33 105" stroke="#F7D58B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 101 L99 105 L95 105" stroke="#F7D58B" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Vertical Lantern Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#lanternGold)" stroke="#2C1E3E" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#amethystLid)" stroke="#2C1E3E" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Lantern Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#lanternGold)" stroke="#2C1E3E" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Glowing Golden Lantern Knot -->
+  <rect x="57" y="29" width="14" height="11" rx="4.5" fill="#FFE69A" stroke="#2C1E3E" stroke-width="2.6"/>
+
+  <!-- Firefly & Lantern Sparkles -->
+  <path d="M107 15 L109 20.5 L114.5 22.5 L109 24.5 L107 30 L105 24.5 L99.5 22.5 L105 20.5 Z" fill="#F0B85A"/>
+  <path d="M20 20 L21.4 24 L25.4 25.4 L21.4 26.8 L20 30.8 L18.6 26.8 L14.6 25.4 L18.6 24 Z" fill="#F0B85A"/>
+  <circle cx="96" cy="14" r="2.2" fill="#FFE8A3"/>
+</svg>

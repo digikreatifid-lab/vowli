@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tealBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F8999"/>
+      <stop offset="55%" stop-color="#2E6F7E"/>
+      <stop offset="100%" stop-color="#1E515E"/>
+    </linearGradient>
+    <linearGradient id="tealLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4B97A8"/>
+      <stop offset="100%" stop-color="#286371"/>
+    </linearGradient>
+    <linearGradient id="palaceGold" x1="54" y1="22" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2D99B"/>
+      <stop offset="48%" stop-color="#D4A857"/>
+      <stop offset="100%" stop-color="#A87D32"/>
+    </linearGradient>
+    <linearGradient id="lotusPetal" x1="40" y1="12" x2="88" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8DCEB"/>
+      <stop offset="55%" stop-color="#E3A8C7"/>
+      <stop offset="100%" stop-color="#C67BA3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#2F293B" fill-opacity="0.16"/>
+
+  <!-- Delicate Lotus Blossom Crown on top of the gift box -->
+  <!-- Outer lotus petals -->
+  <path d="M64 38 C46 38, 30 28, 34 19 C41 16, 54 25, 64 38 Z" fill="url(#lotusPetal)" stroke="#2F293B" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M64 38 C82 38, 98 28, 94 19 C87 16, 74 25, 64 38 Z" fill="url(#lotusPetal)" stroke="#2F293B" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Inner lotus petals -->
+  <path d="M64 38 C53 31, 47 17, 54 12 C60 12, 64 23, 64 38 Z" fill="#FBEAF3" stroke="#2F293B" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 38 C75 31, 81 17, 74 12 C68 12, 64 23, 64 38 Z" fill="#FBEAF3" stroke="#2F293B" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Center lotus petal -->
+  <path d="M64 10 C58 19, 58 31, 64 38 C70 31, 70 19, 64 10 Z" fill="url(#lotusPetal)" stroke="#2F293B" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#tealBox)" stroke="#2F293B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#173D47" fill-opacity="0.4"/>
+
+  <!-- Gold filigree corner accents on box body -->
+  <path d="M29 66 L29 62 L33 62" stroke="#E8C984" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 66 L99 62 L95 62" stroke="#E8C984" stroke-width="2" stroke-linecap="round"/>
+  <path d="M29 101 L29 105 L33 105" stroke="#E8C984" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 101 L99 105 L95 105" stroke="#E8C984" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Vertical Palace Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#palaceGold)" stroke="#2F293B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#tealLid)" stroke="#2F293B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Palace Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#palaceGold)" stroke="#2F293B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Gold lotus jewel center knot -->
+  <circle cx="64" cy="37" r="5.5" fill="#F2D99B" stroke="#2F293B" stroke-width="2.4"/>
+
+  <!-- Sparkle accents -->
+  <path d="M107 16 L109 21 L114 23 L109 25 L107 30 L105 25 L100 23 L105 21 Z" fill="#D4A857"/>
+  <path d="M21 22 L22.2 25.5 L25.7 26.7 L22.2 27.9 L21 31.4 L19.8 27.9 L16.3 26.7 L19.8 25.5 Z" fill="#D698B8"/>
+</svg>

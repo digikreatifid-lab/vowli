@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="cobaltBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D78F0"/>
+      <stop offset="55%" stop-color="#1A54C4"/>
+      <stop offset="100%" stop-color="#0B276B"/>
+    </linearGradient>
+    <linearGradient id="cobaltLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4898FF"/>
+      <stop offset="100%" stop-color="#1E60D5"/>
+    </linearGradient>
+    <linearGradient id="moonSilver" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#B9EEFF"/>
+      <stop offset="100%" stop-color="#69C8F0"/>
+    </linearGradient>
+    <linearGradient id="cyanBow" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0FAFF"/>
+      <stop offset="55%" stop-color="#7CE6FF"/>
+      <stop offset="100%" stop-color="#35A7E8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#050D24" fill-opacity="0.28"/>
+
+  <!-- Luminous Ice-Cyan Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#cyanBow)" stroke="#071436" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#cyanBow)" stroke="#071436" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#cobaltBox)" stroke="#7CE6FF" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#06143B" fill-opacity="0.45"/>
+
+  <!-- Glowing blue moonlight stardust dots on box body -->
+  <circle cx="34" cy="72" r="2" fill="#B9EEFF"/>
+  <circle cx="43" cy="95" r="1.4" fill="#7CE6FF"/>
+  <circle cx="93" cy="75" r="1.8" fill="#B9EEFF"/>
+  <circle cx="85" cy="98" r="1.5" fill="#7CE6FF"/>
+
+  <!-- Vertical Moonlit Silver-Cyan Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#moonSilver)" stroke="#071436" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#cobaltLid)" stroke="#7CE6FF" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Vertical Moonlit Silver-Cyan Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#moonSilver)" stroke="#071436" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Glowing Full Blue Moon Jewel Knot -->
+  <circle cx="64" cy="35" r="6.5" fill="#E8F7FF" stroke="#071436" stroke-width="2.4"/>
+
+  <!-- Moonlit Cyan Sparkles -->
+  <path d="M107 14 L109 19.5 L114.5 21.5 L109 23.5 L107 29 L105 23.5 L99.5 21.5 L105 19.5 Z" fill="#7CE6FF"/>
+  <path d="M21 19 L22.5 23.5 L27 25 L22.5 26.5 L21 31 L19.5 26.5 L15 25 L19.5 23.5 Z" fill="#B9EEFF"/>
+</svg>

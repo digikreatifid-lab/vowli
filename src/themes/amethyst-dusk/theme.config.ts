@@ -1,0 +1,57 @@
+import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
+
+/**
+ * Amethyst Dusk — taman senja ungu dengan wisteria, lentera terbang, jembatan batu,
+ * gazebo, mawar mauve, dan bingkai cermin ungu-emas. Warna dari theme-tokens.json pemilik.
+ * Punya efek lentera terbang + kunang-kunang (effects.lanterns).
+ */
+export const AMETHYST_DUSK_KIT: ThemeKit = {
+  id: "amethyst-dusk",
+  frame: "arch",
+  coverStyle: "plaque",
+  scriptTitle: "The Wedding of",
+  assets: {
+    ...kitAssetPaths("amethyst-dusk"),
+    photoFrame: "/themes/amethyst-dusk/photo-frame.webp",
+    atmChip: "/themes/amethyst-dusk/atm-chip.webp",
+    giftIcon: "/themes/amethyst-dusk/gift-icon.svg",
+    ampersand: "/themes/amethyst-dusk/ampersand.webp",
+  },
+  effects: {
+    lanterns: { glow: "#F0B85A", count: 14, fireflies: 16 },
+  },
+  // Lubang oval cermin ungu-emas di gambar cover (768×1376): x 188–580, y 329–1045.
+  coverPlaque: { aspect: 768 / 1376, left: 27, top: 28, width: 46, height: 44 },
+  // Plakat kosong melengkung di langit senja (768×1376): x 264–503, y 222–696.
+  photoFrameWindow: { aspect: 768 / 1376, left: 35.5, top: 18, width: 29, height: 31, zoom: 1.6, focusY: 0.33 },
+  palette: {
+    heading: "#4A2F6B",
+    text: "#2C1E3E",
+    muted: "#5E4E70",
+    accent: "#6B4A93",
+    primary: "#6B4A93",
+    primaryLight: "#B79BD6",
+    primaryHover: "#583A7E",
+    bgPrimary: "#F6F1FAD9",
+    bgSecondary: "#EDE4F5E6",
+    surface: "#FFFFFF",
+    bandFrom: "#3E2A5C",
+    bandTo: "#6B4A93",
+    onBand: "#FFFFFF",
+    borderDefault: "#B79BD6",
+    borderSecondary: "#E4D9EE",
+    borderAccent: "#D98CB3",
+    overlayFrom: "#1E143000",
+    overlayTo: "#1E1430D9",
+    buttonDefault: { bg: "#6B4A93", hover: "#583A7E", text: "#FFFFFF", textHover: "#FFFFFF" },
+    buttonSecondary: { bg: "#E8BFD4", hover: "#DDA9C3", text: "#2C1E3E", textHover: "#2C1E3E" },
+    buttonGradient: {
+      from: "#6B4A93",
+      to: "#B0567F",
+      hoverFrom: "#583A7E",
+      hoverTo: "#97476B",
+      text: "#FFFFFF",
+      textHover: "#FFFFFF",
+    },
+  },
+};

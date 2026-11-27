@@ -1,0 +1,226 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { trackPixel } from "@/lib/analytics/metaPixel";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+interface AuthFormProps {
+  mode: "login" | "register";
+  supabaseConfigured: boolean;
+  nextPath?: string;
+}
+
+export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: AuthFormProps) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErrorMsg(null);
+    setInfoMsg(null);
+
+    if (!supabaseConfigured) {
+      router.push(nextPath);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+
+      if (mode === "register") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { name: name.trim() || "Pasangan Vowli" },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          },
+        });
+
+        if (error) {
+          setErrorMsg(error.message);
+          return;
+        }
+
+        trackPixel("CompleteRegistration", { status: "registered" });
+
+        if (data.session) {
+          router.push(nextPath);
+          router.refresh();
+          return;
+        }
+
+        setInfoMsg(
+          "Akun berhasil dibuat. Periksa kotak masuk email Anda untuk memverifikasi tautan masuk.",
+        );
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        setErrorMsg("Email atau kata sandi belum sesuai.");
+        return;
+      }
+
+      router.push(nextPath);
+      router.refresh();
+    } catch {
+      setErrorMsg("Terjadi kendala jaringan. Silakan coba kembali.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="space-y-1.5">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
+        >
+          <span className="w-6 h-6 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center font-bold">
+            V
+          </span>
+          <span>Vowli Studio</span>
+        </Link>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 pt-2">
+          {mode === "login" ? "Masuk ke Dashboard Undangan" : "Buat Akun Pengantin / WO"}
+        </h1>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          {mode === "login"
+            ? "Lanjutkan menyunting draf, memantau RSVP tamu, atau memperpanjang masa aktif."
+            : "Susun draf undangan gratis tanpa batas waktu, bayar hanya saat siap disebarkan."}
+        </p>
+      </div>
+
+      {!supabaseConfigured && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+          <div className="font-semibold">Mode Studio Lokal Aktif</div>
+          <p className="text-[11px] text-amber-800 leading-relaxed">
+            Variabel Supabase belum diisi pada <code>.env.local</code>. Anda dapat langsung membuka
+            Dashboard &amp; Studio Builder 9-Tab menggunakan penyimpanan lokal browser.
+          </p>
+          <Link
+            href="/dashboard"
+            className="inline-block px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+          >
+            Langsung Buka Dashboard Lokal
+          </Link>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium"
+        >
+          {errorMsg}
+        </div>
+      )}
+
+      {infoMsg && (
+        <div
+          role="status"
+          className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"
+        >
+          {infoMsg}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {mode === "register" && (
+          <div>
+            <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-700 mb-1">
+              Nama Anda / Nama Brand WO
+            </label>
+            <input
+              id="auth-name"
+              type="text"
+              required={supabaseConfigured}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Wulan & Brian / Aurelia WO"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+            />
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 mb-1">
+            Alamat Email
+          </label>
+          <input
+            id="auth-email"
+            type="email"
+            required={supabaseConfigured}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="auth-password"
+            className="block text-xs font-semibold text-slate-700 mb-1"
+          >
+            Kata Sandi
+          </label>
+          <input
+            id="auth-password"
+            type="password"
+            required={supabaseConfigured}
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Minimal 6 karakter"
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
+        >
+          {loading
+            ? "Memproses..."
+            : mode === "login"
+              ? "Masuk ke Studio"
+              : "Daftar & Mulai Buat Undangan"}
+        </button>
+      </form>
+
+      <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
+        {mode === "login" ? (
+          <>
+            Belum punya akun?{" "}
+            <Link href="/register" className="font-semibold text-slate-900 underline">
+              Daftar gratis
+            </Link>
+          </>
+        ) : (
+          <>
+            Sudah punya akun?{" "}
+            <Link href="/login" className="font-semibold text-slate-900 underline">
+              Masuk di sini
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

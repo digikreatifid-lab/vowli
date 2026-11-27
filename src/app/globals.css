@@ -1,0 +1,842 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Vowli Invitation (v3.0) — Editorial & Studio Design Foundations
+   1. UI Studio (/dashboard, /builder, /reseller, /admin): Sans-serif presisi
+   2. Tema Undangan (.inv-root): Token terisolasi --theme-* & Serif Editorial
+   ========================================================================== */
+
+:root {
+  --font-studio-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-editorial-serif: "Cormorant Garamond Variable", "Cormorant Garamond", "Playfair Display",
+    Georgia, serif;
+  --font-romantic-script: "Pinyon Script", "Cormorant Garamond Variable", Georgia, serif;
+  --font-tabular-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --studio-canvas: #f4f6f9;
+  --studio-surface: #ffffff;
+  --studio-ink: #0f172a;
+  --studio-muted: #475569;
+  --studio-border: #e2e8f0;
+}
+
+html,
+body {
+  font-family: var(--font-studio-sans);
+  background-color: var(--studio-canvas);
+  color: var(--studio-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial-serif);
+}
+
+.font-script {
+  font-family: var(--font-romantic-script);
+}
+
+.font-studio {
+  font-family: var(--font-studio-sans);
+}
+
+.vowli-watercolor-blend {
+  mix-blend-mode: multiply;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-tabular-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   Scoped Invitation Theme Token Contract (--theme-*)
+   Never set on :root so theme overrides never leak into Studio Builder chrome.
+   ========================================================================== */
+.inv-root {
+  --theme-bg: #fbfaf7;
+  --theme-surface: #ffffff;
+  --theme-band-bg: #f3efe6;
+  --theme-band-ink: #1c1917;
+  --theme-ink: #1c1917;
+  --theme-muted: #57534e;
+  --theme-accent: #78593a;
+  --theme-border: #e7e0d3;
+  --theme-btn-bg: #1c1917;
+  --theme-btn-fg: #fbfaf7;
+  --theme-radius: 18px;
+  --theme-font-display: var(--font-editorial-serif);
+  --theme-font-body: var(--font-studio-sans);
+
+  background-color: var(--theme-bg);
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+}
+
+.inv-card {
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius);
+}
+
+.inv-band {
+  background-color: var(--theme-band-bg);
+  color: var(--theme-band-ink);
+}
+
+.inv-btn {
+  background-color: var(--theme-btn-bg);
+  color: var(--theme-btn-fg);
+}
+
+.inv-muted {
+  color: var(--theme-muted);
+}
+
+/* ==========================================================================
+   YouTube BGM Host 1px x 1px (Wajib tanpa display:none agar lolos iOS Safari)
+   ========================================================================== */
+.vowli-yt-bgm-host {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* ==========================================================================
+   Hardware-Accelerated CSS 3D Cover Gate & 2.5D Botanical Motion
+   HANYA menganimasikan transform dan opacity demi 60fps di WhatsApp Android.
+   ========================================================================== */
+.cover-stage {
+  perspective: 1200px;
+  overflow: hidden;
+}
+
+.cover-gate-panel {
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition:
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 550ms ease;
+}
+
+@keyframes vowliBotanicalSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.8deg);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0) rotate(1.8deg);
+  }
+}
+
+@keyframes vowliPetalDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) rotate(0deg);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  82% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(22px, 520px, 0) rotate(210deg);
+  }
+}
+
+.vowli-botanical-sway {
+  transform-origin: top center;
+  will-change: transform;
+  animation: vowliBotanicalSway 6.5s ease-in-out infinite;
+}
+
+.vowli-petal {
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: vowliPetalDrift var(--petal-dur, 11s) linear var(--petal-delay, 0s) infinite;
+}
+
+@keyframes vowliMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vowli-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: vowliMarquee 28s linear infinite;
+}
+
+.vowli-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.font-small-caps {
+  font-variant-caps: small-caps;
+}
+
+/* ==========================================================================
+   Couture Flagship Themes (Moon Navy · Midnight Emerald · Seraphine)
+   GPU-only scroll reveal, multi-tempo floral sway & starry shimmer
+   ========================================================================== */
+.vowli-couture-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.95);
+  will-change: transform, opacity;
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vowli-couture-reveal-spring {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.94);
+  will-change: transform, opacity;
+  transition:
+    opacity 680ms ease-out,
+    transform 820ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vowli-couture-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@keyframes vowliSeraphineSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.4deg) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(1.4deg) scale(1.015);
+  }
+}
+
+@keyframes vowliStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.15);
+  }
+}
+
+.vowli-seraphine-sway {
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: vowliSeraphineSway 7.2s ease-in-out infinite;
+}
+
+.vowli-star-twinkle {
+  will-change: transform, opacity;
+  animation: vowliStarTwinkle var(--twinkle-dur, 4.2s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-gate-panel {
+    transition: opacity 200ms ease;
+    transform: none !important;
+  }
+
+  .vowli-couture-reveal,
+  .vowli-couture-reveal-spring {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .vowli-botanical-sway,
+  .vowli-seraphine-sway,
+  .vowli-star-twinkle,
+  .vowli-petal,
+  .vowli-marquee-track {
+    animation: none !important;
+  }
+
+  .vowli-botanical-sway,
+  .vowli-petal {
+    opacity: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Theme Kit (src/themes/kit) — semua warna dibaca dari variabel --vk-* yang
+   di-set KitThemeStage dari theme.config.ts. Jangan isi warna di sini.
+   ========================================================================== */
+.vk-btn-gradient {
+  background-image: linear-gradient(135deg, var(--vk-btn-grad-from), var(--vk-btn-grad-to));
+  color: var(--vk-btn-grad-text);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.vk-btn-gradient:hover {
+  background-image: linear-gradient(135deg, var(--vk-btn-grad-hover-from), var(--vk-btn-grad-hover-to));
+  color: var(--vk-btn-grad-text-hover);
+  transform: translateY(-2px);
+}
+.vk-btn-default {
+  background-color: var(--vk-btn-default-bg);
+  color: var(--vk-btn-default-text);
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+.vk-btn-default:hover {
+  background-color: var(--vk-btn-default-hover);
+  color: var(--vk-btn-default-text-hover);
+  transform: translateY(-2px);
+}
+.vk-btn-secondary {
+  background-color: var(--vk-btn-secondary-bg);
+  color: var(--vk-btn-secondary-text);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.vk-btn-secondary:hover {
+  background-color: var(--vk-btn-secondary-hover);
+  color: var(--vk-btn-secondary-text-hover);
+}
+
+/* Latar seluruh halaman: tetap diam saat digulir (fallback scroll di iOS). */
+.vk-page-bg {
+  background-color: var(--vk-bg-primary);
+  background-image: var(--vk-bg-image, none);
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}
+@supports (-webkit-touch-callout: none) {
+  .vk-page-bg {
+    background-attachment: scroll;
+  }
+}
+
+/* Theme Kit — efek salju turun (ThemeKit.effects.snow). Digerakkan dengan transform
+   agar di-composite GPU; dimatikan untuk prefers-reduced-motion (diganti gambar diam). */
+.vk-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-snow > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -512px;
+  height: calc(100% + 512px);
+  background-image: var(--vk-snow-tile);
+  background-repeat: repeat;
+  will-change: transform;
+}
+.vk-snow-a {
+  background-size: 512px 512px;
+  opacity: 0.85;
+  animation: vk-snow-fall-a 16s linear infinite;
+}
+.vk-snow-b {
+  background-size: 320px 320px;
+  opacity: 0.5;
+  animation: vk-snow-fall-b 26s linear infinite;
+}
+.vk-snow[data-mode="lite"] .vk-snow-b {
+  display: none;
+}
+.vk-snow[data-mode="static"] > span {
+  display: none;
+}
+.vk-snow[data-mode="static"] {
+  background-image: var(--vk-snow-static);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.6;
+}
+@keyframes vk-snow-fall-a {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 512px, 0); }
+}
+@keyframes vk-snow-fall-b {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 320px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-snow > span {
+    animation: none;
+  }
+}
+
+/* Theme Kit — lentera terbang + kunang-kunang (ThemeKit.effects.lanterns).
+   Hanya transform/opacity yang dianimasikan; tidak dirender bila animasi dimatikan. */
+.vk-lanterns {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-lantern {
+  position: absolute;
+  bottom: 0;
+  width: var(--vk-l-size);
+  height: calc(var(--vk-l-size) * 1.3);
+  opacity: var(--vk-l-opacity);
+  animation: vk-lantern-rise var(--vk-l-dur) linear var(--vk-l-delay) infinite;
+  will-change: transform;
+}
+.vk-lantern > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 42% 42% 28% 28% / 48% 48% 22% 22%;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 72%, #fff7d6 0%, rgba(255, 247, 214, 0) 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--vk-lantern-glow) 70%, #c2541f) 0%, var(--vk-lantern-glow) 55%, #ffe39a 100%);
+  box-shadow:
+    0 0 calc(var(--vk-l-size) * 0.8) calc(var(--vk-l-size) * 0.25) color-mix(in srgb, var(--vk-lantern-glow) 60%, transparent),
+    0 0 calc(var(--vk-l-size) * 2.4) calc(var(--vk-l-size) * 0.6) color-mix(in srgb, var(--vk-lantern-glow) 22%, transparent);
+  animation:
+    vk-lantern-sway var(--vk-l-sway-dur) ease-in-out infinite alternate,
+    vk-lantern-flicker 2.6s ease-in-out infinite alternate;
+}
+.vk-firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff0b8;
+  box-shadow: 0 0 6px 2px rgba(255, 220, 130, 0.75), 0 0 14px 4px rgba(255, 200, 100, 0.3);
+  opacity: 0;
+  animation: vk-firefly var(--vk-f-dur) ease-in-out var(--vk-f-delay) infinite;
+  will-change: transform, opacity;
+}
+@keyframes vk-lantern-rise {
+  from { transform: translate3d(0, 12vh, 0) scale(1); }
+  to { transform: translate3d(0, -112vh, 0) scale(0.7); }
+}
+@keyframes vk-lantern-sway {
+  from { transform: translateX(calc(var(--vk-l-sway) * -1)) rotate(-4deg); }
+  to { transform: translateX(var(--vk-l-sway)) rotate(4deg); }
+}
+@keyframes vk-lantern-flicker {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
+}
+@keyframes vk-firefly {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  30% { opacity: 0.95; }
+  50% { transform: translate3d(var(--vk-f-dx), var(--vk-f-dy), 0); opacity: 0.25; }
+  70% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-lanterns { display: none; }
+}
+
+/* Theme Kit — langit malam: bintang berkelip + bintang jatuh (ThemeKit.effects.stars). */
+.vk-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-star {
+  position: absolute;
+  width: var(--vk-s-size);
+  height: var(--vk-s-size);
+  border-radius: 50%;
+  background: var(--vk-star-color);
+  box-shadow: 0 0 calc(var(--vk-s-size) * 2.5) calc(var(--vk-s-size) * 0.5) color-mix(in srgb, var(--vk-star-color) 55%, transparent);
+  opacity: 0.2;
+  animation: vk-star-twinkle var(--vk-s-dur) ease-in-out var(--vk-s-delay) infinite alternate;
+  will-change: opacity, transform;
+}
+.vk-star-sparkle {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.vk-star-sparkle::before,
+.vk-star-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--vk-star-color) 0 18%, transparent 19%),
+    linear-gradient(90deg, transparent 44%, var(--vk-star-color) 50%, transparent 56%),
+    linear-gradient(0deg, transparent 44%, var(--vk-star-color) 50%, transparent 56%);
+  filter: drop-shadow(0 0 3px var(--vk-star-color));
+}
+.vk-star-sparkle::after {
+  transform: rotate(45deg) scale(0.55);
+  opacity: 0.7;
+}
+.vk-shooting-star {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--vk-star-color), transparent);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--vk-star-color) 60%, transparent);
+  opacity: 0;
+  transform-origin: left center;
+  animation: vk-shooting-star var(--vk-m-dur) ease-out var(--vk-m-delay) infinite;
+  will-change: transform, opacity;
+}
+@keyframes vk-star-twinkle {
+  from { opacity: 0.15; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+@keyframes vk-shooting-star {
+  0% { opacity: 0; transform: rotate(-25deg) translateX(0); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: rotate(-25deg) translateX(-260px); }
+  100% { opacity: 0; transform: rotate(-25deg) translateX(-260px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-stars { display: none; }
+}
+
+/* Theme Kit — aurora (ThemeKit.effects.aurora): pita cahaya buram yang mengalun di atas layar.
+   Hanya transform/opacity yang dianimasikan; blur dihitung sekali per lapisan. */
+.vk-aurora {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 62vh;
+  z-index: 34;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+}
+.vk-aurora > span {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 34%;
+  border-radius: 50%;
+  filter: blur(28px);
+  will-change: transform, opacity;
+}
+.vk-aurora-a {
+  top: 6%;
+  background: linear-gradient(90deg, transparent 0%, var(--vk-au-1) 25%, var(--vk-au-2) 55%, transparent 85%);
+  animation: vk-aurora-wave-a 14s ease-in-out infinite alternate;
+}
+.vk-aurora-b {
+  top: 26%;
+  background: linear-gradient(90deg, transparent 10%, var(--vk-au-2) 40%, var(--vk-au-1) 70%, transparent 100%);
+  animation: vk-aurora-wave-b 19s ease-in-out infinite alternate;
+}
+.vk-aurora-c {
+  top: 44%;
+  height: 24%;
+  background: linear-gradient(90deg, transparent 0%, var(--vk-au-3) 35%, var(--vk-au-1) 60%, transparent 90%);
+  animation: vk-aurora-wave-a 23s ease-in-out -6s infinite alternate-reverse;
+}
+.vk-aurora[data-mode="lite"] .vk-aurora-c { display: none; }
+@keyframes vk-aurora-wave-a {
+  0% { transform: translate3d(-8%, 0, 0) rotate(-6deg) scaleY(0.8); opacity: 0.55; }
+  50% { transform: translate3d(4%, 6%, 0) rotate(-2deg) scaleY(1.2); opacity: 1; }
+  100% { transform: translate3d(10%, -2%, 0) rotate(-8deg) scaleY(0.9); opacity: 0.65; }
+}
+@keyframes vk-aurora-wave-b {
+  0% { transform: translate3d(8%, 0, 0) rotate(5deg) scaleY(1); opacity: 0.8; }
+  50% { transform: translate3d(-6%, -5%, 0) rotate(1deg) scaleY(0.75); opacity: 0.45; }
+  100% { transform: translate3d(-12%, 3%, 0) rotate(7deg) scaleY(1.15); opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-aurora { display: none; }
+}
+
+/* Theme Kit — kupu-kupu bercahaya (ThemeKit.effects.butterflies). */
+.vk-butterflies {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-bf-path {
+  position: absolute;
+  animation: var(--vk-bf-dur) ease-in-out var(--vk-bf-delay) infinite alternate;
+  will-change: transform;
+}
+.vk-bf-path-a { animation-name: vk-bf-path-a; }
+.vk-bf-path-b { animation-name: vk-bf-path-b; }
+.vk-bf-path-c { animation-name: vk-bf-path-c; }
+.vk-bf {
+  position: relative;
+  display: block;
+  width: var(--vk-bf-size);
+  height: calc(var(--vk-bf-size) * 0.8);
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 0 5px var(--vk-bf-color)) drop-shadow(0 0 12px color-mix(in srgb, var(--vk-bf-color) 55%, transparent));
+}
+.vk-bf::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 1.5px;
+  height: 66%;
+  margin-left: -0.75px;
+  border-radius: 2px;
+  background: #ffffff;
+  opacity: 0.75;
+  z-index: 1;
+}
+.vk-bf-wing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 100% 50%;
+  animation: vk-bf-flap var(--vk-bf-flap) ease-in-out infinite alternate;
+}
+.vk-bf-right {
+  left: 50%;
+  transform-origin: 0% 50%;
+}
+.vk-bf-wing::before,
+.vk-bf-wing::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  background: radial-gradient(ellipse at 100% 70%, #ffffff 0%, color-mix(in srgb, var(--vk-bf-color) 60%, #ffffff) 22%, var(--vk-bf-color) 58%, color-mix(in srgb, var(--vk-bf-color) 35%, transparent) 100%);
+  opacity: 0.9;
+}
+/* sayap atas: besar, membulat ke luar-atas */
+.vk-bf-wing::before {
+  top: 0;
+  width: 100%;
+  height: 62%;
+  border-radius: 95% 8% 25% 70% / 90% 10% 40% 60%;
+}
+/* sayap bawah: lebih kecil, dekat badan */
+.vk-bf-wing::after {
+  bottom: 2%;
+  width: 74%;
+  height: 46%;
+  border-radius: 30% 10% 70% 90% / 30% 10% 80% 80%;
+}
+.vk-bf-right::before,
+.vk-bf-right::after {
+  right: auto;
+  left: 0;
+  background: radial-gradient(ellipse at 0% 70%, #ffffff 0%, color-mix(in srgb, var(--vk-bf-color) 60%, #ffffff) 22%, var(--vk-bf-color) 58%, color-mix(in srgb, var(--vk-bf-color) 35%, transparent) 100%);
+}
+.vk-bf-right::before { border-radius: 8% 95% 70% 25% / 10% 90% 60% 40%; }
+.vk-bf-right::after { border-radius: 10% 30% 90% 70% / 10% 30% 80% 80%; }
+@keyframes vk-bf-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.22); }
+}
+@keyframes vk-bf-path-a {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(18vw, -9vh, 0); }
+  50% { transform: translate3d(6vw, -20vh, 0); }
+  75% { transform: translate3d(-14vw, -11vh, 0); }
+  100% { transform: translate3d(-6vw, 6vh, 0); }
+}
+@keyframes vk-bf-path-b {
+  0% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(-20vw, 8vh, 0); }
+  60% { transform: translate3d(-8vw, 22vh, 0); }
+  100% { transform: translate3d(16vw, 12vh, 0); }
+}
+@keyframes vk-bf-path-c {
+  0% { transform: translate3d(0, 0, 0); }
+  35% { transform: translate3d(12vw, 14vh, 0); }
+  70% { transform: translate3d(24vw, -6vh, 0); }
+  100% { transform: translate3d(4vw, -18vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-butterflies { display: none; }
+}
+
+/* Theme Kit — kelopak bunga berguguran (ThemeKit.effects.petals). */
+.vk-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-petal-fall {
+  position: absolute;
+  top: -24px;
+  animation: vk-petal-fall var(--vk-p-dur) linear var(--vk-p-delay) infinite;
+  will-change: transform;
+}
+.vk-petal {
+  display: block;
+  width: var(--vk-p-size);
+  height: calc(var(--vk-p-size) * 0.8);
+  border-radius: 100% 0 100% 0 / 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffffff 0%, var(--vk-p-color) 55%, color-mix(in srgb, var(--vk-p-color) 80%, #8a6b4a) 100%);
+  box-shadow: 0 1px 3px rgba(80, 60, 40, 0.32);
+  opacity: 0.9;
+  animation: vk-petal-spin var(--vk-p-spin) ease-in-out infinite alternate;
+}
+@keyframes vk-petal-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(calc(var(--vk-p-drift) * 0.5), 27vh, 0); }
+  50% { transform: translate3d(calc(var(--vk-p-drift) * -0.3), 54vh, 0); }
+  75% { transform: translate3d(var(--vk-p-drift), 81vh, 0); }
+  100% { transform: translate3d(calc(var(--vk-p-drift) * 0.4), 110vh, 0); }
+}
+@keyframes vk-petal-spin {
+  0% { transform: rotate(-30deg) scaleX(1); }
+  50% { transform: rotate(60deg) scaleX(0.45); }
+  100% { transform: rotate(160deg) scaleX(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-petals { display: none; }
+}
+
+/* Theme Kit — daun maple berguguran (ThemeKit.effects.leaves), memakai .vk-petals. */
+.vk-leaves .vk-petal-fall {
+  filter: drop-shadow(0 1px 2px rgba(70, 30, 20, 0.35));
+}
+.vk-petal.vk-leaf {
+  height: var(--vk-p-size);
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0.92;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--vk-p-color) 70%, #ffe7b0) 0%, var(--vk-p-color) 55%, color-mix(in srgb, var(--vk-p-color) 75%, #4a1a10) 100%);
+  clip-path: polygon(50% 0%, 58% 20%, 72% 12%, 68% 35%, 90% 28%, 82% 48%, 100% 52%, 78% 66%, 82% 78%, 60% 72%, 53% 100%, 47% 100%, 40% 72%, 18% 78%, 22% 66%, 0% 52%, 18% 48%, 10% 28%, 32% 35%, 28% 12%, 42% 20%);
+}
+
+/* Theme Kit — kabut tipis bergerak di bawah layar (ThemeKit.effects.mist). */
+.vk-mist {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38vh;
+  z-index: 34;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 35%, transparent 100%);
+}
+.vk-mist span {
+  position: absolute;
+  bottom: -10%;
+  left: -50%;
+  width: 200%;
+  height: 90%;
+  background:
+    radial-gradient(ellipse 22% 45% at 15% 70%, var(--vk-mist) 0%, transparent 70%),
+    radial-gradient(ellipse 26% 40% at 45% 80%, var(--vk-mist) 0%, transparent 70%),
+    radial-gradient(ellipse 20% 50% at 72% 65%, var(--vk-mist) 0%, transparent 70%),
+    radial-gradient(ellipse 24% 42% at 92% 78%, var(--vk-mist) 0%, transparent 70%);
+  opacity: 0.32;
+  will-change: transform;
+}
+.vk-mist .vk-mist-a { animation: vk-mist-drift 46s ease-in-out infinite alternate; }
+.vk-mist .vk-mist-b { animation: vk-mist-drift 64s ease-in-out -20s infinite alternate-reverse; bottom: 5%; opacity: 0.22; }
+.vk-mist[data-mode="lite"] .vk-mist-b { display: none; }
+@keyframes vk-mist-drift {
+  0% { transform: translate3d(-8%, 0, 0); }
+  100% { transform: translate3d(12%, -4%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-mist { display: none; }
+}
+
+/* Theme Kit — butiran cahaya melayang naik (ThemeKit.effects.motes). */
+.vk-motes {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vk-mote {
+  position: absolute;
+  bottom: -12px;
+  width: var(--vk-m-size);
+  height: var(--vk-m-size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf5 0%, var(--vk-mote) 45%, transparent 75%);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--vk-mote) 70%, transparent);
+  animation:
+    vk-mote-rise var(--vk-m-dur) linear var(--vk-m-delay) infinite,
+    vk-mote-pulse var(--vk-m-pulse) ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes vk-mote-rise {
+  0% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(var(--vk-m-drift), -36vh, 0); }
+  66% { transform: translate3d(calc(var(--vk-m-drift) * -0.6), -72vh, 0); }
+  100% { transform: translate3d(calc(var(--vk-m-drift) * 0.3), -108vh, 0); }
+}
+@keyframes vk-mote-pulse {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-motes { display: none; }
+}
+
+/* Theme Kit — transisi buka undangan (sampul 1 dtk): tirai cahaya + isi muncul perlahan. */
+.vk-gate-veil {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 50%, color-mix(in srgb, var(--vk-bg-primary) 92%, #ffffff) 0%, var(--vk-bg-primary) 70%);
+  opacity: 0;
+  transition: opacity 650ms ease-in 350ms;
+}
+.vk-gate-veil[data-active="true"] {
+  opacity: 1;
+}
+.vk-body-enter {
+  animation: vk-body-fade 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vk-body-enter > div > section:first-of-type {
+  animation: vk-body-rise 1100ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+@keyframes vk-body-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes vk-body-rise {
+  0% { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.985); filter: blur(6px); }
+  60% { filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-body-enter,
+  .vk-body-enter > div > section:first-of-type { animation: none; }
+  .vk-gate-veil { transition: none; }
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="auroraBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#26737A"/>
+      <stop offset="50%" stop-color="#1E3F6B"/>
+      <stop offset="100%" stop-color="#4B2E7A"/>
+    </linearGradient>
+    <linearGradient id="auroraLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#42B89E"/>
+      <stop offset="55%" stop-color="#31689C"/>
+      <stop offset="100%" stop-color="#794EB8"/>
+    </linearGradient>
+    <linearGradient id="champagneGold" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="48%" stop-color="#EBD08A"/>
+      <stop offset="100%" stop-color="#B59342"/>
+    </linearGradient>
+    <linearGradient id="auroraBow" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6BF0C8"/>
+      <stop offset="50%" stop-color="#7CC2F5"/>
+      <stop offset="100%" stop-color="#C089FA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#060A18" fill-opacity="0.28"/>
+
+  <!-- Iridescent Aurora Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#auroraBow)" stroke="#0B132B" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#auroraBow)" stroke="#0B132B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#auroraBox)" stroke="#EBD08A" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#070E20" fill-opacity="0.45"/>
+
+  <!-- Subtle aurora light wave on box body -->
+  <path d="M26 84 Q40 76 52 84" stroke="#52E0B5" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M76 92 Q90 84 102 92" stroke="#B17AF2" stroke-opacity="0.5" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Vertical Starlight Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#champagneGold)" stroke="#0B132B" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#auroraLid)" stroke="#EBD08A" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Vertical Starlight Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#champagneGold)" stroke="#0B132B" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Center Starlight Jewel Knot -->
+  <rect x="57" y="29" width="14" height="11" rx="4.5" fill="#FFF5CC" stroke="#0B132B" stroke-width="2.5"/>
+
+  <!-- Aurora Star Sparkles -->
+  <path d="M107 14 L109 19.5 L114.5 21.5 L109 23.5 L107 29 L105 23.5 L99.5 21.5 L105 19.5 Z" fill="#52E0B5"/>
+  <path d="M21 19 L22.5 23.5 L27 25 L22.5 26.5 L21 31 L19.5 26.5 L15 25 L19.5 23.5 Z" fill="#C089FA"/>
+</svg>

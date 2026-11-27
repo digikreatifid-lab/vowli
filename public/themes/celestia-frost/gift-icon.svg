@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="iceBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCE8F8"/>
+      <stop offset="55%" stop-color="#A9C2E3"/>
+      <stop offset="100%" stop-color="#7D9CC7"/>
+    </linearGradient>
+    <linearGradient id="iceLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1F6FD"/>
+      <stop offset="100%" stop-color="#B9CEE9"/>
+    </linearGradient>
+    <linearGradient id="platinumRibbon" x1="54" y1="22" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#D7DFE9"/>
+      <stop offset="100%" stop-color="#9CA9BC"/>
+    </linearGradient>
+    <linearGradient id="blushQuartz" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E2EA"/>
+      <stop offset="55%" stop-color="#DFB4C4"/>
+      <stop offset="100%" stop-color="#B9879A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#242B3D" fill-opacity="0.16"/>
+
+  <!-- Frosted Blush-Quartz Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#blushQuartz)" stroke="#242B3D" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#blushQuartz)" stroke="#242B3D" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#iceBox)" stroke="#242B3D" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle frost shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#6380AA" fill-opacity="0.35"/>
+
+  <!-- Platinum corner frost accents -->
+  <path d="M29 66 L29 62 L33 62" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 66 L99 62 L95 62" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M29 101 L29 105 L33 105" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M99 101 L99 105 L95 105" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Vertical Platinum Silver Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#platinumRibbon)" stroke="#242B3D" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#iceLid)" stroke="#242B3D" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Platinum Silver Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#platinumRibbon)" stroke="#242B3D" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Crystal Center Jewel Knot -->
+  <polygon points="64,26 71,34 64,42 57,34" fill="#F5F9FF" stroke="#242B3D" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Delicate 6-point Snowflake Sparkle -->
+  <g stroke="#8AA8D0" stroke-width="2" stroke-linecap="round">
+    <line x1="107" y1="14" x2="107" y2="28"/>
+    <line x1="101" y1="17.5" x2="113" y2="24.5"/>
+    <line x1="113" y1="17.5" x2="101" y2="24.5"/>
+  </g>
+  <path d="M21 20 L22.5 24 L26.5 25.5 L22.5 27 L21 31 L19.5 27 L15.5 25.5 L19.5 24 Z" fill="#A9C2E3"/>
+</svg>

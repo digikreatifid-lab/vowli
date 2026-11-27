@@ -1,0 +1,122 @@
+import { TIMEZONE_OFFSETS } from "@/lib/constants";
+import type {
+  CoupleOrder,
+  InvitationContentJSON,
+  InvitationEventItem,
+  TimezoneCode,
+} from "@/types/invitation";
+
+/**
+ * Format bilangan bulat Rupiah (contoh: 99000 -> "Rp99.000").
+ */
+export function formatRupiah(amountIdr: number): string {
+  const rounded = Math.round(amountIdr);
+  const formatted = new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 0,
+  }).format(Math.abs(rounded));
+  return rounded < 0 ? `-Rp${formatted}` : `Rp${formatted}`;
+}
+
+/**
+ * Menghasilkan urutan nama panggilan mempelai sesuai `couple_order`.
+ */
+export function formatCoupleNickTitle(
+  couple: InvitationContentJSON["couple"],
+  order: CoupleOrder,
+): string {
+  return order === "groom_first"
+    ? `${couple.groom.nick} & ${couple.bride.nick}`
+    : `${couple.bride.nick} & ${couple.groom.nick}`;
+}
+
+/**
+ * Format tanggal panjang Bahasa Indonesia (contoh: "2026-12-28" -> "Senin, 28 Desember 2026").
+ */
+export function formatIndonesianDateLong(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utcNoon = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+  if (Number.isNaN(utcNoon.getTime())) return isoDate;
+
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(utcNoon);
+}
+
+/**
+ * Render template pesan WhatsApp dengan token {{nama_tamu}}, {{pasangan}}, {{tanggal}}, {{link}}.
+ */
+export function buildWhatsAppBroadcastMessage(params: {
+  templateBody: string;
+  guestName: string;
+  coupleTitle: string;
+  heroDateIso: string;
+  baseUrl: string;
+  slug: string;
+  qrToken?: string | null;
+}): string {
+  const trimmedBase = params.baseUrl.replace(/\/+$/, "");
+  const url = new URL(`${trimmedBase}/${encodeURIComponent(params.slug)}`);
+  url.searchParams.set("to", params.guestName.trim());
+  if (params.qrToken) {
+    url.searchParams.set("g", params.qrToken);
+  }
+
+  return params.templateBody
+    .replace(/\{\{nama_tamu\}\}/g, params.guestName.trim())
+    .replace(/\{\{pasangan\}\}/g, params.coupleTitle)
+    .replace(/\{\{tanggal\}\}/g, formatIndonesianDateLong(params.heroDateIso))
+    .replace(/\{\{link\}\}/g, url.toString());
+}
+
+/**
+ * Menghasilkan tautan Google Calendar akurat berdasarkan zona waktu WIB/WITA/WIT.
+ */
+export function buildGoogleCalendarUrl(params: {
+  event: InvitationEventItem;
+  coupleTitle: string;
+  timezone: TimezoneCode;
+}): string {
+  const datePart = params.event.date.replace(/-/g, "");
+  const timeMatch = /(\d{1,2})[:.](\d{2})/.exec(params.event.time);
+  const startHour = timeMatch ? Math.min(23, Math.max(0, Number(timeMatch[1]))) : 9;
+  const startMin = timeMatch ? Math.min(59, Math.max(0, Number(timeMatch[2]))) : 0;
+
+  const offsetHours = params.timezone === "WITA" ? 8 : params.timezone === "WIT" ? 9 : 7;
+  const year = Number(datePart.slice(0, 4)) || 2026;
+  const month = Number(datePart.slice(4, 6)) || 12;
+  const day = Number(datePart.slice(6, 8)) || 28;
+
+  const startUtcMs =
+    Date.UTC(year, month - 1, day, startHour, startMin, 0) - offsetHours * 3600 * 1000;
+  const endUtcMs = startUtcMs + 3 * 3600 * 1000;
+
+  const toGCalStamp = (ms: number): string =>
+    new Date(ms)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}Z$/, "Z");
+
+  const tzMeta = TIMEZONE_OFFSETS[params.timezone];
+  const calendarUrl = new URL("https://calendar.google.com/calendar/render");
+  calendarUrl.searchParams.set("action", "TEMPLATE");
+  calendarUrl.searchParams.set("text", `${params.event.title} — ${params.coupleTitle}`);
+  calendarUrl.searchParams.set("dates", `${toGCalStamp(startUtcMs)}/${toGCalStamp(endUtcMs)}`);
+  calendarUrl.searchParams.set(
+    "location",
+    [params.event.venue, params.event.address].filter(Boolean).join(", "),
+  );
+  calendarUrl.searchParams.set(
+    "details",
+    `Undangan Pernikahan ${params.coupleTitle} (${params.event.time} ${tzMeta.label})`,
+  );
+
+  return calendarUrl.toString();
+}

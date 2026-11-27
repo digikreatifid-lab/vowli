@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Testing & Coverage
+coverage/
+
+# Local Environment Variables
+.env
+.env*.local
+
+# Vercel & Supabase Local
+.vercel/
+supabase/.branches/
+supabase/.temp/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# Legacy Reference Archives in Workspace
+*.zip
+*.bundle

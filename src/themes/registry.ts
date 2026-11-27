@@ -1,0 +1,282 @@
+import { MidnightEmeraldThemeRenderer } from "@/themes/midnight-emerald/ThemeRenderer";
+import { MoonNavyThemeRenderer } from "@/themes/moon-navy/ThemeRenderer";
+import { SeraphineThemeRenderer } from "@/themes/seraphine/ThemeRenderer";
+import { JardinIvoireThemeRenderer } from "@/themes/jardin-ivoire/ThemeRenderer";
+import { JARDIN_IVOIRE_KIT } from "@/themes/jardin-ivoire/theme.config";
+import { kitDesktopPanel } from "@/themes/kit/types";
+import { LumiereRoyaleThemeRenderer } from "@/themes/lumiere-royale/ThemeRenderer";
+import { LUMIERE_ROYALE_KIT } from "@/themes/lumiere-royale/theme.config";
+import { CelestiaFrostThemeRenderer } from "@/themes/celestia-frost/ThemeRenderer";
+import { CELESTIA_FROST_KIT } from "@/themes/celestia-frost/theme.config";
+import { AmethystDuskThemeRenderer } from "@/themes/amethyst-dusk/ThemeRenderer";
+import { AMETHYST_DUSK_KIT } from "@/themes/amethyst-dusk/theme.config";
+import { NocturneRoyalThemeRenderer } from "@/themes/nocturne-royal/ThemeRenderer";
+import { NOCTURNE_ROYAL_KIT } from "@/themes/nocturne-royal/theme.config";
+import { BorealisVowThemeRenderer } from "@/themes/borealis-vow/ThemeRenderer";
+import { BOREALIS_VOW_KIT } from "@/themes/borealis-vow/theme.config";
+import { BlueMoonThemeRenderer } from "@/themes/blue-moon/ThemeRenderer";
+import { BLUE_MOON_KIT } from "@/themes/blue-moon/theme.config";
+import { TerraReliefThemeRenderer } from "@/themes/terra-relief/ThemeRenderer";
+import { TERRA_RELIEF_KIT } from "@/themes/terra-relief/theme.config";
+import { AutumnMistThemeRenderer } from "@/themes/autumn-mist/ThemeRenderer";
+import { AUTUMN_MIST_KIT } from "@/themes/autumn-mist/theme.config";
+import { ZenHarmonyThemeRenderer } from "@/themes/zen-harmony/ThemeRenderer";
+import { ZEN_HARMONY_KIT } from "@/themes/zen-harmony/theme.config";
+import { SylvanMistThemeRenderer } from "@/themes/sylvan-mist/ThemeRenderer";
+import { SYLVAN_MIST_KIT } from "@/themes/sylvan-mist/theme.config";
+import { SerenadeLotusThemeRenderer } from "@/themes/serenade-lotus/ThemeRenderer";
+import { SERENADE_LOTUS_KIT } from "@/themes/serenade-lotus/theme.config";
+import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
+import type { ThemeDefinition } from "@/themes/types";
+
+export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
+  "moon-navy": {
+    id: "moon-navy",
+    name: "Moon Navy",
+    description:
+      "Langit malam berbintang, air terjun biru berkabut, kartu kapsul porselen, dan aksen emas sampanye.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#21244F",
+      surface: "#FFFCF3",
+      accent: "#D7BB83",
+      ink: "#FFFFFF",
+    },
+    Component: MoonNavyThemeRenderer,
+  },
+  "midnight-emerald": {
+    id: "midnight-emerald",
+    name: "Midnight Emerald",
+    description:
+      "Lembah pinus zamrud bercahaya rembulan, lambang cermin cameo emas, dan kartu kaca zamrud.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#0E4440",
+      surface: "#063B37",
+      accent: "#D7BB83",
+      ink: "#FFFFFF",
+    },
+    Component: MidnightEmeraldThemeRenderer,
+  },
+  seraphine: {
+    id: "seraphine",
+    name: "Seraphine",
+    description:
+      "Ilustrasi kastel Toile de Jouy biru periwinkle, bingkai oval garis ganda, dan buket iris-peony.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FBF8FA",
+      surface: "#FFFFFF",
+      accent: "#8094C9",
+      ink: "#4B587A",
+    },
+    desktopPanel: kitDesktopPanel(SERAPHINE_KIT),
+    Component: SeraphineThemeRenderer,
+  },
+  "jardin-ivoire": {
+    id: "jardin-ivoire",
+    name: "Jardin Ivoire",
+    description:
+      "Gapura besi emas di taman Prancis, tirai sifon gading, ranunculus peach, dan cermin oval berukir.",
+    minTier: "lite",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FBF6EE",
+      surface: "#FFFDF9",
+      accent: "#A27837",
+      ink: "#5E4D3B",
+    },
+    desktopPanel: kitDesktopPanel(JARDIN_IVOIRE_KIT),
+    Component: JardinIvoireThemeRenderer,
+  },
+  "serenade-lotus": {
+    id: "serenade-lotus",
+    name: "Serenade Lotus",
+    description:
+      "Paviliun kubah toska di atas kolam teratai, sakura lavender, dan bingkai cermin toska bertepi emas.",
+    minTier: "lite",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F8F5FA",
+      surface: "#FFFDFE",
+      accent: "#2E6F7E",
+      ink: "#2F293B",
+    },
+    desktopPanel: kitDesktopPanel(SERENADE_LOTUS_KIT),
+    Component: SerenadeLotusThemeRenderer,
+  },
+  "sylvan-mist": {
+    id: "sylvan-mist",
+    name: "Sylvan Mist",
+    description:
+      "Hutan pinus berkabut dengan burung merak, pakis, magnolia putih, dan bingkai cermin hijau hutan bertepi emas.",
+    minTier: "lite",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F4F7F4",
+      surface: "#FCFDFB",
+      accent: "#244F44",
+      ink: "#1E2E28",
+    },
+    desktopPanel: kitDesktopPanel(SYLVAN_MIST_KIT),
+    Component: SylvanMistThemeRenderer,
+  },
+  "lumiere-royale": {
+    id: "lumiere-royale",
+    name: "Lumière Royale",
+    description:
+      "Ballroom gading dengan lampu kristal, gapura pualam, mawar dusty rose, dan bingkai cermin emas barok.",
+    minTier: "lite",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF6F0",
+      surface: "#FFFCF8",
+      accent: "#C99E4E",
+      ink: "#3A2D28",
+    },
+    desktopPanel: kitDesktopPanel(LUMIERE_ROYALE_KIT),
+    Component: LumiereRoyaleThemeRenderer,
+  },
+  "celestia-frost": {
+    id: "celestia-frost",
+    name: "Celestia Frost",
+    description:
+      "Taman kristal es bersalju dengan lengkungan kaca, mawar putih, hydrangea biru-pink, bingkai cermin perak, dan hujan salju.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F5F7FC",
+      surface: "#FFFFFF",
+      accent: "#A9C2E3",
+      ink: "#242B3D",
+    },
+    desktopPanel: kitDesktopPanel(CELESTIA_FROST_KIT),
+    Component: CelestiaFrostThemeRenderer,
+  },
+  "amethyst-dusk": {
+    id: "amethyst-dusk",
+    name: "Amethyst Dusk",
+    description:
+      "Taman senja ungu dengan wisteria, jembatan batu, gazebo, mawar mauve, lentera terbang, dan kunang-kunang.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F6F1FA",
+      surface: "#FFFFFF",
+      accent: "#7E5AA6",
+      ink: "#2C1E3E",
+    },
+    desktopPanel: kitDesktopPanel(AMETHYST_DUSK_KIT),
+    Component: AmethystDuskThemeRenderer,
+  },
+  "nocturne-royal": {
+    id: "nocturne-royal",
+    name: "Nocturne Royal",
+    description:
+      "Tema gelap: balkon pualam di bawah bulan sabit, lentera emas, danau malam, mawar burgundy, dan bintang jatuh.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#0F172E",
+      surface: "#1A2747",
+      accent: "#E8C170",
+      ink: "#F6F2E9",
+    },
+    desktopPanel: kitDesktopPanel(NOCTURNE_ROYAL_KIT),
+    Component: NocturneRoyalThemeRenderer,
+  },
+  "borealis-vow": {
+    id: "borealis-vow",
+    name: "Borealis Vow",
+    description:
+      "Tema gelap: aurora hijau-ungu yang mengalun di atas danau beku, gazebo kaca, lentera, mawar, dan anggrek.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#0B132B",
+      surface: "#16234A",
+      accent: "#52E0B5",
+      ink: "#F4F7FC",
+    },
+    desktopPanel: kitDesktopPanel(BOREALIS_VOW_KIT),
+    Component: BorealisVowThemeRenderer,
+  },
+  "blue-moon": {
+    id: "blue-moon",
+    name: "Blue Moon",
+    description:
+      "Tema gelap: bulan purnama biru di atas danau, tirai bunga biru, mawar & hydrangea, dan kupu-kupu bercahaya.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#071436",
+      surface: "#0F2456",
+      accent: "#7CE6FF",
+      ink: "#F4FAFF",
+    },
+    desktopPanel: kitDesktopPanel(BLUE_MOON_KIT),
+    Component: BlueMoonThemeRenderer,
+  },
+  "terra-relief": {
+    id: "terra-relief",
+    name: "Terra Relief",
+    description:
+      "Relief plester krem bergaya taman zen: awan berukir, gunung, jembatan batu, pinus, dan kelopak plum berguguran.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F4EFE6",
+      surface: "#FBF8F2",
+      accent: "#B68F52",
+      ink: "#362E26",
+    },
+    desktopPanel: kitDesktopPanel(TERRA_RELIEF_KIT),
+    Component: TerraReliefThemeRenderer,
+  },
+  "autumn-mist": {
+    id: "autumn-mist",
+    name: "Autumn Mist",
+    description:
+      "Lukisan cat air oriental musim gugur: maple dan ginkgo, gunung berkabut, paviliun danau, dan daun maple berguguran.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F5EFE4",
+      surface: "#FBF8F2",
+      accent: "#A83B2D",
+      ink: "#2B2522",
+    },
+    desktopPanel: kitDesktopPanel(AUTUMN_MIST_KIT),
+    Component: AutumnMistThemeRenderer,
+  },
+  "zen-harmony": {
+    id: "zen-harmony",
+    name: "Zen Harmony",
+    description:
+      "Lukisan cat air zen bernuansa lavender: bunga plum, pinus, bulan emas, kolam koi, dan butiran cahaya yang melayang.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F6F2EE",
+      surface: "#FCFAF8",
+      accent: "#6E637B",
+      ink: "#332C38",
+    },
+    desktopPanel: kitDesktopPanel(ZEN_HARMONY_KIT),
+    Component: ZenHarmonyThemeRenderer,
+  },
+};
+
+/** Tema paket Lite sekaligus cadangan bila theme_id tidak dikenal. */
+export const LITE_FALLBACK_THEME_ID = "jardin-ivoire";
+
+export const THEME_LIST: ReadonlyArray<ThemeDefinition> = Object.values(THEME_REGISTRY);
+
+export function getThemeDefinition(themeId: string): ThemeDefinition {
+  const found = THEME_REGISTRY[themeId];
+  if (found) return found;
+  return THEME_REGISTRY[LITE_FALLBACK_THEME_ID]!;
+}
