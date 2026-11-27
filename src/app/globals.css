@@ -6,7 +6,41 @@
    2. Tema Undangan (.inv-root): Token terisolasi --theme-* & Serif Editorial
    ========================================================================== */
 
+/* ==========================================================================
+   Vowli Design System v1.0 — token brand (sumber: VowliDesignSystem.pdf)
+   Dua dunia visual:
+   - Editorial (landing, katalog tema): latar Warm Ivory, judul Cormorant.
+   - Studio (dashboard, builder, reseller, admin): latar Studio Canvas, UI sans.
+   Gold hanya untuk garis, ikon, badge, atau tombol berteks putih tebal —
+   bukan teks paragraf kecil di atas putih (kontras < 4.5:1).
+   ========================================================================== */
 :root {
+  --vowli-ink: #111827;
+  --vowli-muted: #4b5563;
+  --vowli-gold: #b8965a;
+  --vowli-gold-deep: #8a6d3b; /* gold untuk TEKS kecil di atas putih/ivory: kontras 4.6:1 */
+  --vowli-royal: #1e3a5f;
+  --vowli-ivory: #faf8f4;
+  --vowli-bg: #f6f7f9;
+  --vowli-surface: #ffffff;
+  --vowli-border: #e2dfd7;
+  --vowli-line: #e2e8f0; /* garis kartu Studio */
+  --vowli-ok: #059669;
+  --vowli-warn: #d97706;
+  --vowli-err: #dc2626;
+  --vowli-gate-bg: #fef3c7; /* payment gate (draft) */
+  --vowli-gate-line: #fde68a;
+
+  --r-sm: 8px; /* input */
+  --r-md: 12px; /* tombol */
+  --r-lg: 16px; /* kartu */
+  --r-xl: 24px; /* modal */
+  --r-pill: 999px; /* pill & CTA */
+
+  --vowli-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vowli-fast: 150ms;
+  --vowli-base: 220ms;
+
   --font-studio-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-editorial-serif: "Cormorant Garamond Variable", "Cormorant Garamond", "Playfair Display",
@@ -14,11 +48,57 @@
   --font-romantic-script: "Pinyon Script", "Cormorant Garamond Variable", Georgia, serif;
   --font-tabular-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
-  --studio-canvas: #f4f6f9;
-  --studio-surface: #ffffff;
-  --studio-ink: #0f172a;
-  --studio-muted: #475569;
-  --studio-border: #e2e8f0;
+  /* Alias lama Studio → token baru (dipakai komponen yang belum diredesain) */
+  --studio-canvas: var(--vowli-bg);
+  --studio-surface: var(--vowli-surface);
+  --studio-ink: var(--vowli-ink);
+  --studio-muted: var(--vowli-muted);
+  --studio-border: var(--vowli-line);
+}
+
+/* Token Tailwind v4: bg-vowli-ink, text-vowli-gold, border-vowli-border,
+   rounded-field/control/card/modal, font-editorial, dst.
+   Nama radius sengaja BUKAN sm/md/lg/xl supaya tema undangan
+   (yang memakai rounded-lg dkk.) tidak ikut berubah. */
+@theme {
+  --color-vowli-ink: #111827;
+  --color-vowli-muted: #4b5563;
+  --color-vowli-gold: #b8965a;
+  --color-vowli-gold-deep: #8a6d3b;
+  --color-vowli-royal: #1e3a5f;
+  --color-vowli-ivory: #faf8f4;
+  --color-vowli-canvas: #f6f7f9;
+  --color-vowli-border: #e2dfd7;
+  --color-vowli-line: #e2e8f0;
+  --color-vowli-ok: #059669;
+  --color-vowli-warn: #d97706;
+  --color-vowli-err: #dc2626;
+  --color-vowli-gate: #fef3c7;
+  --color-vowli-gate-line: #fde68a;
+
+  --radius-field: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+
+  --font-editorial: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-studio: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --ease-vowli: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Angka harga, kuota, statistik, hitung mundur, nomor rekening. */
+.vowli-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Fokus keyboard yang jelas di seluruh UI Studio & landing. */
+.vowli-ui :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--vowli-royal);
+  outline-offset: 2px;
 }
 
 html,
