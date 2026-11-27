@@ -360,23 +360,18 @@ export function EnvelopeShowcaseCanvas({
 
   return (
     <div
-      className="relative w-full h-[430px] sm:h-[490px] rounded-[2.25rem] overflow-hidden cursor-grab active:cursor-grabbing shadow-[0_28px_70px_-20px_rgba(0,0,0,0.42)] transition-all duration-500"
+      className="relative w-full h-[430px] sm:h-[490px] rounded-modal overflow-hidden cursor-grab active:cursor-grabbing shadow-2xl border border-vowli-border"
       style={{ background: finish.stageBgCss }}
     >
-      <div className="pointer-events-none absolute top-5 left-5 z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFDF9] text-[#142F32] text-xs font-extrabold shadow-md">
-        <span className="w-2 h-2 rounded-full bg-[#FF8B6A]" />
-        <span>3D Live · Geser &amp; Klik Amplop</span>
-      </div>
-
-      <div className="pointer-events-none hidden sm:inline-flex absolute bottom-5 right-5 z-10 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#142F32] text-[#F7D969] text-xs font-bold shadow-lg">
-        <span>Mulus 60fps di WhatsApp</span>
+      <div className="pointer-events-none absolute top-5 left-5 z-10 inline-flex items-center h-8 px-3.5 rounded-pill bg-white/95 text-vowli-ink text-xs font-semibold shadow-sm">
+        <span>Geser dan klik amplop</span>
       </div>
 
       <Canvas
         frameloop="demand"
         dpr={dpr}
         performance={{ min: 0.5 }}
-        camera={{ position: [0, 0.18, 4.55], fov: 35 }}
+        camera={{ position: [0, 0.18, 5.5], fov: 35 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <PerformanceMonitor

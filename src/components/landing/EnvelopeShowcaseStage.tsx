@@ -74,7 +74,7 @@ export function EnvelopeShowcaseStage({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#0D2123] border border-white/15 rounded-full p-1.5">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-white border border-vowli-line rounded-pill p-1">
           {SHOWCASE_FINISHES.map((preset) => {
             const active = preset.id === finish.id;
             return (
@@ -82,10 +82,11 @@ export function EnvelopeShowcaseStage({
                 key={preset.id}
                 type="button"
                 onClick={() => setFinish(preset)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-pill text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   active
-                    ? "bg-[#F7D969] text-[#142F32]"
-                    : "text-white/85 hover:text-white"
+                    ? "bg-vowli-ink text-white"
+                    : "text-vowli-muted hover:text-vowli-ink"
                 }`}
               >
                 <span
@@ -101,9 +102,9 @@ export function EnvelopeShowcaseStage({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="px-4 py-2 rounded-full bg-[#FF8B6A] text-[#142F32] text-xs font-extrabold hover:bg-[#FFA085] transition cursor-pointer"
+          className="h-10 px-5 rounded-pill bg-vowli-gold text-white text-xs font-bold hover:bg-[#a98649] transition-colors duration-150 cursor-pointer"
         >
-          {isOpen ? "Tutup Segel" : "Buka Amplop 3D"}
+          {isOpen ? "Tutup amplop" : "Buka amplop 3D"}
         </button>
       </div>
     </div>

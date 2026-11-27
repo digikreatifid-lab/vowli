@@ -25,7 +25,7 @@ export function EnvelopeStaticPoster({
 
   return (
     <div
-      className="relative w-full h-[430px] sm:h-[490px] rounded-[2.5rem] overflow-hidden flex flex-col items-center justify-center p-6 select-none shadow-[0_28px_70px_-20px_rgba(0,0,0,0.38)]"
+      className="relative w-full h-[430px] sm:h-[490px] rounded-modal overflow-hidden flex flex-col items-center justify-center p-6 select-none shadow-2xl border border-vowli-border"
       style={{ background: finish.stageBgCss }}
     >
       <div className="relative w-68 sm:w-76 h-80 flex items-center justify-center">
