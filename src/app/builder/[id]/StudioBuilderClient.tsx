@@ -7,6 +7,8 @@ import {
   type PriceTable,
 } from "@/lib/payments/priceTable";
 import Link from "next/link";
+import { Eye, Lock, Rocket } from "lucide-react";
+import { VowliMark } from "@/components/brand/VowliLogo";
 import { useEffect, useMemo, useState } from "react";
 import {
   LIFECYCLE_LIMITS,
@@ -106,7 +108,7 @@ const BUILDER_STEPS: ReadonlyArray<{
   {
     num: 2,
     title: "Profil Mempelai & Ayat",
-    short: "Mempelai",
+    short: "Profil",
     hint: "Nama lengkap, orang tua, dan kutipan pembuka.",
     tabs: [3, 2],
   },
@@ -896,22 +898,25 @@ export function StudioBuilderClient({
     content.gallery.photos.length >= MEDIA_LIMITS.MAX_GALLERY_PHOTOS;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
       {/* Top Studio Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+      <header className="sticky top-0 z-40 bg-white border-b border-vowli-line">
         <div className="max-w-[1380px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/dashboard"
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0"
+              aria-label="Kembali ke Dashboard"
+              className="vowli-ui inline-flex items-center gap-2 h-11 pr-3 -ml-1 pl-1 rounded-control text-sm font-semibold text-vowli-ink hover:bg-vowli-canvas shrink-0"
             >
-              ← Dashboard
+              <VowliMark size={26} />
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
+            <span aria-hidden className="hidden sm:block w-px h-6 bg-vowli-line" />
             <div className="truncate">
-              <div className="text-sm font-bold tracking-tight text-slate-900 truncate">
+              <div className="text-sm font-bold tracking-tight text-vowli-ink truncate">
                 {coupleTitle}
               </div>
-              <div className="text-[11px] text-slate-500 hidden sm:block truncate">
+              <div className="text-xs text-vowli-muted hidden sm:block truncate">
                 vowli.art/{slug} · {selectedTheme.name}
               </div>
             </div>
@@ -919,7 +924,7 @@ export function StudioBuilderClient({
 
           <nav
             aria-label="Mode Studio"
-            className="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl gap-1"
+            className="hidden sm:flex items-center bg-vowli-line/70 p-1 rounded-control gap-1"
           >
             {(
               [
@@ -936,10 +941,10 @@ export function StudioBuilderClient({
                   key={v.id}
                   type="button"
                   onClick={() => setStudioView(v.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-field text-xs transition cursor-pointer ${
                     studioView === v.id
-                      ? "font-semibold bg-white text-slate-900 shadow-xs"
-                      : "font-medium text-slate-600 hover:text-slate-900"
+                      ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                      : "font-medium text-vowli-muted hover:text-vowli-ink"
                   }`}
                 >
                   {v.label}
@@ -947,8 +952,23 @@ export function StudioBuilderClient({
               ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
-            <span className="text-[11px] font-medium text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <span
+              role="status"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-vowli-muted"
+            >
+              <span
+                aria-hidden
+                className={`w-2 h-2 rounded-full ${
+                  saveStatus === "saving"
+                    ? "bg-vowli-warn animate-pulse"
+                    : saveStatus === "error"
+                      ? "bg-vowli-err"
+                      : saveStatus === "offline_backup"
+                        ? "bg-vowli-warn"
+                        : "bg-vowli-ok"
+                }`}
+              />
               {saveStatus === "saving"
                 ? "Menyimpan..."
                 : saveStatus === "offline_backup"
@@ -959,21 +979,40 @@ export function StudioBuilderClient({
             </span>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 status === "active"
                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-amber-50 text-amber-800 border-amber-200"
+                  : "bg-vowli-gate text-amber-900 border-vowli-gate-line"
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  status === "active" ? "bg-emerald-500" : "bg-amber-500"
+                  status === "active" ? "bg-vowli-ok" : "bg-amber-500"
                 }`}
               />
               {status === "active"
                 ? `Aktif (${tier.toUpperCase()})`
                 : "Draft (Preview)"}
             </span>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="vowli-ui lg:hidden inline-flex items-center gap-1.5 h-11 px-3.5 rounded-control border border-vowli-line bg-white text-sm font-semibold text-vowli-ink cursor-pointer"
+            >
+              <Eye size={16} aria-hidden /> Preview HP
+            </button>
+            {status !== "active" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStudioView("builder");
+                  goToStep(6);
+                }}
+                className="vowli-ui hidden sm:inline-flex items-center gap-1.5 h-11 px-4 rounded-control bg-vowli-gold text-white text-sm font-bold hover:bg-[#a98649] cursor-pointer"
+              >
+                <Rocket size={16} aria-hidden /> Publikasikan
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -982,7 +1021,7 @@ export function StudioBuilderClient({
       {(recoveryBackup || autosaveError) && (
         <div className="max-w-[1380px] w-full mx-auto px-4 pt-4 space-y-2">
           {recoveryBackup && (
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
+            <div className="p-3.5 rounded-control bg-vowli-gate border border-vowli-gate-line flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
               <span>
                 Ditemukan cadangan lokal di perangkat ini yang lebih baru
                 daripada versi server.
@@ -996,7 +1035,7 @@ export function StudioBuilderClient({
                     setRecoveryBackup(null);
                     showToast("Cadangan lokal berhasil dipulihkan");
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-field bg-vowli-ink text-white font-semibold cursor-pointer"
                 >
                   Pulihkan
                 </button>
@@ -1006,7 +1045,7 @@ export function StudioBuilderClient({
                     clearDraftBackup(invitationId);
                     setRecoveryBackup(null);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-amber-300 font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-field border border-vowli-gate-line font-semibold cursor-pointer"
                 >
                   Abaikan
                 </button>
@@ -1015,7 +1054,7 @@ export function StudioBuilderClient({
           )}
 
           {autosaveError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+            <div className="p-3 rounded-control bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
               {autosaveError}
             </div>
           )}
@@ -1028,7 +1067,7 @@ export function StudioBuilderClient({
             {/* Kolom Kiri (7 Kolom): 9-Tab Studio Builder */}
             <div className="lg:col-span-7 space-y-4">
               {/* Bilah langkah: lingkaran bernomor, satu per langkah */}
-              <div className="bg-white rounded-2xl border border-slate-200 px-3 pt-3 pb-2.5 shadow-xs">
+              <div className="bg-white rounded-card border border-vowli-line px-3 pt-3 pb-2.5 shadow-xs">
                 <ol
                   className="flex items-start justify-between gap-1"
                   aria-label="Langkah pengisian"
@@ -1047,19 +1086,19 @@ export function StudioBuilderClient({
                           <span
                             className={`w-8 h-8 rounded-full grid place-items-center text-xs font-bold transition ${
                               active
-                                ? "bg-slate-900 text-white ring-4 ring-slate-900/10"
+                                ? "bg-vowli-ink text-white ring-4 ring-vowli-ink/10"
                                 : done
-                                  ? "bg-emerald-500 text-white"
-                                  : "bg-slate-100 text-slate-500"
+                                  ? "bg-vowli-ok text-white"
+                                  : "bg-vowli-line/70 text-vowli-muted"
                             }`}
                           >
                             {done ? "✓" : st.num}
                           </span>
                           <span
-                            className={`text-[10px] leading-tight truncate max-w-full ${
+                            className={`text-xs leading-tight truncate max-w-full ${
                               active
-                                ? "font-bold text-slate-900"
-                                : "font-medium text-slate-500"
+                                ? "font-bold text-vowli-ink"
+                                : "font-medium text-vowli-muted"
                             }`}
                           >
                             {st.short}
@@ -1072,25 +1111,25 @@ export function StudioBuilderClient({
               </div>
 
               <div className="px-1">
-                <div className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                <div className="text-xs font-semibold text-vowli-gold-deep vowli-num">
                   Langkah {step} dari {BUILDER_STEPS.length}
                 </div>
-                <h1 className="text-lg font-bold text-slate-900 leading-tight">
+                <h1 className="font-editorial text-2xl sm:text-[28px] font-bold text-vowli-ink leading-tight mt-0.5">
                   {currentStep.title}
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-sm text-vowli-muted mt-1">
                   {currentStep.hint}
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-                <div className="space-y-7 [&>*+*]:border-t [&>*+*]:border-slate-100 [&>*+*]:pt-7">
+              <div className="bg-white rounded-card border border-vowli-line p-4 sm:p-5 shadow-xs">
+                <div className="space-y-7 [&>*+*]:border-t [&>*+*]:border-vowli-line [&>*+*]:pt-7">
                   {/* ==================== TAB 1: SAMPUL & SEKSI ==================== */}
                   {showTab(1) && (
                     <div className="space-y-5">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Panggilan Wanita
                           </label>
                           <input
@@ -1108,12 +1147,12 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Panggilan Pria
                           </label>
                           <input
@@ -1131,12 +1170,12 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Tanggal Utama (Hero &amp; Countdown)
                           </label>
                           <input
@@ -1148,23 +1187,23 @@ export function StudioBuilderClient({
                                 hero_date: e.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="text-xs font-semibold text-slate-700">
+                            <label className="text-xs font-semibold text-vowli-ink">
                               Slug URL
                             </label>
                             {isSlugLocked && (
-                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                                 Terkunci (Aktif)
                               </span>
                             )}
                           </div>
-                          <div className="flex rounded-xl border border-slate-200 overflow-hidden">
-                            <span className="bg-slate-50 px-2.5 py-2 text-xs text-slate-500 border-r border-slate-200">
+                          <div className="flex min-h-11 rounded-control border border-vowli-line overflow-hidden focus-within:border-vowli-royal focus-within:ring-2 focus-within:ring-vowli-royal/15">
+                            <span className="bg-vowli-canvas px-2.5 py-2 text-xs flex items-center text-vowli-muted border-r border-vowli-line">
                               vowli.art/
                             </span>
                             <input
@@ -1176,7 +1215,7 @@ export function StudioBuilderClient({
                               }
                               className={`w-full px-2.5 py-2 text-sm focus:outline-none ${
                                 isSlugLocked
-                                  ? "bg-slate-100 text-slate-500 cursor-not-allowed"
+                                  ? "bg-vowli-line/70 text-vowli-muted cursor-not-allowed"
                                   : "bg-white"
                               }`}
                             />
@@ -1184,19 +1223,19 @@ export function StudioBuilderClient({
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Simulasi Nama Tamu (`?to=`)
                           </label>
                           <input
                             type="text"
                             value={guestToPreview}
                             onChange={(e) => setGuestToPreview(e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Pilih Tema Undangan
                           </label>
                           <select
@@ -1207,7 +1246,7 @@ export function StudioBuilderClient({
                                 theme_id: e.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           >
                             {THEME_LIST.map((th) => (
                               <option key={th.id} value={th.id}>
@@ -1219,7 +1258,7 @@ export function StudioBuilderClient({
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Judul Atas Sampul
                           </label>
                           <input
@@ -1234,12 +1273,12 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Teks Tombol Buka Undangan
                           </label>
                           <input
@@ -1254,13 +1293,13 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="text-xs font-semibold text-slate-700">
+                            <label className="text-xs font-semibold text-vowli-ink">
                               Foto Sampul Utama (Atas)
                             </label>
                             {content.cover.photo_url && (
@@ -1272,7 +1311,7 @@ export function StudioBuilderClient({
                                     cover: { ...prev.cover, photo_url: null },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -1294,13 +1333,13 @@ export function StudioBuilderClient({
                                 "sampul utama",
                               )
                             }
-                            className="block w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
                         </div>
 
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="text-xs font-semibold text-slate-700">
+                            <label className="text-xs font-semibold text-vowli-ink">
                               Foto Sampul Penutup (Bawah)
                             </label>
                             {content.closing.photo_url && (
@@ -1315,7 +1354,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -1340,12 +1379,12 @@ export function StudioBuilderClient({
                                 "penutup",
                               )
                             }
-                            className="block w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Teks Ucapan Penutup
                           </label>
                           <input
@@ -1360,18 +1399,18 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
                       </div>
 
                       {/* BGM: cukup link YouTube */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-slate-900">
+                          <span className="text-xs font-bold text-vowli-ink">
                             Musik Latar (BGM)
                           </span>
-                          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-vowli-ink cursor-pointer">
                             <input
                               type="checkbox"
                               checked={content.bgm.enabled}
@@ -1410,7 +1449,7 @@ export function StudioBuilderClient({
                                 }));
                               }}
                               placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..."
-                              className="sm:col-span-9 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-slate-900"
+                              className="sm:col-span-9 rounded-field border border-vowli-line bg-white min-h-11 px-2.5 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                             />
                             <input
                               type="number"
@@ -1430,15 +1469,15 @@ export function StudioBuilderClient({
                               }
                               placeholder="Mulai (dtk)"
                               title="Mulai putar dari detik ke-"
-                              className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-slate-900"
+                              className="sm:col-span-3 rounded-field border border-vowli-line bg-white min-h-11 px-2.5 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                             />
                             <div
-                              className={`sm:col-span-12 text-[11px] ${
+                              className={`sm:col-span-12 text-xs ${
                                 !content.bgm.youtube_url
-                                  ? "text-slate-500"
+                                  ? "text-vowli-muted"
                                   : content.bgm.youtube_id
                                     ? "font-semibold text-emerald-700"
-                                    : "text-rose-600"
+                                    : "text-vowli-err"
                               }`}
                             >
                               {!content.bgm.youtube_url
@@ -1452,28 +1491,28 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* Toggle Motion 2.5D / 3D */}
-                      <details className="group rounded-xl border border-slate-200 bg-slate-50/60">
-                        <summary className="cursor-pointer select-none list-none px-3.5 py-3 flex items-center justify-between text-xs font-bold text-slate-800">
+                      <details className="group rounded-control border border-vowli-line bg-vowli-canvas/60">
+                        <summary className="cursor-pointer select-none list-none px-3.5 py-3 flex items-center justify-between text-xs font-bold text-vowli-ink">
                           <span>
                             Pengaturan lanjutan (efek gerak &amp; bagian
                             undangan)
                           </span>
-                          <span className="text-slate-400 group-open:rotate-180 transition">
+                          <span className="text-vowli-muted group-open:rotate-180 transition">
                             ▾
                           </span>
                         </summary>
                         <div className="px-3.5 pb-3.5 space-y-3">
-                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                          <div className="p-3 rounded-control bg-vowli-canvas border border-vowli-line flex items-center justify-between gap-3">
                             <div>
-                              <div className="text-xs font-bold text-slate-900">
+                              <div className="text-xs font-bold text-vowli-ink">
                                 Efek Gerak 3D
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-vowli-muted">
                                 Mengaktifkan gerbang 3D sampul, parallax botani,
                                 dan kartu rekening tilt.
                               </div>
                             </div>
-                            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-900 cursor-pointer shrink-0">
+                            <label className="inline-flex items-center gap-2 text-xs font-bold text-vowli-ink cursor-pointer shrink-0">
                               <input
                                 type="checkbox"
                                 checked={content.motion_enabled}
@@ -1490,8 +1529,8 @@ export function StudioBuilderClient({
                           </div>
 
                           {/* Pengatur Visibilitas 8 Seksi */}
-                          <div className="pt-3 border-t border-slate-100">
-                            <div className="text-xs font-semibold text-slate-700 mb-2">
+                          <div className="pt-3 border-t border-vowli-line">
+                            <div className="text-xs font-semibold text-vowli-ink mb-2">
                               Bagian yang ditampilkan di undangan
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1504,10 +1543,10 @@ export function StudioBuilderClient({
                                 return (
                                   <label
                                     key={secKey}
-                                    className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer ${
+                                    className={`flex items-center gap-2 p-2 rounded-control border text-xs cursor-pointer ${
                                       checked
-                                        ? "border-slate-900 bg-slate-50"
-                                        : "border-slate-200 bg-white"
+                                        ? "border-vowli-ink bg-vowli-canvas"
+                                        : "border-vowli-line bg-white"
                                     }`}
                                   >
                                     <input
@@ -1524,7 +1563,7 @@ export function StudioBuilderClient({
                                       }
                                       className="rounded"
                                     />
-                                    <span className="font-medium text-slate-700 truncate">
+                                    <span className="font-medium text-vowli-ink truncate">
                                       {SECTION_LABELS[secKey]}
                                     </span>
                                   </label>
@@ -1541,10 +1580,10 @@ export function StudioBuilderClient({
                   {showTab(2) && (
                     <div className="space-y-4">
                       <div>
-                        <h2 className="text-sm font-bold text-slate-900">
+                        <h2 className="text-sm font-bold text-vowli-ink">
                           Kutipan &amp; Ayat Suci
                         </h2>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-vowli-muted">
                           Pilih kategori lalu klik kartu kutipan siap pakai—teks
                           tetap dapat disunting manual.
                         </p>
@@ -1565,10 +1604,10 @@ export function StudioBuilderClient({
                                   quote: { ...prev.quote, religion: rel },
                                 }))
                               }
-                              className={`px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                              className={`px-3 py-1.5 rounded-field text-xs transition cursor-pointer ${
                                 active
-                                  ? "font-semibold bg-slate-900 text-white"
-                                  : "font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                  ? "font-semibold bg-vowli-ink text-white"
+                                  : "font-medium bg-vowli-line/70 text-vowli-ink hover:bg-vowli-line"
                               }`}
                             >
                               {RELIGION_LABELS[rel]}
@@ -1593,16 +1632,16 @@ export function StudioBuilderClient({
                                   },
                                 }))
                               }
-                              className={`text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                              className={`text-left p-2.5 rounded-control border transition cursor-pointer ${
                                 content.quote.ref === verse.ref
-                                  ? "border-slate-900 bg-slate-50"
-                                  : "border-slate-200 bg-white hover:border-slate-400"
+                                  ? "border-vowli-ink bg-vowli-canvas"
+                                  : "border-vowli-line bg-white hover:border-vowli-ink"
                               }`}
                             >
-                              <div className="text-[11px] font-bold text-slate-900">
+                              <div className="text-xs font-bold text-vowli-ink">
                                 {verse.ref}
                               </div>
-                              <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                              <div className="text-xs text-vowli-muted line-clamp-2 mt-0.5">
                                 {verse.text}
                               </div>
                             </button>
@@ -1611,7 +1650,7 @@ export function StudioBuilderClient({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-vowli-ink mb-1">
                           Teks Kutipan / Ayat
                         </label>
                         <textarea
@@ -1623,13 +1662,13 @@ export function StudioBuilderClient({
                               quote: { ...prev.quote, text: e.target.value },
                             }))
                           }
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                          className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                         />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Sumber / Nama Surat
                           </label>
                           <input
@@ -1641,13 +1680,13 @@ export function StudioBuilderClient({
                                 quote: { ...prev.quote, ref: e.target.value },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="text-xs font-semibold text-slate-700">
+                            <label className="text-xs font-semibold text-vowli-ink">
                               Foto Header Ayat
                             </label>
                             {content.quote.photo_url && (
@@ -1659,7 +1698,7 @@ export function StudioBuilderClient({
                                     quote: { ...prev.quote, photo_url: null },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -1681,7 +1720,7 @@ export function StudioBuilderClient({
                                 "header ayat",
                               )
                             }
-                            className="block w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700"
+                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
                         </div>
                       </div>
@@ -1693,15 +1732,15 @@ export function StudioBuilderClient({
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h2 className="text-sm font-bold text-slate-900">
+                          <h2 className="text-sm font-bold text-vowli-ink">
                             Profil Kedua Mempelai
                           </h2>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-vowli-muted">
                             Urutan nama otomatis tersinkron ke sampul, hero,
                             pesan WA, dan penutup.
                           </p>
                         </div>
-                        <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                        <div className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1">
                           {(
                             [
                               { id: "bride_first", label: "Wanita & Pria" },
@@ -1720,10 +1759,10 @@ export function StudioBuilderClient({
                                   couple_order: opt.id,
                                 }))
                               }
-                              className={`px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-field text-xs transition cursor-pointer ${
                                 content.couple_order === opt.id
-                                  ? "font-semibold bg-white text-slate-900 shadow-xs"
-                                  : "font-medium text-slate-600 hover:text-slate-900"
+                                  ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                                  : "font-medium text-vowli-muted hover:text-vowli-ink"
                               }`}
                             >
                               {opt.label}
@@ -1733,7 +1772,7 @@ export function StudioBuilderClient({
                       </div>
 
                       {isCoupleFullNameLocked && (
-                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                        <div className="p-3 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs text-amber-900">
                           Nama lengkap mempelai terkunci setelah 7 hari
                           publikasi untuk menjaga keaslian undangan. Untuk
                           pasangan lain, gunakan tombol{" "}
@@ -1742,8 +1781,8 @@ export function StudioBuilderClient({
                       )}
 
                       {/* Kartu Wanita */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                        <div className="text-xs font-bold text-slate-800">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-3">
+                        <div className="text-xs font-bold text-vowli-ink">
                           Mempelai Wanita
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1764,7 +1803,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Nama lengkap mempelai wanita"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs disabled:bg-slate-100"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs disabled:bg-vowli-line/70"
                           />
                           <input
                             type="text"
@@ -1782,7 +1821,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="@instagram"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <input
                             type="text"
@@ -1800,7 +1839,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Putri dari Bapak ... & Ibu ..."
-                            className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="sm:col-span-2 rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <div className="sm:col-span-2 flex items-center gap-2">
                             <input
@@ -1825,7 +1864,7 @@ export function StudioBuilderClient({
                                   "mempelai wanita",
                                 )
                               }
-                              className="flex-1 text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-slate-700"
+                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
                             {content.couple.bride.photo_url && (
                               <button
@@ -1842,7 +1881,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -1852,8 +1891,8 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* Kartu Pria */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                        <div className="text-xs font-bold text-slate-800">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-3">
+                        <div className="text-xs font-bold text-vowli-ink">
                           Mempelai Pria
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1874,7 +1913,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Nama lengkap mempelai pria"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs disabled:bg-slate-100"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs disabled:bg-vowli-line/70"
                           />
                           <input
                             type="text"
@@ -1892,7 +1931,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="@instagram"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <input
                             type="text"
@@ -1910,7 +1949,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Putra dari Bapak ... & Ibu ..."
-                            className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="sm:col-span-2 rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <div className="sm:col-span-2 flex items-center gap-2">
                             <input
@@ -1935,7 +1974,7 @@ export function StudioBuilderClient({
                                   "mempelai pria",
                                 )
                               }
-                              className="flex-1 text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-slate-700"
+                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
                             {content.couple.groom.photo_url && (
                               <button
@@ -1952,7 +1991,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -1982,10 +2021,10 @@ export function StudioBuilderClient({
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h2 className="text-sm font-bold text-slate-900">
+                          <h2 className="text-sm font-bold text-vowli-ink">
                             Rangkaian Acara &amp; Siaran Langsung
                           </h2>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-vowli-muted">
                             Atur 3 kartu acara (Akad, Resepsi, Ngunduh Mantu)
                             beserta tautan Google Maps.
                           </p>
@@ -1998,7 +2037,7 @@ export function StudioBuilderClient({
                               timezone: e.target.value as TimezoneCode,
                             }))
                           }
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+                          className="rounded-control border border-vowli-line bg-vowli-canvas px-3 py-1.5 text-xs font-semibold text-vowli-ink"
                         >
                           {(
                             Object.keys(TIMEZONE_OFFSETS) as TimezoneCode[]
@@ -2014,7 +2053,7 @@ export function StudioBuilderClient({
                         {content.events.map((ev, idx) => (
                           <div
                             key={ev.id}
-                            className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5"
+                            className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <input
@@ -2030,9 +2069,9 @@ export function StudioBuilderClient({
                                     ),
                                   }))
                                 }
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-900"
+                                className="rounded-field border border-vowli-line bg-white px-2.5 py-1 text-xs font-bold text-vowli-ink"
                               />
-                              <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                              <label className="inline-flex items-center gap-1.5 text-xs text-vowli-muted cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={ev.enabled}
@@ -2069,7 +2108,7 @@ export function StudioBuilderClient({
                                     ),
                                   }))
                                 }
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                className="rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                               />
                               <input
                                 type="text"
@@ -2085,7 +2124,7 @@ export function StudioBuilderClient({
                                   }))
                                 }
                                 placeholder="09:00 - Selesai"
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                className="rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                               />
                               <input
                                 type="text"
@@ -2101,7 +2140,7 @@ export function StudioBuilderClient({
                                   }))
                                 }
                                 placeholder="Nama gedung / kediaman"
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                className="rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                               />
                               <input
                                 type="text"
@@ -2117,7 +2156,7 @@ export function StudioBuilderClient({
                                   }))
                                 }
                                 placeholder="Alamat lengkap"
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                className="rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                               />
                               <input
                                 type="url"
@@ -2133,19 +2172,19 @@ export function StudioBuilderClient({
                                   }))
                                 }
                                 placeholder="https://maps.google.com/..."
-                                className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                                className="sm:col-span-2 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                               />
                             </div>
                           </div>
                         ))}
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-800">
+                          <span className="text-xs font-bold text-vowli-ink">
                             Seksi Live Streaming YouTube
                           </span>
-                          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-vowli-ink cursor-pointer">
                             <input
                               type="checkbox"
                               checked={content.live_streaming.enabled}
@@ -2176,7 +2215,7 @@ export function StudioBuilderClient({
                             }))
                           }
                           placeholder="https://youtube.com/live/..."
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                          className="w-full rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                         />
                       </div>
                     </div>
@@ -2187,10 +2226,10 @@ export function StudioBuilderClient({
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <h2 className="text-sm font-bold text-slate-900">
+                          <h2 className="text-sm font-bold text-vowli-ink">
                             Kisah Cinta (opsional)
                           </h2>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-vowli-muted">
                             Unggah foto sampul cerita dan susun bab secara
                             kronologis.
                           </p>
@@ -2212,7 +2251,7 @@ export function StudioBuilderClient({
                               },
                             }))
                           }
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+                          className="px-3 py-1.5 rounded-field bg-vowli-ink text-white text-xs font-semibold hover:bg-[#1f2937] cursor-pointer"
                         >
                           + Bab Baru
                         </button>
@@ -2221,7 +2260,7 @@ export function StudioBuilderClient({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <label className="text-xs font-semibold text-slate-700">
+                            <label className="text-xs font-semibold text-vowli-ink">
                               Foto Love Story
                             </label>
                             {content.love_story.photo_url && (
@@ -2236,7 +2275,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
@@ -2261,15 +2300,15 @@ export function StudioBuilderClient({
                                 "cerita cinta",
                               )
                             }
-                            className="block w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700"
+                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
                         </div>
 
                         <div>
-                          <div className="text-xs font-semibold text-slate-700 mb-1">
+                          <div className="text-xs font-semibold text-vowli-ink mb-1">
                             Rasio Foto Love Story
                           </div>
-                          <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full">
+                          <div className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1 w-full">
                             {(
                               [
                                 { id: "landscape", label: "Landscape (16:9)" },
@@ -2291,10 +2330,10 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className={`flex-1 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                                className={`flex-1 py-1.5 rounded-field text-xs transition cursor-pointer ${
                                   content.love_story.photo_aspect === opt.id
-                                    ? "font-semibold bg-white text-slate-900 shadow-xs"
-                                    : "font-medium text-slate-600 hover:text-slate-900"
+                                    ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                                    : "font-medium text-vowli-muted hover:text-vowli-ink"
                                 }`}
                               >
                                 {opt.label}
@@ -2308,7 +2347,7 @@ export function StudioBuilderClient({
                         {content.love_story.chapters.map((chapter, idx) => (
                           <div
                             key={idx}
-                            className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+                            className="p-3 rounded-control bg-vowli-canvas border border-vowli-line space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <input
@@ -2328,7 +2367,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold uppercase"
+                                className="flex-1 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs font-bold uppercase"
                               />
                               <button
                                 type="button"
@@ -2343,7 +2382,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 px-2 cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err px-2 cursor-pointer"
                               >
                                 Hapus
                               </button>
@@ -2365,7 +2404,7 @@ export function StudioBuilderClient({
                                   },
                                 }))
                               }
-                              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                              className="w-full rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                             />
                           </div>
                         ))}
@@ -2379,21 +2418,21 @@ export function StudioBuilderClient({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h2 className="text-sm font-bold text-slate-900">
+                            <h2 className="text-sm font-bold text-vowli-ink">
                               Galeri Foto &amp; Video Prewedding
                             </h2>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                              className={`px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums ${
                                 galleryFull
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-slate-100 text-slate-700"
+                                  ? "bg-amber-100 text-amber-900"
+                                  : "bg-vowli-line/70 text-vowli-ink"
                               }`}
                             >
                               {content.gallery.photos.length} /{" "}
                               {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} Foto
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-xs text-vowli-muted mt-0.5">
                             Maksimal {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} file foto
                             (otomatis dikompresi ke WebP &lt; 300 KB di
                             browser).
@@ -2401,10 +2440,10 @@ export function StudioBuilderClient({
                         </div>
 
                         <label
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                          className={`px-3.5 py-1.5 rounded-field text-xs font-semibold transition ${
                             galleryFull || uploadingSlot === "gallery"
-                              ? "bg-slate-200 text-slate-500 cursor-not-allowed"
-                              : "bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
+                              ? "bg-vowli-line/70 text-vowli-muted cursor-not-allowed"
+                              : "bg-vowli-ink text-white hover:bg-[#1f2937] cursor-pointer"
                           }`}
                         >
                           {uploadingSlot === "gallery"
@@ -2429,7 +2468,7 @@ export function StudioBuilderClient({
                       </div>
 
                       {content.gallery.photos.length === 0 ? (
-                        <div className="p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                        <div className="p-6 rounded-control border border-dashed border-vowli-border text-center text-xs text-vowli-muted">
                           Belum ada foto galeri diunggah (batas keras{" "}
                           {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} foto). Tekan{" "}
                           <strong>+ Upload Foto</strong> untuk memilih beberapa
@@ -2440,7 +2479,7 @@ export function StudioBuilderClient({
                           {content.gallery.photos.map((photoUrl, idx) => (
                             <div
                               key={`${photoUrl}-${idx}`}
-                              className="relative rounded-xl overflow-hidden border border-slate-200 h-24"
+                              className="relative rounded-control overflow-hidden border border-vowli-line h-24"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -2462,7 +2501,7 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-[10px] font-bold cursor-pointer"
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs font-bold cursor-pointer"
                               >
                                 ✕
                               </button>
@@ -2471,9 +2510,9 @@ export function StudioBuilderClient({
                         </div>
                       )}
 
-                      <div className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                      <div className="pt-3 border-t border-vowli-line grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                         <div className="sm:col-span-7">
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Tautan Video Prewedding YouTube (Opsional)
                           </label>
                           <input
@@ -2494,15 +2533,15 @@ export function StudioBuilderClient({
                               }));
                             }}
                             placeholder="https://youtube.com/watch?v=... atau /shorts/..."
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                         </div>
 
                         <div className="sm:col-span-5">
-                          <div className="text-xs font-semibold text-slate-700 mb-1">
+                          <div className="text-xs font-semibold text-vowli-ink mb-1">
                             Format Tampilan Video
                           </div>
-                          <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full">
+                          <div className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1 w-full">
                             {(
                               [
                                 { id: "16:9", label: "16:9 Cinema" },
@@ -2524,10 +2563,10 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className={`flex-1 py-1.5 rounded-lg text-[11px] transition cursor-pointer ${
+                                className={`flex-1 py-1.5 rounded-field text-xs transition cursor-pointer ${
                                   content.gallery.video_aspect === opt.id
-                                    ? "font-semibold bg-white text-slate-900 shadow-xs"
-                                    : "font-medium text-slate-600 hover:text-slate-900"
+                                    ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                                    : "font-medium text-vowli-muted hover:text-vowli-ink"
                                 }`}
                               >
                                 {opt.label}
@@ -2544,10 +2583,10 @@ export function StudioBuilderClient({
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <h2 className="text-sm font-bold text-slate-900">
+                          <h2 className="text-sm font-bold text-vowli-ink">
                             Amplop Digital &amp; Alamat Kado
                           </h2>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-vowli-muted">
                             Rekening bank / e-wallet (kartu 3D tilt) dan alamat
                             kado fisik.
                           </p>
@@ -2570,7 +2609,7 @@ export function StudioBuilderClient({
                               },
                             }))
                           }
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+                          className="px-3 py-1.5 rounded-field bg-vowli-ink text-white text-xs font-semibold hover:bg-[#1f2937] cursor-pointer"
                         >
                           + Rekening
                         </button>
@@ -2580,7 +2619,7 @@ export function StudioBuilderClient({
                         {content.gifts.banks.map((bankItem, idx) => (
                           <div
                             key={idx}
-                            className="p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
+                            className="p-3 rounded-control bg-vowli-canvas border border-vowli-line grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
                           >
                             <input
                               type="text"
@@ -2599,7 +2638,7 @@ export function StudioBuilderClient({
                                 }))
                               }
                               placeholder="BCA / Mandiri"
-                              className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold"
+                              className="sm:col-span-3 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs font-bold"
                             />
                             <input
                               type="text"
@@ -2618,7 +2657,7 @@ export function StudioBuilderClient({
                                 }))
                               }
                               placeholder="Nama pemilik rekening"
-                              className="sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                              className="sm:col-span-4 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs"
                             />
                             <input
                               type="text"
@@ -2637,7 +2676,7 @@ export function StudioBuilderClient({
                                 }))
                               }
                               placeholder="Nomor rekening"
-                              className="sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-mono-tabular"
+                              className="sm:col-span-4 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs font-mono-tabular"
                             />
                             <button
                               type="button"
@@ -2652,7 +2691,7 @@ export function StudioBuilderClient({
                                   },
                                 }))
                               }
-                              className="sm:col-span-1 text-xs font-semibold text-rose-600 cursor-pointer"
+                              className="sm:col-span-1 text-xs font-semibold text-vowli-err cursor-pointer"
                             >
                               ✕
                             </button>
@@ -2661,12 +2700,12 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* Kado Fisik */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-800">
+                          <span className="text-xs font-bold text-vowli-ink">
                             Kartu Kirim Kado Fisik (KADO)
                           </span>
-                          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-vowli-ink cursor-pointer">
                             <input
                               type="checkbox"
                               checked={content.gifts.physical_kado.enabled}
@@ -2704,7 +2743,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Nama penerima kado"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <input
                             type="text"
@@ -2722,15 +2761,15 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Alamat pengiriman kado"
-                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                         </div>
                       </div>
 
                       {/* QRIS Pribadi */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-800">
+                          <span className="text-xs font-bold text-vowli-ink">
                             Gambar QRIS Pribadi (Opsional)
                           </span>
                           <div className="flex items-center gap-3">
@@ -2749,12 +2788,12 @@ export function StudioBuilderClient({
                                     },
                                   }))
                                 }
-                                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-vowli-err hover:underline cursor-pointer"
                               >
                                 Reset
                               </button>
                             )}
-                            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-vowli-ink cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={content.gifts.personal_qris.enabled}
@@ -2798,7 +2837,7 @@ export function StudioBuilderClient({
                               "QRIS pribadi",
                             )
                           }
-                          className="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-slate-700"
+                          className="block w-full text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                         />
                       </div>
                     </div>
@@ -2808,31 +2847,48 @@ export function StudioBuilderClient({
                   {showTab(8) && (
                     <div className="space-y-5">
                       {status !== "active" ? (
-                        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
-                          <div className="text-xs font-bold text-amber-900">
-                            Generator Sebar WA &amp; Buku Tamu Terkunci (Status
-                            Draf)
-                          </div>
-                          <p className="text-[11px] text-amber-800 leading-relaxed">
-                            Generator Pesan WhatsApp massal 4 preset dan
-                            penerimaan RSVP terkunci di server selama undangan
-                            berstatus <strong>Draft</strong>. Aktifkan paket 1
-                            tahun untuk membuka seluruh fitur sebar otomatis.
-                          </p>
-                        </div>
+                        <ActivationGate
+                          title="Sebar WhatsApp terbuka setelah undangan aktif"
+                          body="Pesan WhatsApp massal dengan 4 gaya sapaan dan penerimaan RSVP dikunci selama undangan berstatus Draft. Aktifkan paket 1 tahun untuk membukanya."
+                          benefits={[
+                            "Kirim ke banyak tamu sekaligus, nama tamu terisi otomatis",
+                            "RSVP dan ucapan tamu masuk ke Buku Tamu",
+                          ]}
+                          ghost={
+                            <div className="space-y-3">
+                              <div className="flex gap-1.5">
+                                {["Formal", "Santai", "Islami", "Singkat"].map(
+                                  (l) => (
+                                    <span
+                                      key={l}
+                                      className="px-3 py-1.5 rounded-field text-xs bg-vowli-line"
+                                    >
+                                      {l}
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                              <div className="rounded-control border border-vowli-line p-3 text-sm leading-relaxed">
+                                Assalamualaikum, kepada Yth. Bapak/Ibu/Saudara/i
+                                Nama Tamu, kami mengundang Anda ke acara
+                                pernikahan kami. Buka undangan di tautan berikut.
+                              </div>
+                            </div>
+                          }
+                        />
                       ) : (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div>
-                              <h2 className="text-sm font-bold text-slate-900">
+                              <h2 className="text-sm font-bold text-vowli-ink">
                                 Generator Pesan WhatsApp Otomatis
                               </h2>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-xs text-vowli-muted">
                                 Pilih gaya sapaan, tambah banyak nama tamu
                                 dipisah koma, lalu kirim 1-klik.
                               </p>
                             </div>
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                               Terbuka
                             </span>
                           </div>
@@ -2852,10 +2908,10 @@ export function StudioBuilderClient({
                                       },
                                     }))
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] transition cursor-pointer ${
+                                  className={`px-2.5 py-1 rounded-field text-xs transition cursor-pointer ${
                                     content.wa_template.preset === presetKey
-                                      ? "font-semibold bg-slate-900 text-white"
-                                      : "font-medium bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                      ? "font-semibold bg-vowli-ink text-white"
+                                      : "font-medium bg-vowli-line/70 text-vowli-ink hover:bg-vowli-line"
                                   }`}
                                 >
                                   {WA_PRESET_LABELS[presetKey]}
@@ -2876,7 +2932,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed focus:outline-none focus:bg-white focus:border-slate-900"
+                            className="w-full rounded-control border border-vowli-line bg-vowli-canvas min-h-11 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:bg-white focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
 
                           <div className="flex gap-2">
@@ -2885,12 +2941,12 @@ export function StudioBuilderClient({
                               value={bulkGuestRaw}
                               onChange={(e) => setBulkGuestRaw(e.target.value)}
                               placeholder="Ketik nama tamu (pisahkan koma untuk banyak tamu sekaligus)"
-                              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-slate-900"
+                              className="flex-1 rounded-control border border-vowli-line min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                             />
                             <button
                               type="button"
                               onClick={() => void handleAddBulkGuests()}
-                              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shrink-0 cursor-pointer"
+                              className="px-3.5 py-2 rounded-control bg-vowli-ink text-white text-xs font-semibold hover:bg-[#1f2937] shrink-0 cursor-pointer"
                             >
                               + Tambah
                             </button>
@@ -2900,17 +2956,17 @@ export function StudioBuilderClient({
                             {guests.map((guest) => (
                               <div
                                 key={guest.id}
-                                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"
+                                className="flex items-center justify-between gap-2 p-2.5 rounded-control bg-vowli-canvas border border-vowli-line"
                               >
                                 <div className="min-w-0">
                                   <div className="text-xs font-semibold truncate">
                                     {guest.name}
                                   </div>
                                   <div
-                                    className={`text-[10px] ${
+                                    className={`text-xs ${
                                       guest.is_sent
                                         ? "text-emerald-700 font-medium"
-                                        : "text-slate-400"
+                                        : "text-vowli-muted"
                                     }`}
                                   >
                                     {guest.is_sent
@@ -2924,7 +2980,7 @@ export function StudioBuilderClient({
                                     onClick={() =>
                                       handleCopyOrSendWa(guest, false)
                                     }
-                                    className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-field bg-white border border-vowli-border text-xs font-semibold cursor-pointer"
                                   >
                                     Salin Pesan
                                   </button>
@@ -2933,7 +2989,7 @@ export function StudioBuilderClient({
                                     onClick={() =>
                                       handleCopyOrSendWa(guest, true)
                                     }
-                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
+                                    className="px-2.5 py-1.5 rounded-field bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                                   >
                                     Kirim WA
                                   </button>
@@ -2945,13 +3001,13 @@ export function StudioBuilderClient({
                       )}
 
                       {/* Tautan Pratinjau Draf 48 Jam (noindex, tanpa og:image) */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <div className="text-xs font-bold text-slate-900">
+                            <div className="text-xs font-bold text-vowli-ink">
                               Tautan Pratinjau Draf 48 Jam
                             </div>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-xs text-vowli-muted">
                               Dilengkapi watermark diagonal &amp; tanpa{" "}
                               <code>og:image</code> untuk dicek bersama pasangan
                               sebelum bayar.
@@ -2976,13 +3032,13 @@ export function StudioBuilderClient({
                                 }
                               }
                             }}
-                            className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 hover:border-slate-900 cursor-pointer"
+                            className="px-2.5 py-1 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink hover:border-vowli-ink cursor-pointer"
                           >
                             Reset Token 48j
                           </button>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <code className="flex-1 min-w-0 truncate rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-[11px] text-slate-700">
+                          <code className="flex-1 min-w-0 truncate rounded-field bg-white border border-vowli-line px-2.5 py-1.5 text-xs text-vowli-ink">
                             {`/preview/${slug}?token=${previewToken}`}
                           </code>
                           <button
@@ -2994,7 +3050,7 @@ export function StudioBuilderClient({
                               }
                               showToast("Tautan pratinjau 48 jam disalin");
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold cursor-pointer"
+                            className="px-3 py-1.5 rounded-field bg-vowli-ink text-white text-xs font-semibold cursor-pointer"
                           >
                             Salin
                           </button>
@@ -3002,7 +3058,7 @@ export function StudioBuilderClient({
                             href={`/preview/${encodeURIComponent(slug)}?token=${encodeURIComponent(previewToken)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-800"
+                            className="px-3 py-1.5 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink"
                           >
                             Buka
                           </a>
@@ -3010,17 +3066,17 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* Pre-Publish Checklist & Ringkasan Paket */}
-                      <div className="pt-4 border-t border-slate-100 space-y-3">
-                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                          <div className="text-xs font-bold text-slate-900">
+                      <div id="aktivasi-paket" className="pt-4 border-t border-vowli-line space-y-3 scroll-mt-20">
+                        <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2">
+                          <div className="text-xs font-bold text-vowli-ink">
                             Pre-Publish Checklist (Validasi Kesiapan)
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                             {prePublishChecks.map((chk) => (
                               <div
                                 key={chk.label}
                                 className={`flex items-center gap-1.5 ${
-                                  chk.ok ? "text-emerald-700" : "text-amber-700"
+                                  chk.ok ? "text-emerald-700" : "text-amber-900"
                                 }`}
                               >
                                 <span className="font-bold">
@@ -3051,23 +3107,23 @@ export function StudioBuilderClient({
                               key={opt.id}
                               type="button"
                               onClick={() => setTier(opt.id)}
-                              className={`p-3 rounded-xl text-left transition cursor-pointer ${
+                              className={`p-3 rounded-control text-left transition cursor-pointer ${
                                 tier === opt.id
-                                  ? "border-2 border-slate-900 bg-slate-50"
-                                  : "border border-slate-200 bg-white"
+                                  ? "border-2 border-vowli-ink bg-vowli-canvas"
+                                  : "border border-vowli-line bg-white"
                               }`}
                             >
-                              <div className="text-xs font-bold text-slate-900">
+                              <div className="text-xs font-bold text-vowli-ink">
                                 {opt.title}
                               </div>
-                              <div className="text-[10px] text-slate-500 mt-0.5">
+                              <div className="text-xs text-vowli-muted mt-0.5">
                                 {opt.sub}
                               </div>
                             </button>
                           ))}
                         </div>
 
-                        <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs cursor-pointer">
+                        <label className="flex items-center gap-2.5 p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={selectedBumpQr}
@@ -3095,13 +3151,13 @@ export function StudioBuilderClient({
                               setVoucherDiscount(0);
                             }}
                             placeholder="Punya kode promo? Ketik di sini"
-                            className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs uppercase"
+                            className="flex-1 min-h-11 rounded-control border border-vowli-line bg-white px-3 py-2 text-sm uppercase placeholder:normal-case focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
                           <button
                             type="button"
                             disabled={voucherChecking}
                             onClick={() => void handleApplyVoucher()}
-                            className="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-control border border-vowli-border text-xs font-semibold cursor-pointer disabled:opacity-50"
                           >
                             {voucherChecking
                               ? "Mengecek…"
@@ -3111,14 +3167,14 @@ export function StudioBuilderClient({
                           </button>
                         </div>
 
-                        <div className="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full">
+                        <div className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1 w-full">
                           <button
                             type="button"
                             onClick={() => setPaymentMethod("qris")}
-                            className={`flex-1 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                            className={`flex-1 py-1.5 rounded-field text-xs transition cursor-pointer ${
                               paymentMethod === "qris"
-                                ? "font-semibold bg-white text-slate-900 shadow-xs"
-                                : "font-medium text-slate-600 hover:text-slate-900"
+                                ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                                : "font-medium text-vowli-muted hover:text-vowli-ink"
                             }`}
                           >
                             QRIS (Default · Rp0 Biaya Admin)
@@ -3127,10 +3183,10 @@ export function StudioBuilderClient({
                             <button
                               type="button"
                               onClick={() => setPaymentMethod("va")}
-                              className={`flex-1 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                              className={`flex-1 py-1.5 rounded-field text-xs transition cursor-pointer ${
                                 paymentMethod === "va"
-                                  ? "font-semibold bg-white text-slate-900 shadow-xs"
-                                  : "font-medium text-slate-600 hover:text-slate-900"
+                                  ? "font-semibold bg-white text-vowli-ink shadow-xs"
+                                  : "font-medium text-vowli-muted hover:text-vowli-ink"
                               }`}
                             >
                               Virtual Account (+
@@ -3139,9 +3195,9 @@ export function StudioBuilderClient({
                           )}
                         </div>
 
-                        <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-3">
+                        <div className="p-3.5 rounded-card bg-vowli-ink text-white flex items-center justify-between gap-3">
                           <div>
-                            <div className="text-[10px] text-slate-300">
+                            <div className="text-xs text-vowli-line">
                               {status === "active" || status === "expired"
                                 ? `Perpanjangan +1 Tahun (${paymentMethod.toUpperCase()})`
                                 : `Total Aktivasi 1 Tahun (${paymentMethod.toUpperCase()})`}
@@ -3150,7 +3206,7 @@ export function StudioBuilderClient({
                               {formatRupiah(estimatedCheckoutIdr)}
                             </div>
                             {expiresAt && status === "active" && (
-                              <div className="text-[10px] text-emerald-300 mt-0.5">
+                              <div className="text-xs text-emerald-300 mt-0.5">
                                 Aktif s/d {expiresAt.slice(0, 10)}
                               </div>
                             )}
@@ -3159,7 +3215,7 @@ export function StudioBuilderClient({
                             type="button"
                             disabled={checkoutBusy}
                             onClick={() => void handleStartCheckout()}
-                            className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 disabled:opacity-50 transition cursor-pointer"
+                            className="px-5 h-11 rounded-control bg-vowli-gold text-white text-sm font-bold hover:bg-[#a98649] disabled:opacity-50 transition cursor-pointer"
                           >
                             {checkoutBusy
                               ? "Memproses..."
@@ -3170,9 +3226,9 @@ export function StudioBuilderClient({
                         </div>
 
                         {status === "draft" && (
-                          <div className="p-3.5 rounded-2xl bg-emerald-950 text-white flex items-center justify-between gap-3">
+                          <div className="p-3.5 rounded-card bg-emerald-950 text-white flex items-center justify-between gap-3">
                             <div>
-                              <div className="text-[10px] text-emerald-300">
+                              <div className="text-xs text-emerald-300">
                                 Khusus Akun Reseller / Wedding Organizer
                               </div>
                               <div className="text-xs sm:text-sm font-bold">
@@ -3184,7 +3240,7 @@ export function StudioBuilderClient({
                               type="button"
                               disabled={checkoutBusy}
                               onClick={() => void handleActivateViaWoQuota()}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-400 text-emerald-950 text-xs font-bold hover:bg-emerald-300 disabled:opacity-50 shrink-0 cursor-pointer"
+                              className="px-3.5 py-2 rounded-control bg-emerald-400 text-emerald-950 text-xs font-bold hover:bg-emerald-300 disabled:opacity-50 shrink-0 cursor-pointer"
                             >
                               Aktifkan (-1 Kuota)
                             </button>
@@ -3193,8 +3249,8 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* Preview Bubble WhatsApp Open Graph */}
-                      <div className="pt-4 border-t border-slate-100 space-y-2.5">
-                        <div className="text-xs font-bold text-slate-900">
+                      <div className="pt-4 border-t border-vowli-line space-y-2.5">
+                        <div className="text-xs font-bold text-vowli-ink">
                           Pratinjau Tampilan Tautan di WhatsApp (Open Graph)
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3211,7 +3267,7 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Judul OG WhatsApp"
-                            className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                            className="rounded-control border border-vowli-line px-3 py-2 text-xs"
                           />
                           <input
                             type="text"
@@ -3226,13 +3282,13 @@ export function StudioBuilderClient({
                               }))
                             }
                             placeholder="Deskripsi OG WhatsApp"
-                            className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                            className="rounded-control border border-vowli-line px-3 py-2 text-xs"
                           />
                         </div>
 
-                        <div className="p-3 rounded-2xl bg-[#E7FFDB] border border-emerald-200 max-w-sm">
-                          <div className="flex gap-2.5 bg-white/90 rounded-xl p-2 border border-emerald-100 items-center">
-                            <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400">
+                        <div className="p-3 rounded-card bg-[#E7FFDB] border border-emerald-200 max-w-sm">
+                          <div className="flex gap-2.5 bg-white/90 rounded-control p-2 border border-emerald-100 items-center">
+                            <div className="w-12 h-12 rounded-field overflow-hidden shrink-0 bg-vowli-line/70 flex items-center justify-center text-xs font-bold text-vowli-muted">
                               {content.cover.photo_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -3245,14 +3301,14 @@ export function StudioBuilderClient({
                               )}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
+                              <div className="text-xs font-bold text-vowli-ink truncate">
                                 {content.meta.og_title ||
                                   `Undangan ${coupleTitle}`}
                               </div>
-                              <div className="text-[10px] text-slate-600 line-clamp-2">
+                              <div className="text-xs text-vowli-muted line-clamp-2">
                                 {content.meta.og_description}
                               </div>
-                              <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                              <div className="text-xs text-vowli-muted truncate mt-0.5">
                                 vowli.art/{slug}
                               </div>
                             </div>
@@ -3266,32 +3322,42 @@ export function StudioBuilderClient({
                   {showTab(9) && (
                     <div className="space-y-4">
                       {status !== "active" ? (
-                        <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2.5">
-                          <div className="text-sm font-bold text-amber-900">
-                            Buku Tamu &amp; Moderasi RSVP Belum Aktif
-                          </div>
-                          <p className="text-xs text-amber-800 max-w-md mx-auto leading-relaxed">
-                            Untuk mencegah penggunaan undangan sebelum
-                            pembayaran selesai, fitur Buku Tamu Digital,
-                            konfirmasi kehadiran tamu, dan Export CSV terkunci
-                            pada status Draf.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => goToStep(6)}
-                            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer"
-                          >
-                            Lihat Paket Aktivasi
-                          </button>
-                        </div>
+                        <ActivationGate
+                          title="Buku Tamu dan RSVP terbuka setelah undangan aktif"
+                          body="Supaya undangan tidak dipakai sebelum pembayaran selesai, Buku Tamu, konfirmasi kehadiran, dan ekspor CSV dikunci selama Draft."
+                          benefits={[
+                            "Total tamu hadir terhitung otomatis untuk katering",
+                            "Sembunyikan pesan yang tidak pantas dan unduh CSV",
+                          ]}
+                          ghost={
+                            <div className="space-y-2">
+                              {[
+                                ["Rina", "Hadir", "Selamat menempuh hidup baru!"],
+                                ["Budi", "Hadir", "Barakallah, semoga sakinah."],
+                                ["Sari", "Belum pasti", "Doa terbaik untuk kalian."],
+                              ].map(([n, st, msg]) => (
+                                <div
+                                  key={n}
+                                  className="rounded-control border border-vowli-line p-3"
+                                >
+                                  <div className="flex items-center justify-between text-sm font-semibold">
+                                    <span>{n}</span>
+                                    <span className="text-xs">{st}</span>
+                                  </div>
+                                  <p className="text-xs mt-1">{msg}</p>
+                                </div>
+                              ))}
+                            </div>
+                          }
+                        />
                       ) : (
                         <div className="space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <h2 className="text-sm font-bold text-slate-900">
+                              <h2 className="text-sm font-bold text-vowli-ink">
                                 Rekap &amp; Moderasi Buku Tamu / RSVP
                               </h2>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-vowli-muted">
                                 Pantau total Pax hadir, sembunyikan pesan spam,
                                 dan unduh CSV untuk katering.
                               </p>
@@ -3299,41 +3365,41 @@ export function StudioBuilderClient({
                             <button
                               type="button"
                               onClick={handleExportRsvpCsv}
-                              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+                              className="px-3.5 py-2 rounded-control bg-vowli-ink text-white text-xs font-semibold hover:bg-[#1f2937] cursor-pointer"
                             >
                               Export CSV
                             </button>
                           </div>
 
                           <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
-                            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div className="p-2.5 rounded-control bg-vowli-canvas border border-vowli-line">
                               <div className="text-base font-bold">
                                 {rsvps.length}
                               </div>
-                              <div className="text-[10px] text-slate-500">
+                              <div className="text-xs text-vowli-muted">
                                 Ucapan
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div className="p-2.5 rounded-control bg-emerald-50 border border-emerald-200">
                               <div className="text-base font-bold text-emerald-700">
                                 {totalPaxHadir} Org
                               </div>
-                              <div className="text-[10px] text-emerald-700">
+                              <div className="text-xs text-emerald-700">
                                 Total Pax Hadir
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                              <div className="text-base font-bold text-amber-700">
+                            <div className="p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line">
+                              <div className="text-base font-bold text-amber-900">
                                 {
                                   rsvps.filter((r) => r.attendance === "Ragu")
                                     .length
                                 }
                               </div>
-                              <div className="text-[10px] text-amber-700">
+                              <div className="text-xs text-amber-900">
                                 Ragu
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                            <div className="p-2.5 rounded-control bg-rose-50 border border-rose-200">
                               <div className="text-base font-bold text-rose-700">
                                 {
                                   rsvps.filter(
@@ -3341,14 +3407,14 @@ export function StudioBuilderClient({
                                   ).length
                                 }
                               </div>
-                              <div className="text-[10px] text-rose-700">
+                              <div className="text-xs text-rose-700">
                                 Tidak
                               </div>
                             </div>
                           </div>
 
                           {rsvps.length === 0 ? (
-                            <div className="p-5 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                            <div className="p-5 rounded-control border border-dashed border-vowli-border text-center text-xs text-vowli-muted">
                               Belum ada konfirmasi RSVP yang masuk.
                             </div>
                           ) : (
@@ -3356,20 +3422,20 @@ export function StudioBuilderClient({
                               {rsvps.map((r) => (
                                 <div
                                   key={r.id}
-                                  className={`p-3 rounded-xl border flex items-start justify-between gap-2 ${
+                                  className={`p-3 rounded-control border flex items-start justify-between gap-2 ${
                                     r.is_hidden
-                                      ? "border-slate-200 bg-slate-100 opacity-70"
-                                      : "border-slate-200 bg-white"
+                                      ? "border-vowli-line bg-vowli-line/70 opacity-70"
+                                      : "border-vowli-line bg-white"
                                   }`}
                                 >
                                   <div className="min-w-0">
-                                    <div className="text-xs font-bold text-slate-900">
+                                    <div className="text-xs font-bold text-vowli-ink">
                                       {r.guest_name}{" "}
-                                      <span className="font-medium text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 ml-1">
+                                      <span className="font-medium text-xs px-1.5 py-0.5 rounded bg-vowli-line/70 text-vowli-muted ml-1">
                                         {r.attendance} · {r.pax} org
                                       </span>
                                     </div>
-                                    <p className="text-xs text-slate-600 mt-0.5">
+                                    <p className="text-xs text-vowli-muted mt-0.5">
                                       {r.message}
                                     </p>
                                   </div>
@@ -3378,7 +3444,7 @@ export function StudioBuilderClient({
                                     <button
                                       type="button"
                                       onClick={() => handleToggleHideRsvp(r.id)}
-                                      className="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                                      className="px-2 py-1 rounded-field border border-vowli-line text-xs font-semibold text-vowli-ink cursor-pointer"
                                     >
                                       {r.is_hidden
                                         ? "Tampilkan"
@@ -3387,7 +3453,7 @@ export function StudioBuilderClient({
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteRsvp(r.id)}
-                                      className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold cursor-pointer"
+                                      className="px-2 py-1 rounded-field bg-rose-50 text-vowli-err text-xs font-semibold cursor-pointer"
                                     >
                                       Hapus
                                     </button>
@@ -3408,29 +3474,29 @@ export function StudioBuilderClient({
             <div
               className={`${
                 previewOpen
-                  ? "fixed inset-0 z-50 flex bg-slate-100 overflow-y-auto p-4"
+                  ? "fixed inset-0 z-50 flex bg-vowli-canvas overflow-y-auto p-4"
                   : "hidden"
               } lg:static lg:z-auto lg:flex lg:bg-transparent lg:overflow-visible lg:p-0 lg:col-span-5 flex-col items-center lg:sticky lg:top-20`}
             >
               <div className="w-full max-w-[375px]">
-                <div className="flex items-center justify-between mb-2 px-1">
-                  <span className="text-xs font-semibold text-slate-600">
+                <div className="flex items-center justify-between gap-2 mb-2 px-1">
+                  <span className="hidden sm:block lg:block min-w-0 truncate text-xs font-semibold text-vowli-muted">
                     Live Preview · {selectedTheme.name}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setPreviewOpen(false)}
-                      className="lg:hidden text-[11px] font-bold text-white bg-slate-900 px-3 py-1.5 rounded-lg cursor-pointer"
+                      className="lg:hidden h-11 text-xs font-bold text-white bg-vowli-ink px-4 rounded-control cursor-pointer"
                     >
                       Tutup
                     </button>
                     <button
                       type="button"
                       onClick={() => setForceOpenCover((prev) => !prev)}
-                      className="text-[11px] font-semibold text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-200 cursor-pointer"
+                      className="h-11 lg:h-9 text-xs font-semibold text-vowli-ink bg-white border border-vowli-line px-3 rounded-control lg:rounded-field hover:border-vowli-ink cursor-pointer"
                     >
-                      {forceOpenCover ? "Layar Sampul" : "Lihat Isi"}
+                      {forceOpenCover ? "Lihat Sampul" : "Lihat Isi"}
                     </button>
                     <button
                       type="button"
@@ -3438,9 +3504,9 @@ export function StudioBuilderClient({
                         setPreviewOpen(false);
                         setStudioView("full");
                       }}
-                      className="text-[11px] font-semibold text-slate-900 bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-50 cursor-pointer"
+                      className="h-11 lg:h-9 text-xs font-semibold text-vowli-ink bg-white border border-vowli-line px-3 rounded-control lg:rounded-field hover:border-vowli-ink cursor-pointer"
                     >
-                      Penuh
+                      Buka Penuh
                     </button>
                   </div>
                 </div>
@@ -3470,7 +3536,7 @@ export function StudioBuilderClient({
         {studioView === "full" && (
           <div className="flex flex-col items-center">
             <div className="w-full max-w-[430px] mb-3 flex items-center justify-between gap-2">
-              <div className="flex-1 truncate text-xs font-mono-tabular bg-white border border-slate-200 px-3 py-2 rounded-xl text-slate-500">
+              <div className="flex-1 truncate text-xs font-mono-tabular bg-white border border-vowli-line px-3 py-2 rounded-control text-vowli-muted">
                 {status === "active"
                   ? `vowli.art/${slug}?to=${encodeURIComponent(guestToPreview)}`
                   : `vowli.art/preview/${slug}?token=draft-48h (noindex · terkunci)`}
@@ -3478,13 +3544,13 @@ export function StudioBuilderClient({
               <button
                 type="button"
                 onClick={() => setStudioView("builder")}
-                className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                className="px-3.5 py-2 rounded-control bg-vowli-ink text-white text-xs font-semibold cursor-pointer"
               >
                 Kembali ke Builder
               </button>
             </div>
 
-            <div className="w-full max-w-[430px] rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+            <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white">
               <SelectedThemeComponent
                 content={content}
                 guestName={guestToPreview}
@@ -3499,13 +3565,13 @@ export function StudioBuilderClient({
 
         {/* ==================== VIEW 3: INSPEKTOR KONTRAK JSON ==================== */}
         {studioView === "json" && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="bg-white rounded-card border border-vowli-line p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-vowli-ink">
                   Kontrak Data `invitations.content_json`
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-vowli-muted">
                   Payload terstruktur 10 seksi yang dibaca oleh Theme Engine
                   tanpa ketergantungan ke UI Studio Builder.
                 </p>
@@ -3520,12 +3586,12 @@ export function StudioBuilderClient({
                     showToast("JSON berhasil disalin");
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+                className="px-4 py-2 rounded-control bg-vowli-ink text-white text-xs font-semibold hover:bg-[#1f2937] cursor-pointer"
               >
                 Salin JSON
               </button>
             </div>
-            <pre className="bg-slate-950 text-slate-200 p-4 rounded-xl text-xs font-mono-tabular overflow-x-auto max-h-[560px] leading-relaxed">
+            <pre className="bg-vowli-ink text-vowli-line p-4 rounded-control text-xs font-mono-tabular overflow-x-auto max-h-[560px] leading-relaxed">
               {JSON.stringify(content, null, 2)}
             </pre>
           </div>
@@ -3534,24 +3600,17 @@ export function StudioBuilderClient({
 
       {/* Bilah bawah: jangkauan jempol */}
       {studioView === "builder" && !previewOpen && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-vowli-line pb-[env(safe-area-inset-bottom)]">
           <div className="max-w-[1380px] mx-auto px-4 py-2.5 flex items-center gap-2">
             <button
               type="button"
               disabled={step === 1}
               onClick={() => goToStep(step - 1)}
-              className="px-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+              className="px-4 py-3 rounded-control border border-vowli-line text-sm font-semibold text-vowli-ink disabled:opacity-40 cursor-pointer"
             >
               Kembali
             </button>
-            <button
-              type="button"
-              onClick={() => setPreviewOpen(true)}
-              className="lg:hidden px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold text-slate-900 cursor-pointer"
-            >
-              Lihat Preview
-            </button>
-            <div className="hidden lg:block flex-1 text-center text-xs text-slate-500 tabular-nums">
+            <div className="hidden lg:block flex-1 text-center text-xs text-vowli-muted tabular-nums">
               Langkah {step} dari {BUILDER_STEPS.length} ·{" "}
               {saveStatus === "saving"
                 ? "Menyimpan..."
@@ -3565,7 +3624,7 @@ export function StudioBuilderClient({
                 if (step < BUILDER_STEPS.length) goToStep(step + 1);
                 else setStudioView("full");
               }}
-              className="flex-1 lg:flex-none lg:min-w-48 px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 cursor-pointer"
+              className="flex-1 lg:flex-none lg:min-w-48 px-5 py-3 rounded-control bg-vowli-ink text-white text-sm font-bold hover:bg-[#1f2937] cursor-pointer"
             >
               {step < BUILDER_STEPS.length ? "Lanjut" : "Lihat Hasil Akhir"}
             </button>
@@ -3576,11 +3635,75 @@ export function StudioBuilderClient({
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-control bg-vowli-ink text-white text-xs font-semibold shadow-xl"
         >
           {toastMessage}
         </div>
       )}
+    </div>
+  );
+}
+
+function ActivationGate({
+  title,
+  body,
+  benefits,
+  ghost,
+}: {
+  title: string;
+  body: string;
+  benefits: ReadonlyArray<string>;
+  ghost: React.ReactNode;
+}) {
+  const toActivation = () => {
+    const el = document.getElementById("aktivasi-paket");
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+  return (
+    <div className="relative overflow-hidden rounded-card border border-vowli-gate-line bg-white">
+      <div
+        aria-hidden
+        inert
+        className="absolute inset-0 p-4 overflow-hidden blur-[3px] opacity-60 select-none pointer-events-none"
+      >
+        {ghost}
+      </div>
+      <div className="relative flex items-center justify-center p-4 sm:p-6 bg-white/55 backdrop-blur-[2px]">
+        <div className="w-full max-w-sm rounded-card bg-vowli-gate border border-vowli-gate-line p-4 shadow-md">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-full bg-white border border-vowli-gate-line text-vowli-gold-deep shrink-0">
+              <Lock size={16} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-amber-950 leading-snug">
+                {title}
+              </div>
+              <p className="text-xs text-amber-900 leading-relaxed mt-1">
+                {body}
+              </p>
+            </div>
+          </div>
+          <ul className="mt-3 space-y-1 text-xs text-amber-950">
+            {benefits.map((b) => (
+              <li key={b} className="flex gap-2">
+                <span aria-hidden className="text-vowli-gold-deep font-bold">
+                  ✓
+                </span>
+                {b}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={toActivation}
+            className="vowli-ui mt-3.5 w-full h-11 rounded-control bg-vowli-gold text-white text-sm font-bold hover:bg-[#a98649] cursor-pointer"
+          >
+            Lihat paket aktivasi
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -3597,9 +3720,9 @@ function TurutMengundangSideList({
   const canAdd = names.length < TURUT_MENGUNDANG_MAX_PER_SIDE;
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] font-semibold text-slate-700">{title}</div>
+      <div className="text-xs font-semibold text-vowli-ink">{title}</div>
       {names.length === 0 && (
-        <div className="text-[11px] text-slate-400">Belum ada nama.</div>
+        <div className="text-xs text-vowli-muted">Belum ada nama.</div>
       )}
       {names.map((name, idx) => (
         <div key={idx} className="flex items-center gap-1.5">
@@ -3614,13 +3737,13 @@ function TurutMengundangSideList({
             }}
             placeholder="Contoh: Keluarga Besar Bapak Ahmad"
             aria-label={`${title} nama ke-${idx + 1}`}
-            className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-slate-900"
+            className="flex-1 min-w-0 rounded-field border border-vowli-line bg-white min-h-11 px-2.5 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
           />
           <button
             type="button"
             onClick={() => onChange(names.filter((_, i) => i !== idx))}
             aria-label={`Hapus nama ke-${idx + 1}`}
-            className="shrink-0 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+            className="shrink-0 rounded-field px-2 py-1.5 text-xs font-semibold text-vowli-err hover:bg-rose-50 cursor-pointer"
           >
             Hapus
           </button>
@@ -3630,7 +3753,7 @@ function TurutMengundangSideList({
         type="button"
         disabled={!canAdd}
         onClick={() => onChange([...names, ""])}
-        className="text-[11px] font-semibold text-slate-900 hover:underline disabled:text-slate-400 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+        className="text-xs font-semibold text-vowli-ink hover:underline disabled:text-vowli-muted disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
       >
         {canAdd
           ? "+ Tambah nama"
@@ -3671,18 +3794,18 @@ function TurutMengundangEditor({
   );
 
   return (
-    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+    <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-bold text-slate-800">
+          <div className="text-xs font-bold text-vowli-ink">
             Turut Mengundang
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-xs text-vowli-muted">
             Nama keluarga, kerabat, atau rekan yang ikut mengundang. Tampil di
             bagian penutup undangan.
           </div>
         </div>
-        <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer shrink-0">
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium text-vowli-ink cursor-pointer shrink-0">
           <input
             type="checkbox"
             checked={value.enabled}
@@ -3699,7 +3822,7 @@ function TurutMengundangEditor({
             {groomFirst ? [groomList, brideList] : [brideList, groomList]}
           </div>
           <div className="space-y-1">
-            <div className="text-[11px] font-semibold text-slate-700">
+            <div className="text-xs font-semibold text-vowli-ink">
               Catatan tambahan (opsional)
             </div>
             <textarea
@@ -3708,7 +3831,7 @@ function TurutMengundangEditor({
               maxLength={1000}
               onChange={(e) => onChange({ ...value, text: e.target.value })}
               placeholder="Contoh: Segenap keluarga besar kedua mempelai"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+              className="w-full rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
             />
           </div>
         </>
