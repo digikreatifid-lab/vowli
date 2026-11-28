@@ -1,15 +1,15 @@
 "use client";
 
 import { trackPixel } from "@/lib/analytics/metaPixel";
-import { isManualPaymentMode } from "@/lib/payments/mode";
+import { getAdminWhatsappNumber, isManualPaymentMode } from "@/lib/payments/mode";
 import {
   DEFAULT_PRICE_TABLE,
   type PriceTable,
 } from "@/lib/payments/priceTable";
 import Link from "next/link";
-import { Eye, Lock, Rocket } from "lucide-react";
+import { CircleHelp, Eye, Lock, MessageCircle, Rocket } from "lucide-react";
 import { VowliMark } from "@/components/brand/VowliLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LIFECYCLE_LIMITS,
   MEDIA_LIMITS,
@@ -994,6 +994,10 @@ export function StudioBuilderClient({
                 ? `Aktif (${tier.toUpperCase()})`
                 : "Draft (Preview)"}
             </span>
+            <HelpMenu
+              title={coupleTitle}
+              slug={slug}
+            />
             <button
               type="button"
               onClick={() => setPreviewOpen(true)}
@@ -3643,6 +3647,66 @@ export function StudioBuilderClient({
     </div>
   );
 }
+
+/** Bantuan: ikon kecil di bilah atas (tidak melayang di atas formulir). Membuka WhatsApp admin. */
+function HelpMenu({ title, slug }: { title: string; slug: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const phone = getAdminWhatsappNumber();
+  if (!phone) return null;
+  const text = `Halo Admin Vowli, saya butuh bantuan untuk undangan ${title} (vowli.art/${slug}).`;
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Bantuan"
+        aria-expanded={open}
+        className="vowli-ui w-11 h-11 grid place-items-center rounded-control text-vowli-muted hover:text-vowli-ink hover:bg-vowli-canvas cursor-pointer"
+      >
+        <CircleHelp size={20} aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Bantuan"
+          className="fixed right-4 top-16 sm:absolute sm:right-0 sm:top-12 z-50 w-[calc(100vw-2rem)] max-w-72 rounded-card border border-vowli-line bg-white p-4 shadow-lg"
+        >
+          <div className="text-sm font-bold text-vowli-ink">Butuh bantuan?</div>
+          <p className="text-xs text-vowli-muted mt-1 leading-relaxed">
+            Tanya admin lewat WhatsApp. Nama pasangan dan alamat undangan Anda ikut terkirim agar
+            kami bisa langsung membantu.
+          </p>
+          <a
+            href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="vowli-ui mt-3 w-full h-11 inline-flex items-center justify-center gap-2 rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937]"
+          >
+            <MessageCircle size={16} aria-hidden /> Chat admin di WhatsApp
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function ActivationGate({
   title,
