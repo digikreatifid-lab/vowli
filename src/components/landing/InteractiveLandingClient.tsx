@@ -351,7 +351,7 @@ export function InteractiveLandingClient({
       <header className="sticky top-0 z-50 bg-vowli-ivory/92 backdrop-blur border-b border-vowli-border">
         <div className="max-w-6xl mx-auto h-16 px-5 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Vowli, beranda" className="shrink-0">
-            <VowliLogo markSize={30} />
+            <VowliLogo markSize={38} />
           </Link>
 
           <nav aria-label="Menu utama" className="hidden md:flex items-center gap-1 text-sm font-medium text-vowli-muted">
@@ -413,7 +413,7 @@ export function InteractiveLandingClient({
         <section className="max-w-6xl mx-auto px-5 pt-12 pb-16 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-vowli-gold-deep">
-              <VowliMark size={18} />
+              <VowliMark size={22} />
               Undangan Digital 3D · Tanpa Antre Admin
             </p>
             <h1 className="font-editorial font-semibold text-[2.75rem] sm:text-6xl lg:text-[3.6rem] leading-[1.06] tracking-[-0.01em] mt-4 text-balance">
@@ -780,7 +780,7 @@ export function InteractiveLandingClient({
       <footer className="bg-vowli-ink text-vowli-ivory">
         <div className="max-w-6xl mx-auto px-5 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
           <div className="col-span-2 md:col-span-1">
-            <VowliLogo tone="dark" markSize={30} />
+            <VowliLogo tone="dark" markSize={38} />
             <p className="text-white/70 mt-3 max-w-[16rem]">Undangan pernikahan digital yang Anda susun sendiri.</p>
           </div>
           <FooterGroup

@@ -32,7 +32,7 @@ export function StudioTopBar({
             </Link>
           ) : (
             <Link href="/" aria-label="Vowli, beranda" className="shrink-0">
-              <VowliMark size={30} />
+              <VowliMark size={34} />
             </Link>
           )}
           <div className={`min-w-0 leading-tight ${back ? "" : "hidden sm:block"}`}>
