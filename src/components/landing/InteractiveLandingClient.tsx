@@ -16,6 +16,9 @@ import { THEME_LIST } from "@/themes/registry";
 
 
 /** Tema berlatar terang: teks gelap di atas ilustrasi. */
+/** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
+const FEATURED_THEME_IDS: ReadonlyArray<string> = ["moon-navy", "midnight-emerald", "jardin-ivoire"];
+
 const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony"]);
 
 const THEME_CARD_META: Readonly<
@@ -318,6 +321,7 @@ export function InteractiveLandingClient({
   const [groomName, setGroomName] = useState("Dimas");
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeFilter, setThemeFilter] = useState<ThemeFilter>("semua");
+  const [showAllThemes, setShowAllThemes] = useState(false);
   const [audience, setAudience] = useState<"b2c" | "wo">("b2c");
   const [promoActive, setPromoActive] = useState(true);
   const [qrAddonActive, setQrAddonActive] = useState(false);
@@ -339,6 +343,17 @@ export function InteractiveLandingClient({
         return t.minTier === themeFilter;
       }),
     [themeFilter],
+  );
+  const featuredThemes = useMemo(
+    () =>
+      FEATURED_THEME_IDS.map((id) => visibleThemes.find((t) => t.id === id)).filter(
+        (t): t is (typeof visibleThemes)[number] => Boolean(t),
+      ),
+    [visibleThemes],
+  );
+  const otherThemes = useMemo(
+    () => visibleThemes.filter((t) => !FEATURED_THEME_IDS.includes(t.id)),
+    [visibleThemes],
   );
 
   const promoDiscountIdr = featuredPromo && promoActive ? featuredPromo.discountIdr : 0;
@@ -519,80 +534,151 @@ export function InteractiveLandingClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-9 mt-10">
-            {visibleThemes.map((theme) => {
-              const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
-              const isLight = LIGHT_THEME_IDS.has(theme.id);
-              return (
-                <article key={theme.id} className="group flex flex-col">
-                  <div
-                    className="relative aspect-[4/5] rounded-card overflow-hidden border border-vowli-border"
-                    style={{ backgroundColor: theme.palettePreview.bg, color: theme.palettePreview.ink }}
-                  >
-                    {meta.sceneBg && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={meta.sceneBg}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-vowli group-hover:scale-[1.04]"
-                      />
-                    )}
+          {featuredThemes.length > 0 && (
+            <>
+              <h3 className="mt-10 text-sm font-semibold text-vowli-gold-deep">Tema andalan</h3>
+              <div className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-1">
+                {featuredThemes.map((theme) => {
+                const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
+                const isLight = LIGHT_THEME_IDS.has(theme.id);
+                return (
+                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[78%] sm:w-auto">
                     <div
-                      aria-hidden="true"
-                      className="absolute inset-0"
-                      style={{
-                        background: isLight
-                          ? "radial-gradient(circle at 50% 45%, rgba(251,248,250,0.4) 0%, rgba(251,248,250,0.88) 85%)"
-                          : `linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.15) 50%, ${theme.palettePreview.bg} 98%)`,
-                      }}
-                    />
-                    <span
-                      className="absolute top-3 left-3 z-10 h-6 px-2.5 inline-flex items-center rounded-pill text-xs font-semibold"
-                      style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
+                      className="relative aspect-[4/5] rounded-card overflow-hidden border border-vowli-border"
+                      style={{ backgroundColor: theme.palettePreview.bg, color: theme.palettePreview.ink }}
                     >
-                      {theme.minTier === "pro" ? "Pro" : "Lite"}
-                    </span>
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 gap-3">
-                      <div
-                        className="w-24 h-32 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
-                        style={{ border: meta.archBorder ?? "3px solid #D7BB83" }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {meta.sceneBg && (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={meta.photo}
+                          src={meta.sceneBg}
                           alt=""
                           aria-hidden="true"
                           loading="lazy"
-                          className="w-full h-full object-cover rounded-t-full rounded-b-lg"
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-vowli group-hover:scale-[1.04]"
                         />
+                      )}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0"
+                        style={{
+                          background: isLight
+                            ? "radial-gradient(circle at 50% 45%, rgba(251,248,250,0.4) 0%, rgba(251,248,250,0.88) 85%)"
+                            : `linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.15) 50%, ${theme.palettePreview.bg} 98%)`,
+                        }}
+                      />
+                      <span
+                        className="absolute top-3 left-3 z-10 h-6 px-2.5 inline-flex items-center rounded-pill text-xs font-semibold"
+                        style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
+                      >
+                        {theme.minTier === "pro" ? "Pro" : "Lite"}
+                      </span>
+                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 gap-3">
+                        <div
+                          className="w-28 h-36 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
+                          style={{ border: meta.archBorder ?? "3px solid #D7BB83" }}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={meta.photo}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            className="w-full h-full object-cover rounded-t-full rounded-b-lg"
+                          />
+                        </div>
+                        <div className="font-editorial text-2xl font-semibold leading-tight">{coupleTitle}</div>
+                        <div className="text-xs font-medium opacity-85">{meta.dateLabel}</div>
                       </div>
-                      <div className="font-editorial text-2xl font-semibold leading-tight">{coupleTitle}</div>
-                      <div className="text-xs font-medium opacity-85">{meta.dateLabel}</div>
                     </div>
-                  </div>
 
-                  <h3 className="text-base font-semibold mt-3">{theme.name}</h3>
-                  <p className="text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em]">{theme.description}</p>
-                  <div className="grid grid-cols-2 gap-2 mt-3">
-                    <Link
-                      href={`/citra-dimas?theme=${encodeURIComponent(theme.id)}&to=Keluarga+Besar+Hendra`}
-                      className="inline-flex items-center justify-center h-10 rounded-control border border-vowli-border bg-white text-sm font-semibold hover:border-vowli-ink transition-colors duration-150"
+                    <h3 className="text-base font-semibold mt-3">{theme.name}</h3>
+                    <p className="text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em]">{theme.description}</p>
+                    <div className="grid grid-cols-2 gap-2 mt-3">
+                      <Link
+                        href={`/citra-dimas?theme=${encodeURIComponent(theme.id)}&to=Keluarga+Besar+Hendra`}
+                        className="inline-flex items-center justify-center h-10 rounded-control border border-vowli-border bg-white text-sm font-semibold hover:border-vowli-ink transition-colors duration-150"
+                      >
+                        Preview
+                      </Link>
+                      <Link
+                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        className="inline-flex items-center justify-center h-10 rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937] transition-colors duration-150"
+                      >
+                        Pakai Tema
+                      </Link>
+                    </div>
+                  </article>
+                );
+                })}
+              </div>
+            </>
+          )}
+
+          {otherThemes.length > 0 && (
+            <>
+              <div className="mt-10 flex items-baseline justify-between gap-3">
+                <h3 className="text-sm font-semibold text-vowli-gold-deep">
+                  {featuredThemes.length > 0 ? "Tema lainnya" : "Tema"}{" "}
+                  <span className="vowli-num text-vowli-muted font-medium">({otherThemes.length})</span>
+                </h3>
+                <span className="text-xs text-vowli-muted hidden sm:inline">Ketuk tema untuk melihat preview</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+                {otherThemes.map((theme, i) => {
+                  const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
+                  const hiddenOnMobile = !showAllThemes && i >= 6;
+                  return (
+                    <article
+                      key={theme.id}
+                      className={`group flex flex-col min-w-0 ${hiddenOnMobile ? "hidden sm:flex" : ""}`}
                     >
-                      Preview
-                    </Link>
-                    <Link
-                      href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
-                      className="inline-flex items-center justify-center h-10 rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937] transition-colors duration-150"
-                    >
-                      Pakai Tema
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      <Link
+                        href={`/citra-dimas?theme=${encodeURIComponent(theme.id)}&to=Keluarga+Besar+Hendra`}
+                        aria-label={`Preview tema ${theme.name}`}
+                        className="vowli-ui relative block aspect-[3/4] rounded-control overflow-hidden border border-vowli-border"
+                        style={{ backgroundColor: theme.palettePreview.bg }}
+                      >
+                        {meta.sceneBg && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={meta.sceneBg}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-vowli group-hover:scale-[1.05]"
+                          />
+                        )}
+                        <span
+                          className="absolute top-1.5 left-1.5 h-5 px-2 inline-flex items-center rounded-pill text-[11px] font-semibold"
+                          style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
+                        >
+                          {theme.minTier === "pro" ? "Pro" : "Lite"}
+                        </span>
+                      </Link>
+                      <div className="mt-2 flex items-start justify-between gap-1 min-w-0">
+                        <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
+                      </div>
+                      <Link
+                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        className="mt-1 text-xs font-semibold text-vowli-gold-deep hover:text-vowli-ink underline-offset-2 hover:underline"
+                      >
+                        Pakai tema
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
+              {!showAllThemes && otherThemes.length > 6 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllThemes(true)}
+                  className="sm:hidden mt-5 w-full h-11 rounded-control border border-vowli-border bg-white text-sm font-semibold text-vowli-ink"
+                >
+                  Lihat {otherThemes.length - 6} tema lainnya
+                </button>
+              )}
+            </>
+          )}
           {visibleThemes.length === 0 && (
             <p className="text-vowli-muted mt-10">Belum ada tema untuk filter ini. Pilih Semua untuk melihat seluruh tema.</p>
           )}
