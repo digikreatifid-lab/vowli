@@ -1185,70 +1185,25 @@ export function KitThemeStage({
       {content.sections.quote && (
         <section className="relative z-10 px-6 py-11 text-center" style={{ backgroundColor: "var(--vk-bg-secondary)" }}>
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto">
-            {living?.quoteFrame ? (
-              <div
-                className={`relative rounded-[28px] overflow-hidden shadow-lg ${livingAnimated ? "vk-tilt" : ""}`}
-                style={{
-                  aspectRatio: String(living.quoteFrame.window.aspect),
-                  border: "3px double var(--vk-border)",
-                  containerType: "inline-size",
-                  color: "var(--vk-text)",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={living.quoteFrame.src}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 w-full h-full select-none"
-                  loading="lazy"
-                  decoding="async"
+            <div
+              className={`rounded-[28px] overflow-hidden p-4 space-y-3 shadow-lg ${livingAnimated ? "vk-tilt" : ""}`}
+              style={cardStyle}
+            >
+              {content.quote.photo_url && (
+                <MediaSlot
+                  src={content.quote.photo_url}
+                  label="Foto Kutipan"
+                  className="w-full aspect-[2.5/1] rounded-2xl"
                 />
-                <div
-                  className="absolute flex flex-col items-center justify-center text-center"
-                  style={{
-                    left: `${living.quoteFrame.window.left}%`,
-                    top: `${living.quoteFrame.window.top}%`,
-                    width: `${living.quoteFrame.window.width}%`,
-                    height: `${living.quoteFrame.window.height}%`,
-                    padding: "4cqw 4cqw",
-                    gap: content.quote.photo_url ? "2.4cqw" : "3.4cqw",
-                  }}
-                >
-                  {content.quote.photo_url && (
-                    <MediaSlot
-                      src={content.quote.photo_url}
-                      label="Foto Kutipan"
-                      className="w-full h-[35cqw] shrink-0 rounded-2xl"
-                    />
-                  )}
-                  <p
-                    className="font-editorial italic"
-                    style={{
-                      fontSize: content.quote.photo_url
-                        ? content.quote.text.length > 190 ? "2.8cqw" : "3cqw"
-                        : content.quote.text.length > 190 ? "3.2cqw" : "3.7cqw",
-                      lineHeight: 1.45,
-                    }}
-                  >
-                    {content.quote.text}
-                  </p>
-                  <div className="font-bold tracking-[0.14em] uppercase" style={{ fontSize: "2.9cqw", color: "var(--vk-accent)" }}>
-                    {content.quote.ref}
-                  </div>
-                </div>
+              )}
+              <h2 className="font-script text-[2.5rem] leading-none pt-2" style={{ color: "var(--vk-text)" }}>
+                Our Journey
+              </h2>
+              <p className="font-editorial italic text-[15px] leading-[1.7] px-1">{content.quote.text}</p>
+              <div className="text-xs font-bold tracking-[0.14em] uppercase pb-1" style={{ color: "var(--vk-accent)" }}>
+                — {content.quote.ref} —
               </div>
-            ) : (
-              <div className="rounded-[28px] overflow-hidden p-5 space-y-4 shadow-lg" style={cardStyle}>
-                {content.quote.photo_url && (
-                  <MediaSlot src={content.quote.photo_url} label="Foto Kutipan" className="w-full h-40 rounded-2xl" />
-                )}
-                <p className="font-editorial italic text-base leading-relaxed">{content.quote.text}</p>
-                <div className="text-xs font-bold tracking-[0.14em] uppercase" style={{ color: "var(--vk-accent)" }}>
-                  {content.quote.ref}
-                </div>
-              </div>
-            )}
+            </div>
           </Reveal>
         </section>
       )}
