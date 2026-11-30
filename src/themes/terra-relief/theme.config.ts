@@ -22,13 +22,20 @@ export const TERRA_RELIEF_KIT: ThemeKit = {
   },
   // Cover bersih (768×1376); ranting pinus kanan dipotong jadi layer animasi (flora-tr.webp).
   living: {
-    coverTextTop: 10,
+    coverTextTop: 13,
+    coverSplit: true,
     flora: [
       {
         src: "/themes/terra-relief/flora-tr.webp",
         stage: { left: 54.95, top: 20.93, width: 45.05, height: 28.78 },
         origin: "100% 20%",
         sway: "a",
+      },
+      {
+        src: "/themes/terra-relief/flora-br.webp",
+        stage: { left: 58, top: 69, width: 46, height: 29 },
+        origin: "88% 84%",
+        sway: "b",
       },
     ],
   },

@@ -958,8 +958,9 @@ export function KitThemeStage({
             <div data-vm="5" className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
               {formatIndonesianDateLong(content.hero_date)}
             </div>
-            <div data-vm="6" className="w-full flex flex-col items-center" style={{ marginTop: "3.4cqw", gap: "1cqw" }}>
-              <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+            {!living.coverSplit && (
+              <div data-vm="6" className="w-full flex flex-col items-center" style={{ marginTop: "3.4cqw", gap: "1cqw" }}>
+                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
               <div className="font-editorial font-bold break-words max-w-full" style={{ fontSize: "5cqw" }}>
                 {guestName || "Tamu Undangan"}
               </div>
@@ -975,8 +976,43 @@ export function KitThemeStage({
               >
                 {content.cover.button_text}
               </button>
-            </div>
+              </div>
+            )}
           </div>
+          {living.coverSplit && (
+            <div
+              data-vm="6"
+              className="absolute inset-x-0 flex flex-col items-center text-center"
+              style={{ bottom: "6%", padding: "0 17cqw", gap: "2.4cqw" }}
+            >
+              <div
+                className="w-full rounded-[6cqw] backdrop-blur-md"
+                style={{
+                  padding: "3.4cqw 4cqw",
+                  backgroundColor: "color-mix(in srgb, var(--vk-surface) 88%, transparent)",
+                  border: "1.5px solid var(--vk-border)",
+                  boxShadow: "0 3cqw 7cqw rgba(54,46,38,0.12)",
+                }}
+              >
+                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+                <div className="font-editorial font-bold break-words max-w-full" style={{ fontSize: "5.4cqw", marginTop: "0.6cqw" }}>
+                  {guestName || "Tamu Undangan"}
+                </div>
+                <div className="italic" style={{ fontSize: "2.1cqw", color: "var(--vk-muted)", marginTop: "1cqw" }}>
+                  Mohon maaf bila ada kesalahan penulisan nama/gelar
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenCover}
+                data-vm="7"
+                className="vk-btn-gradient rounded-full font-bold tracking-[0.14em] uppercase shadow-lg cursor-pointer"
+                style={{ fontSize: "max(11px, 2.9cqw)", padding: "2.8cqw 9cqw" }}
+              >
+                {content.cover.button_text}
+              </button>
+            </div>
+          )}
         </div>
       </section>
     ) : null;

@@ -130,6 +130,8 @@ export interface KitLiving {
   flora: KitFloraLayer[];
   /** Posisi blok teks sampul (persen tinggi kanvas cover). Default top 33. */
   coverTextTop?: number;
+  /** Judul tetap di atas (coverTextTop), kartu tamu + tombol buka dipindah ke bagian bawah cover. */
+  coverSplit?: boolean;
   /** Gambar bingkai berukir untuk kutipan: teks diletakkan di dalam lubang ovalnya. */
   quoteFrame?: { src: string; window: KitArtWindow };
 }
