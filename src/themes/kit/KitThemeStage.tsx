@@ -1211,22 +1211,24 @@ export function KitThemeStage({
                     top: `${living.quoteFrame.window.top}%`,
                     width: `${living.quoteFrame.window.width}%`,
                     height: `${living.quoteFrame.window.height}%`,
-                    padding: "6cqw 5cqw",
-                    gap: "3.4cqw",
+                    padding: "4cqw 4cqw",
+                    gap: content.quote.photo_url ? "2.4cqw" : "3.4cqw",
                   }}
                 >
                   {content.quote.photo_url && (
                     <MediaSlot
                       src={content.quote.photo_url}
                       label="Foto Kutipan"
-                      className="w-full h-[25cqw] shrink-0 rounded-2xl"
+                      className="w-full h-[35cqw] shrink-0 rounded-2xl"
                     />
                   )}
                   <p
                     className="font-editorial italic"
                     style={{
-                      fontSize: content.quote.text.length > 190 || content.quote.photo_url ? "3.2cqw" : "3.7cqw",
-                      lineHeight: 1.5,
+                      fontSize: content.quote.photo_url
+                        ? content.quote.text.length > 190 ? "2.8cqw" : "3cqw"
+                        : content.quote.text.length > 190 ? "3.2cqw" : "3.7cqw",
+                      lineHeight: 1.45,
                     }}
                   >
                     {content.quote.text}
