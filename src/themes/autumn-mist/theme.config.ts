@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const AUTUMN_MIST_KIT: ThemeKit = {
   id: "autumn-mist",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("autumn-mist"),
@@ -21,8 +21,32 @@ export const AUTUMN_MIST_KIT: ThemeKit = {
     leaves: { colors: ["#C0392B", "#D9822B", "#E3B23C", "#A83B2D"], count: 14 },
     mist: { color: "#FFFFFF" },
   },
-  // Lubang oval bingkai merah-emas di gambar cover (768×1376): x ±215–552, y ±338–1036.
-  coverPlaque: { aspect: 768 / 1376, left: 29, top: 29, width: 42, height: 42 },
+  // "Living flora": daun maple & ginkgo dipotong dari gambar cover jadi 2 layer transparan yang mengayun.
+  // Sampul = cover.webp tanpa daun (inpaint) + layer; bingkai merah-emas (detail-frame) dipakai di kutipan.
+  living: {
+    coverTextTop: 22,
+    flora: [
+      {
+        src: "/themes/autumn-mist/flora-tr.webp",
+        stage: { left: 42.45, top: 0, width: 57.55, height: 40.92 },
+        origin: "100% 10%",
+        sway: "a",
+        hero: { right: "-3%", top: "0", width: "44%" },
+      },
+      {
+        src: "/themes/autumn-mist/flora-bl.webp",
+        stage: { left: 0, top: 46.66, width: 38.67, height: 51.96 },
+        origin: "0% 70%",
+        sway: "b",
+        hero: { left: "-3%", bottom: "-1%", width: "38%", clipTop: 24 },
+      },
+    ],
+    // Lubang oval bingkai merah-emas (768×1376): x ±215–552, y ±338–1036.
+    quoteFrame: {
+      src: "/themes/autumn-mist/detail-frame.webp",
+      window: { aspect: 768 / 1376, left: 29.5, top: 26, width: 41, height: 48 },
+    },
+  },
   // Bingkai oriental polos di langit (768×1376): x ±259–508, y ±322–827.
   photoFrameWindow: { aspect: 768 / 1376, left: 34.5, top: 24.5, width: 31, height: 34.5, zoom: 1.6, focusY: 0.42 },
   palette: {
