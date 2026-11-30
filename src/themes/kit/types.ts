@@ -106,6 +106,34 @@ export interface KitArtWindow {
   focusY?: number;
 }
 
+export interface KitFloraLayer {
+  src: string;
+  /** Posisi & ukuran di kanvas gambar cover (persen). Layer dipotong dari gambar cover itu sendiri. */
+  stage: { left: number; top: number; width: number; height: number };
+  /** Titik poros ayunan (pangkal cabang luar), mis. "0% 12%". */
+  origin: string;
+  /** Varian ayunan (durasi & fase berbeda agar tidak serempak). */
+  sway: "a" | "b";
+  /** Letak & ukuran di hero (CSS). */
+  hero: {
+    width: string;
+    top?: string;
+    left?: string;
+    right?: string;
+    bottom?: string;
+    /** Potong bagian atas layer (persen tinggi) agar tidak menabrak teks hero. */
+    clipTop?: number;
+  };
+}
+
+export interface KitLiving {
+  flora: KitFloraLayer[];
+  /** Posisi blok teks sampul (persen tinggi kanvas cover). Default top 33. */
+  coverTextTop?: number;
+  /** Gambar bingkai berukir untuk kutipan: teks diletakkan di dalam lubang ovalnya. */
+  quoteFrame?: { src: string; window: KitArtWindow };
+}
+
 export interface ThemeKit {
   id: string;
   palette: ThemeKitPalette;
@@ -113,9 +141,15 @@ export interface ThemeKit {
   /** Bentuk bingkai foto: oval (lonjong) atau arch (kubah). */
   frame: "oval" | "arch";
   /** Gaya sampul: kartu medali, foto penuh + kartu tamu, atau "plaque" (teks di plakat kosong gambar cover). */
-  coverStyle: "medallion" | "fullbleed" | "plaque";
+  coverStyle: "medallion" | "fullbleed" | "plaque" | "open";
   /** Wajib bila coverStyle "plaque": letak plakat kosong di gambar cover. */
   coverPlaque?: KitArtWindow;
+  /**
+   * (Opsional) "Living flora": ranting/bunga sudut sebagai layer PNG/WebP transparan yang
+   * mengayun seperti tertiup angin di sampul & hero, plus transisi buka sampul 3D, tilt 3D,
+   * dan kilau metalik. Posisi layer di sampul = persen dari kanvas gambar cover (9:16).
+   */
+  living?: KitLiving;
   /** Wajib bila assets.photoFrame diisi: letak lubang foto di gambar bingkai. */
   photoFrameWindow?: KitArtWindow;
   /**

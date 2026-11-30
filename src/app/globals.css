@@ -993,3 +993,74 @@ body {
     animation: vm-fade 0.9s ease-out 0.32s backwards;
   }
 }
+
+/* ==========================================================================
+   Living flora + 3D motion (ThemeKit.living)
+   Ayunan multi-sumbu asimetris (durasi/fase beda), hanya transform => GPU, 60fps.
+   Parallax: pembungkus memakai --vk-par (scrollY) yang diisi satu listener rAF.
+   ========================================================================== */
+@keyframes vk-sway-a {
+  0%, 100% { transform: perspective(900px) rotateZ(-2.1deg) rotateY(-4.5deg) rotateX(1.6deg) translate3d(-3px, -2px, 14px); }
+  50% { transform: perspective(900px) rotateZ(2.3deg) rotateY(5deg) rotateX(-1.8deg) translate3d(4px, 3px, 20px); }
+}
+@keyframes vk-sway-b {
+  0%, 100% { transform: perspective(900px) rotateZ(1.9deg) rotateY(4deg) rotateX(-1.5deg) translate3d(3px, 2px, 12px); }
+  50% { transform: perspective(900px) rotateZ(-2.2deg) rotateY(-5deg) rotateX(1.7deg) translate3d(-4px, -3px, 18px); }
+}
+.vk-flora {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.vk-flora[data-sway="a"] { animation: vk-sway-a 6.4s ease-in-out infinite; }
+.vk-flora[data-sway="b"] { animation: vk-sway-b 7.6s ease-in-out -2.7s infinite; }
+.vk-flora-par {
+  position: absolute;
+  pointer-events: none;
+  transform: translate3d(0, calc(min(var(--vk-par, 0), 900) * var(--vk-par-k, -0.1) * 1px), 0);
+  will-change: transform;
+}
+
+/* Buka sampul 3D: sampul terangkat seperti tirai, hero tersingkap di bawahnya. */
+@keyframes vk-gate-lift {
+  0% { transform: perspective(1400px) rotateX(0deg) scale(1) translate3d(0, 0, 0); filter: blur(0); opacity: 1; }
+  100% { transform: perspective(1400px) rotateX(15deg) scale(1.1) translate3d(0, -105%, 0); filter: blur(2px); opacity: 0.9; }
+}
+.vk-gate-lift {
+  transform-origin: 50% 0%;
+  pointer-events: none;
+  animation: vk-gate-lift 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+.vk-gate-lift [data-vm] { animation: none !important; }
+
+/* Tilt 3D mengikuti pointer + kilau emas diagonal periodik. */
+.vk-tilt {
+  transform: perspective(900px) rotateX(var(--vt-rx, 0deg)) rotateY(var(--vt-ry, 0deg));
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@keyframes vk-sheen {
+  0%, 62% { transform: translate3d(-130%, 0, 0) skewX(-18deg); }
+  100% { transform: translate3d(130%, 0, 0) skewX(-18deg); }
+}
+.vk-sheen { position: relative; overflow: hidden; }
+.vk-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 244, 214, 0.5) 50%, transparent 100%);
+  pointer-events: none;
+  animation: vk-sheen 7.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk-flora, .vk-gate-lift, .vk-sheen::after { animation: none !important; }
+  .vk-flora-par { transform: none; }
+  .vk-tilt { transform: none; transition: none; }
+}

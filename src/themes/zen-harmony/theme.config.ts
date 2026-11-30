@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const ZEN_HARMONY_KIT: ThemeKit = {
   id: "zen-harmony",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("zen-harmony"),
@@ -21,8 +21,32 @@ export const ZEN_HARMONY_KIT: ThemeKit = {
     petals: { colors: ["#C8B3DC", "#EDE3F5", "#B39CCB"], count: 14 },
     motes: { color: "#D9B675", count: 18 },
   },
-  // Lubang oval bingkai lavender di gambar cover (768×1376): x ±196–571, y ±320–1055.
-  coverPlaque: { aspect: 768 / 1376, left: 28, top: 28, width: 44, height: 44 },
+  // "Living flora": ranting plum/pinus dipotong dari gambar cover jadi layer transparan yang mengayun.
+  // Sampul = cover.webp tanpa ranting (inpaint) + 2 layer; bingkai ukir lavender (detail-frame) dipakai di kutipan.
+  living: {
+    coverTextTop: 33,
+    flora: [
+      {
+        src: "/themes/zen-harmony/flora-tl.webp",
+        stage: { left: 0, top: 0, width: 74.87, height: 33.58 },
+        origin: "0% 12%",
+        sway: "a",
+        hero: { left: "-4%", top: "0", width: "60%" },
+      },
+      {
+        src: "/themes/zen-harmony/flora-br.webp",
+        stage: { left: 48.05, top: 48.55, width: 51.95, height: 51.45 },
+        origin: "100% 78%",
+        sway: "b",
+        hero: { right: "-3%", bottom: "-1%", width: "46%", clipTop: 48 },
+      },
+    ],
+    // Lubang oval bingkai lavender (768×1376): x ±196–571, y ±320–1055.
+    quoteFrame: {
+      src: "/themes/zen-harmony/detail-frame.webp",
+      window: { aspect: 768 / 1376, left: 26.5, top: 24.5, width: 47, height: 51 },
+    },
+  },
   // Bingkai oriental polos di langit (768×1376): x ±259–508, y ±370–832.
   photoFrameWindow: { aspect: 768 / 1376, left: 34.5, top: 27.5, width: 31, height: 32.5, zoom: 1.6, focusY: 0.44 },
   palette: {

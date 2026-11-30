@@ -11,7 +11,7 @@ import { extractYoutubeId } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
-import type { KitArtWindow, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
+import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
 
 /**
  * KitThemeStage — satu struktur untuk semua tema "tinggal isi aset".
@@ -23,6 +23,8 @@ import type { KitArtWindow, ThemeKit, ThemeKitPalette } from "@/themes/kit/types
  */
 
 const FALLBACK_COUPLE = "/images/demo/hero-couple.webp";
+/** Rasio kanvas gambar cover bergaya "open" (768×1376). */
+const OPEN_STAGE_ASPECT = 768 / 1376;
 
 interface NavigatorWithMemory extends Navigator {
   deviceMemory?: number;
@@ -330,6 +332,41 @@ function YoutubeEmbed({ url, title, aspect }: { url: string | null; title: strin
   );
 }
 
+/** Satu layer flora hidup: pembungkus parallax + gambar yang mengayun. */
+function FloraLayer({
+  layer,
+  animate,
+  parK,
+  className = "",
+  style,
+}: {
+  layer: KitFloraLayer;
+  animate: boolean;
+  parK: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`vk-flora-par ${className}`}
+      style={{ ...style, ["--vk-par-k" as string]: parK } as CSSProperties}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={layer.src}
+        alt=""
+        draggable={false}
+        data-sway={animate ? layer.sway : undefined}
+        className="vk-flora select-none"
+        style={{ position: "static", width: "100%", transformOrigin: layer.origin, display: "block" }}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  );
+}
+
 function AtmCard({
   bank,
   holder,
@@ -337,6 +374,7 @@ function AtmCard({
   background,
   chip = null,
   motionActive,
+  sheen = false,
   onCopy,
 }: {
   bank: string;
@@ -345,6 +383,7 @@ function AtmCard({
   background: string | null;
   chip?: string | null;
   motionActive: boolean;
+  sheen?: boolean;
   onCopy: (val: string, label: string) => void;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -374,7 +413,7 @@ function AtmCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden rounded-2xl aspect-[1.6/1] p-5 shadow-lg transition-transform duration-200 ease-out flex flex-col justify-between"
+      className={`relative overflow-hidden rounded-2xl aspect-[1.6/1] p-5 shadow-lg transition-transform duration-200 ease-out flex flex-col justify-between ${sheen && motionActive ? "vk-sheen" : ""}`}
       style={{
         backgroundColor: "var(--vk-surface)",
         border: "1.5px solid var(--vk-border-secondary)",
@@ -467,6 +506,7 @@ export function KitThemeStage({
   const [internalOpened, setInternalOpened] = useState(false);
   const [gateUnveiling, setGateUnveiling] = useState(false);
   const [bodyEntering, setBodyEntering] = useState(false);
+  const [gateLifting, setGateLifting] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowPowerDevice, setIsLowPowerDevice] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -622,11 +662,86 @@ export function KitThemeStage({
     showNotice(text);
   }
 
+  const living = kit.living ?? null;
+  const livingAnimated = !!living && motionActive && !isBuilder;
+
+  // Parallax flora latar-depan: satu listener scroll (rAF) mengisi --vk-par (px) di root.
+  useEffect(() => {
+    if (!livingAnimated || isLowPowerDevice || !isCoverOpened) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let rafId: number | null = null;
+    function update() {
+      rafId = null;
+      root?.style.setProperty("--vk-par", String(Math.round(window.scrollY)));
+    }
+    function onScroll() {
+      if (rafId === null) rafId = window.requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [livingAnimated, isLowPowerDevice, isCoverOpened]);
+
+  // Tilt 3D halus untuk elemen .vk-tilt (hero, kartu acara) mengikuti pointer/sentuhan.
+  useEffect(() => {
+    if (!livingAnimated || isLowPowerDevice) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let current: HTMLElement | null = null;
+    let rafId: number | null = null;
+    function reset(el: HTMLElement | null) {
+      if (!el) return;
+      el.style.setProperty("--vt-rx", "0deg");
+      el.style.setProperty("--vt-ry", "0deg");
+    }
+    function onMove(e: PointerEvent) {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(".vk-tilt") ?? null;
+      if (el !== current) {
+        reset(current);
+        current = el;
+      }
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        el.style.setProperty("--vt-rx", `${(-ny * 7).toFixed(2)}deg`);
+        el.style.setProperty("--vt-ry", `${(nx * 9).toFixed(2)}deg`);
+      });
+    }
+    function onEnd() {
+      reset(current);
+      current = null;
+    }
+    root.addEventListener("pointermove", onMove, { passive: true });
+    root.addEventListener("pointerleave", onEnd);
+    root.addEventListener("pointerup", onEnd);
+    root.addEventListener("pointercancel", onEnd);
+    return () => {
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onEnd);
+      root.removeEventListener("pointerup", onEnd);
+      root.removeEventListener("pointercancel", onEnd);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [livingAnimated, isLowPowerDevice]);
+
   function handleOpenCover() {
     // Wajib sinkron di dalam gesture pengguna (iOS Safari & WhatsApp WebView).
     startFromUserGesture();
     onCoverOpen?.();
-    if (motionActive) {
+    if (livingAnimated) {
+      // Buka sampul 3D: isi undangan langsung dirender di bawah, sampul terangkat seperti tirai.
+      setGateLifting(true);
+      setInternalOpened(true);
+      window.scrollTo({ top: 0 });
+      window.setTimeout(() => setGateLifting(false), 950);
+    } else if (motionActive) {
       // Transisi buka: sampul membesar & memudar ke tirai cahaya (1 dtk),
       // lalu isi undangan muncul perlahan dari balik tirai (lihat .vk-body-enter).
       setGateUnveiling(true);
@@ -783,7 +898,89 @@ export function KitThemeStage({
     </section>
   ) : null;
 
-  const coverGate = plaqueGate ?? (
+  // Gaya "open": gambar cover berlatar bersih (ruang kosong di tengah), flora hidup di sudut,
+  // teks langsung di atas kertas tanpa kartu. Kanvas mengikuti rasio asli gambar (seperti plaque).
+  const openGate =
+    kit.coverStyle === "open" && assets.cover && living ? (
+      <section
+        className={`cover-stage relative ${coverMinHeightClass} w-full overflow-hidden`}
+        style={{ backgroundColor: "var(--vk-bg-secondary)", color: "var(--vk-heading)" }}
+      >
+        <div
+          className="absolute left-1/2 top-1/2"
+          style={{
+            width: `max(100%, calc(${isBuilder ? "680px" : "max(680px, 100svh)"} * ${OPEN_STAGE_ASPECT.toFixed(4)}))`,
+            aspectRatio: OPEN_STAGE_ASPECT.toFixed(4),
+            transform: "translate(-50%, -50%)",
+            containerType: "inline-size",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={assets.cover}
+            alt=""
+            aria-hidden="true"
+            data-vm="bg"
+            className="pointer-events-none absolute inset-0 w-full h-full select-none"
+            fetchPriority="high"
+            decoding="async"
+          />
+          {living.flora.map((layer) => (
+            <FloraLayer
+              key={layer.src}
+              layer={layer}
+              animate={livingAnimated}
+              parK={0}
+              style={{
+                left: `${layer.stage.left}%`,
+                top: `${layer.stage.top}%`,
+                width: `${layer.stage.width}%`,
+              }}
+            />
+          ))}
+          <div
+            className="absolute inset-x-0 flex flex-col items-center text-center"
+            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw" }}
+          >
+            <div data-vm="1" className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
+              {content.cover.label_top || kit.scriptTitle}
+            </div>
+            <div data-vm="3" className="font-script leading-none" style={{ fontSize: "7.4cqw", color: "var(--vk-accent)" }}>
+              Save the Date
+            </div>
+            <h1
+              data-vm="4"
+              className="font-editorial font-small-caps font-semibold leading-[1.08] tracking-[0.04em] break-words max-w-full"
+              style={{ fontSize: "8.6cqw" }}
+            >
+              {coupleTitle}
+            </h1>
+            <div data-vm="5" className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
+              {formatIndonesianDateLong(content.hero_date)}
+            </div>
+            <div data-vm="6" className="w-full flex flex-col items-center" style={{ marginTop: "3.4cqw", gap: "1cqw" }}>
+              <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+              <div className="font-editorial font-bold break-words max-w-full" style={{ fontSize: "5cqw" }}>
+                {guestName || "Tamu Undangan"}
+              </div>
+              <div className="italic" style={{ fontSize: "2.3cqw", color: "var(--vk-muted)" }}>
+                Mohon maaf bila ada kesalahan penulisan nama/gelar
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenCover}
+                data-vm="7"
+                className="vk-btn-gradient rounded-full font-bold tracking-[0.14em] uppercase shadow-lg cursor-pointer"
+                style={{ fontSize: "max(11px, 2.9cqw)", padding: "2.8cqw 9cqw", marginTop: "2.2cqw" }}
+              >
+                {content.cover.button_text}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : null;
+  const coverGate = plaqueGate ?? openGate ?? (
     <section
       className={`cover-stage relative ${coverMinHeightClass} flex flex-col items-center text-center overflow-hidden ${
         kit.coverStyle === "medallion" ? "justify-center px-5 py-8" : "justify-between px-6 py-11"
@@ -930,6 +1127,24 @@ export function KitThemeStage({
               "linear-gradient(180deg, transparent 0%, var(--vk-bg-primary) 62%, var(--vk-bg-primary) 100%)",
           }}
         />
+        {living &&
+          living.flora.map((layer) => (
+            <FloraLayer
+              key={layer.src}
+              layer={layer}
+              animate={livingAnimated}
+              parK={layer.sway === "a" ? -0.12 : -0.08}
+              className="z-[1]"
+              style={{
+                width: layer.hero.width,
+                top: layer.hero.top,
+                left: layer.hero.left,
+                right: layer.hero.right,
+                bottom: layer.hero.bottom,
+                clipPath: layer.hero.clipTop ? `inset(${layer.hero.clipTop}% 0 0 0)` : undefined,
+              }}
+            />
+          ))}
         <Reveal instant={instantReveal} className="relative z-10 space-y-4" >
           <Divider />
           <div className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase" style={{ color: "var(--vk-heading)" }}>
@@ -943,7 +1158,7 @@ export function KitThemeStage({
               fallbackSrc={FALLBACK_COUPLE}
               label="Foto Utama Mempelai"
               boxAspect={0.84}
-              className="w-full max-w-[330px] -mt-2 -mb-3"
+              className={`w-full max-w-[330px] -mt-2 -mb-3 ${livingAnimated ? "vk-tilt" : ""}`}
               priority
             />
           ) : (
@@ -970,15 +1185,68 @@ export function KitThemeStage({
       {content.sections.quote && (
         <section className="relative z-10 px-6 py-11 text-center" style={{ backgroundColor: "var(--vk-bg-secondary)" }}>
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto">
-            <div className="rounded-[28px] overflow-hidden p-5 space-y-4 shadow-lg" style={cardStyle}>
-              {content.quote.photo_url && (
-                <MediaSlot src={content.quote.photo_url} label="Foto Kutipan" className="w-full h-40 rounded-2xl" />
-              )}
-              <p className="font-editorial italic text-base leading-relaxed">{content.quote.text}</p>
-              <div className="text-xs font-bold tracking-[0.14em] uppercase" style={{ color: "var(--vk-accent)" }}>
-                {content.quote.ref}
+            {living?.quoteFrame ? (
+              <div
+                className={`relative rounded-[28px] overflow-hidden shadow-lg ${livingAnimated ? "vk-tilt" : ""}`}
+                style={{
+                  aspectRatio: String(living.quoteFrame.window.aspect),
+                  border: "3px double var(--vk-border)",
+                  containerType: "inline-size",
+                  color: "var(--vk-text)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={living.quoteFrame.src}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full select-none"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div
+                  className="absolute flex flex-col items-center justify-center text-center"
+                  style={{
+                    left: `${living.quoteFrame.window.left}%`,
+                    top: `${living.quoteFrame.window.top}%`,
+                    width: `${living.quoteFrame.window.width}%`,
+                    height: `${living.quoteFrame.window.height}%`,
+                    padding: "6cqw 5cqw",
+                    gap: "3.4cqw",
+                  }}
+                >
+                  {content.quote.photo_url && (
+                    <MediaSlot
+                      src={content.quote.photo_url}
+                      label="Foto Kutipan"
+                      className="w-full h-[25cqw] shrink-0 rounded-2xl"
+                    />
+                  )}
+                  <p
+                    className="font-editorial italic"
+                    style={{
+                      fontSize: content.quote.text.length > 190 || content.quote.photo_url ? "3.2cqw" : "3.7cqw",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {content.quote.text}
+                  </p>
+                  <div className="font-bold tracking-[0.14em] uppercase" style={{ fontSize: "2.9cqw", color: "var(--vk-accent)" }}>
+                    {content.quote.ref}
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-[28px] overflow-hidden p-5 space-y-4 shadow-lg" style={cardStyle}>
+                {content.quote.photo_url && (
+                  <MediaSlot src={content.quote.photo_url} label="Foto Kutipan" className="w-full h-40 rounded-2xl" />
+                )}
+                <p className="font-editorial italic text-base leading-relaxed">{content.quote.text}</p>
+                <div className="text-xs font-bold tracking-[0.14em] uppercase" style={{ color: "var(--vk-accent)" }}>
+                  {content.quote.ref}
+                </div>
+              </div>
+            )}
           </Reveal>
         </section>
       )}
@@ -1080,7 +1348,7 @@ export function KitThemeStage({
                   key={ev.id}
                   className={`relative overflow-hidden shadow-2xl px-6 py-11 ${
                     frame === "arch" ? "rounded-t-[160px] rounded-b-[36px]" : "rounded-[160px]"
-                  }`}
+                  } ${livingAnimated ? "vk-tilt vk-sheen" : ""}`}
                   style={{ border: "4px double var(--vk-border)", color: "var(--vk-heading)" }}
                 >
                   {sceneImage && (
@@ -1294,6 +1562,7 @@ export function KitThemeStage({
                     background={assets.atmCard}
                     chip={assets.atmChip ?? null}
                     motionActive={motionActive}
+                    sheen={!!living}
                     onCopy={copyValue}
                   />
                 ))}
@@ -1673,7 +1942,14 @@ export function KitThemeStage({
           </div>
         )}
         {isCoverOpened ? (
-          <div className={bodyEntering ? "vk-body-enter" : undefined}>{body}</div>
+          <div className={bodyEntering ? "vk-body-enter" : undefined} style={gateLifting ? { position: "relative" } : undefined}>
+            {gateLifting && (
+              <div aria-hidden="true" className="vk-gate-lift absolute inset-x-0 top-0 z-30">
+                {coverGate}
+              </div>
+            )}
+            {body}
+          </div>
         ) : (
           coverGate
         )}
