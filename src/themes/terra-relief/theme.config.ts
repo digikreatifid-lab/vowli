@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const TERRA_RELIEF_KIT: ThemeKit = {
   id: "terra-relief",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("terra-relief"),
@@ -20,8 +20,18 @@ export const TERRA_RELIEF_KIT: ThemeKit = {
   effects: {
     petals: { colors: ["#F2D2C4", "#FFF8F0", "#E6C2AE"], count: 16 },
   },
-  // Lubang kapsul berukir di gambar cover (768×1376): x ±200–570, y ±290–1090.
-  coverPlaque: { aspect: 768 / 1376, left: 27.5, top: 28, width: 45, height: 44 },
+  // Cover bersih (768×1376); ranting pinus kanan dipotong jadi layer animasi (flora-tr.webp).
+  living: {
+    coverTextTop: 10,
+    flora: [
+      {
+        src: "/themes/terra-relief/flora-tr.webp",
+        stage: { left: 54.95, top: 20.93, width: 45.05, height: 28.78 },
+        origin: "100% 20%",
+        sway: "a",
+      },
+    ],
+  },
   // Bingkai kapsul polos di langit (768×1376): x ±248–502, y ±240–780.
   photoFrameWindow: { aspect: 768 / 1376, left: 35, top: 19.5, width: 27.5, height: 35.5, zoom: 1.6, focusY: 0.37 },
   palette: {

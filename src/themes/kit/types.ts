@@ -114,8 +114,8 @@ export interface KitFloraLayer {
   origin: string;
   /** Varian ayunan (durasi & fase berbeda agar tidak serempak). */
   sway: "a" | "b";
-  /** Letak & ukuran di hero (CSS). */
-  hero: {
+  /** Letak & ukuran di hero (CSS). Kosongkan bila hero sudah memuat gambar yang sama. */
+  hero?: {
     width: string;
     top?: string;
     left?: string;

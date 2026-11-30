@@ -1128,23 +1128,27 @@ export function KitThemeStage({
           }}
         />
         {living &&
-          living.flora.map((layer) => (
-            <FloraLayer
-              key={layer.src}
-              layer={layer}
-              animate={livingAnimated}
-              parK={layer.sway === "a" ? -0.12 : -0.08}
-              className="z-[1]"
-              style={{
-                width: layer.hero.width,
-                top: layer.hero.top,
-                left: layer.hero.left,
-                right: layer.hero.right,
-                bottom: layer.hero.bottom,
-                clipPath: layer.hero.clipTop ? `inset(${layer.hero.clipTop}% 0 0 0)` : undefined,
-              }}
-            />
-          ))}
+          living.flora.map((layer) => {
+            const h = layer.hero;
+            if (!h) return null;
+            return (
+              <FloraLayer
+                key={layer.src}
+                layer={layer}
+                animate={livingAnimated}
+                parK={layer.sway === "a" ? -0.12 : -0.08}
+                className="z-[1]"
+                style={{
+                  width: h.width,
+                  top: h.top,
+                  left: h.left,
+                  right: h.right,
+                  bottom: h.bottom,
+                  clipPath: h.clipTop ? `inset(${h.clipTop}% 0 0 0)` : undefined,
+                }}
+              />
+            );
+          })}
         <Reveal instant={instantReveal} className="relative z-10 space-y-4" >
           <Divider />
           <div className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase" style={{ color: "var(--vk-heading)" }}>
