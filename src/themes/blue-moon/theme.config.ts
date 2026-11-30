@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const BLUE_MOON_KIT: ThemeKit = {
   id: "blue-moon",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   tone: "dark",
   scriptTitle: "The Wedding of",
   assets: {
@@ -22,8 +22,27 @@ export const BLUE_MOON_KIT: ThemeKit = {
     butterflies: { color: "#7CE6FF", count: 6 },
     stars: { color: "#E8F7FF", count: 28, shooting: 1 },
   },
-  // Lubang oval cermin perak di gambar cover (768×1376): x 189–578, y 365–1017.
-  coverPlaque: { aspect: 768 / 1376, left: 28, top: 30, width: 44, height: 40 },
+  // Cover bersih (bulan + tirai willow); tirai bunga kiri/kanan jadi layer animasi tambahan.
+  living: {
+    coverTextTop: 37,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/blue-moon/flora-tl.webp",
+        stage: { left: -2.5, top: 0, width: 40, height: 57.8 },
+        origin: "12% 0%",
+        sway: "a",
+        hero: { left: "-3%", top: "0", width: "38%" },
+      },
+      {
+        src: "/themes/blue-moon/flora-tr.webp",
+        stage: { left: 62.5, top: 0, width: 40, height: 57.8 },
+        origin: "88% 0%",
+        sway: "b",
+        hero: { right: "-3%", top: "0", width: "38%" },
+      },
+    ],
+  },
   // Bingkai bercahaya di atas danau (768×1376): x 260–507, y 445–862.
   photoFrameWindow: { aspect: 768 / 1376, left: 35, top: 33.5, width: 30, height: 28, zoom: 1.6, focusY: 0.47 },
   palette: {
