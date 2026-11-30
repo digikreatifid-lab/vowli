@@ -729,24 +729,26 @@ export function KitThemeStage({
             transform: gateUnveiling ? "translateY(-3cqw) scale(1.03)" : "none",
           }}
         >
-          <div className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.5cqw", color: "var(--vk-muted)" }}>
+          <div data-vm="1" className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.5cqw", color: "var(--vk-muted)" }}>
             {content.cover.label_top || kit.scriptTitle}
           </div>
-          <div className="font-script leading-none" style={{ fontSize: "6.4cqw", color: "var(--vk-accent)" }}>
+          <div data-vm="3" className="font-script leading-none" style={{ fontSize: "6.4cqw", color: "var(--vk-accent)" }}>
             Save the Date
           </div>
           <h1
+            data-vm="4"
             className="font-editorial font-small-caps font-semibold leading-[1.1] tracking-[0.04em] break-words max-w-full"
             style={{ fontSize: "7cqw" }}
           >
             {coupleTitle}
           </h1>
           <Divider />
-          <div className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.5cqw", color: "var(--vk-muted)" }}>
+          <div data-vm="5" className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.5cqw", color: "var(--vk-muted)" }}>
             {formatIndonesianDateLong(content.hero_date)}
           </div>
         </div>
         <div
+          data-vm="6"
           className="absolute left-1/2 -translate-x-1/2 rounded-3xl text-center shadow-xl backdrop-blur-sm transition-all duration-[800ms] ease-out"
           style={{
             top: `${(plaque.top + plaque.height + 2).toFixed(2)}%`,
@@ -765,6 +767,7 @@ export function KitThemeStage({
           <button
             type="button"
             onClick={handleOpenCover}
+            data-vm="7"
             className="vk-btn-gradient w-full rounded-full font-bold tracking-[0.12em] uppercase shadow-md cursor-pointer"
             style={{ fontSize: "max(11px, 2.8cqw)", padding: "2.6cqw 4cqw" }}
           >
@@ -789,6 +792,7 @@ export function KitThemeStage({
     >
       <div
         aria-hidden="true"
+        data-vm="bg"
         className="pointer-events-none absolute inset-0 transition-[transform,filter] duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           transform: gateUnveiling ? "scale(1.14)" : "scale(1.01)",
@@ -822,27 +826,29 @@ export function KitThemeStage({
               className="rounded-[200px] px-6 pt-10 pb-16 shadow-[0_22px_50px_rgba(0,0,0,0.14)] backdrop-blur-xs space-y-3.5"
               style={{ backgroundColor: "var(--vk-bg-primary)", border: "4px double var(--vk-border)" }}
             >
-              <div className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase">
+              <div data-vm="1" className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase">
                 {content.cover.label_top || kit.scriptTitle}
               </div>
-              <FramedPhoto
-                frame={frame}
-                src={content.cover.photo_url}
-                fallbackSrc={FALLBACK_COUPLE}
-                label="Foto Sampul"
-                sizeClass="w-40 h-52"
-                priority
-              />
-              <div className="font-script text-3xl leading-none" style={{ color: "var(--vk-accent)" }}>
+              <div data-vm="2">
+                <FramedPhoto
+                  frame={frame}
+                  src={content.cover.photo_url}
+                  fallbackSrc={FALLBACK_COUPLE}
+                  label="Foto Sampul"
+                  sizeClass="w-40 h-52"
+                  priority
+                />
+              </div>
+              <div data-vm="3" className="font-script text-3xl leading-none" style={{ color: "var(--vk-accent)" }}>
                 Save the Date
               </div>
-              <h1 className="font-editorial font-small-caps text-3xl font-semibold tracking-[0.08em] leading-tight">
+              <h1 data-vm="4" className="font-editorial font-small-caps text-3xl font-semibold tracking-[0.08em] leading-tight">
                 {coupleTitle}
               </h1>
-              <div className="text-[11px] font-medium tracking-[0.18em] uppercase" style={{ color: "var(--vk-muted)" }}>
+              <div data-vm="5" className="text-[11px] font-medium tracking-[0.18em] uppercase" style={{ color: "var(--vk-muted)" }}>
                 {formatIndonesianDateLong(content.hero_date)}
               </div>
-              <div className="pt-2 border-t space-y-2.5" style={{ borderColor: "var(--vk-border-secondary)" }}>
+              <div data-vm="6" className="pt-2 border-t space-y-2.5" style={{ borderColor: "var(--vk-border-secondary)" }}>
                 <div className="text-[11px]" style={{ color: "var(--vk-muted)" }}>
                   Kepada Yth. Bapak/Ibu/Saudara/i
                 </div>
@@ -851,25 +857,27 @@ export function KitThemeStage({
                 <button
                   type="button"
                   onClick={handleOpenCover}
+                  data-vm="7"
                   className="vk-btn-gradient mx-auto block w-auto min-w-[180px] max-w-[220px] py-2.5 px-7 rounded-full text-xs font-bold tracking-[0.14em] uppercase shadow-md cursor-pointer"
                 >
                   {content.cover.button_text}
                 </button>
               </div>
             </div>
-            <div className="-mt-4">
+            <div data-vm="8" className="-mt-4">
               <Ornament src={assets.ornament} compact />
             </div>
           </>
         ) : (
           <>
             <div className="pt-4 space-y-2" style={{ color: "var(--vk-on-band)" }}>
-              <div className="font-script text-3xl leading-none" style={{ color: "var(--vk-accent)" }}>
+              <div data-vm="1" className="font-script text-3xl leading-none" style={{ color: "var(--vk-accent)" }}>
                 {kit.scriptTitle}
               </div>
-              <h1 className="font-editorial text-2xl font-semibold uppercase tracking-[0.2em]">{coupleTitle}</h1>
+              <h1 data-vm="4" className="font-editorial text-2xl font-semibold uppercase tracking-[0.2em]">{coupleTitle}</h1>
             </div>
             <div
+              data-vm="6"
               className="w-full max-w-[315px] rounded-3xl px-6 py-5 backdrop-blur-md border space-y-3 shadow-2xl"
               style={{ backgroundColor: "var(--vk-overlay-to)", borderColor: "var(--vk-border-secondary)", color: "var(--vk-on-band)" }}
             >
@@ -881,6 +889,7 @@ export function KitThemeStage({
               <button
                 type="button"
                 onClick={handleOpenCover}
+                data-vm="7"
                 className="vk-btn-gradient w-full py-3 px-6 rounded-full text-xs font-bold uppercase tracking-[0.15em] shadow-lg cursor-pointer"
               >
                 {content.cover.button_text}
@@ -1568,6 +1577,7 @@ export function KitThemeStage({
     <div
       ref={rootRef}
       data-theme={kit.id}
+      data-vm-root={!isBuilder && content.motion_enabled ? "" : undefined}
       style={paletteToVars(kit.palette, assets.background)}
       className="inv-root relative w-full overflow-x-clip"
     >

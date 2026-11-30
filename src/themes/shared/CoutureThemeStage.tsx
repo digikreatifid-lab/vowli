@@ -878,6 +878,7 @@ export function CoutureThemeStage({
     <div
       ref={rootRef}
       data-theme={variant}
+      data-vm-root={mode !== "builder" && content.motion_enabled ? "" : undefined}
       style={{
         ...themeVars,
         backgroundColor: spec.canvasBg,
@@ -913,6 +914,7 @@ export function CoutureThemeStage({
               src={spec.sceneImage}
               alt=""
               aria-hidden="true"
+              data-vm="bg"
               className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55"
             />
             <div
@@ -939,12 +941,13 @@ export function CoutureThemeStage({
                   border: "4px double #4B587A",
                 }}
               >
-                <div className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase text-[#4B587A]">
+                <div data-vm="1" className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase text-[#4B587A]">
                   {content.cover.label_top || "The Wedding Of"}
                 </div>
 
                 {/* Double-Bordered Oval Couple Portrait */}
                 <div
+                  data-vm="2"
                   className="w-40 h-52 mx-auto p-1.5 rounded-full bg-white shadow-sm"
                   style={{ border: "4px double #4B587A" }}
                 >
@@ -957,19 +960,19 @@ export function CoutureThemeStage({
                   />
                 </div>
 
-                <div className="font-script text-3xl leading-none" style={{ color: "#B69050" }}>
+                <div data-vm="3" className="font-script text-3xl leading-none" style={{ color: "#B69050" }}>
                   Save the Date
                 </div>
 
-                <h1 className="font-editorial font-small-caps text-3xl sm:text-[2.15rem] font-semibold tracking-[0.08em] leading-tight text-[#4B587A]">
+                <h1 data-vm="4" className="font-editorial font-small-caps text-3xl sm:text-[2.15rem] font-semibold tracking-[0.08em] leading-tight text-[#4B587A]">
                   {coupleTitle}
                 </h1>
 
-                <div className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#687597]">
+                <div data-vm="5" className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#687597]">
                   {formatIndonesianDateLong(content.hero_date)}
                 </div>
 
-                <div className="pt-2 border-t border-[#4B587A]/18 space-y-2.5">
+                <div data-vm="6" className="pt-2 border-t border-[#4B587A]/18 space-y-2.5">
                   <div className="text-[11px] text-[#687597]">
                     Kepada Yth. Bapak/Ibu/Saudara/i
                   </div>
@@ -979,6 +982,7 @@ export function CoutureThemeStage({
                   <button
                     type="button"
                     onClick={handleOpenCoverClick}
+                    data-vm="7"
                     className="w-full py-2.5 px-5 rounded-full text-xs font-bold tracking-[0.12em] uppercase text-white shadow-md transition hover:opacity-95 cursor-pointer"
                     style={{
                       background: spec.primaryButtonBg,
@@ -989,7 +993,7 @@ export function CoutureThemeStage({
                 </div>
               </div>
 
-              <div className="-mt-4">
+              <div data-vm="8" className="-mt-4">
                 <SeraphineBouquetSpray compact />
               </div>
             </div>
@@ -1001,6 +1005,7 @@ export function CoutureThemeStage({
           >
             {/* Full-Bleed Dark Editorial Couple Photo (with Theme Scene Fallback) */}
             <div
+              data-vm="bg"
               className="pointer-events-none absolute inset-0 transition-transform duration-700"
               style={{
                 transform: gateUnveiling ? "scale(1.08)" : "scale(1.01)",
@@ -1043,17 +1048,17 @@ export function CoutureThemeStage({
             >
               {/* Top Editorial Title */}
               <div className="pt-4 space-y-2">
-                <div className="font-script text-3xl leading-none" style={{ color: "#F3DFB5" }}>
+                <div data-vm="1" className="font-script text-3xl leading-none" style={{ color: "#F3DFB5" }}>
                   The Wedding of
                 </div>
-                <h1 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold uppercase tracking-[0.2em] text-white">
+                <h1 data-vm="4" className="font-editorial text-2xl sm:text-[1.75rem] font-semibold uppercase tracking-[0.2em] text-white">
                   {coupleTitle}
                 </h1>
-                <div className="pt-1">{renderSignatureCrest("#D7BB83")}</div>
+                <div data-vm="5" className="pt-1">{renderSignatureCrest("#D7BB83")}</div>
               </div>
 
               {/* Lower-Third Guest Stage & Metallic Gold CTA */}
-              <div className="w-full max-w-[315px] rounded-3xl px-6 py-5 backdrop-blur-md border space-y-3 shadow-2xl"
+              <div data-vm="6" className="w-full max-w-[315px] rounded-3xl px-6 py-5 backdrop-blur-md border space-y-3 shadow-2xl"
                 style={{
                   backgroundColor:
                     variant === "midnight-emerald"
@@ -1073,6 +1078,7 @@ export function CoutureThemeStage({
                 <button
                   type="button"
                   onClick={handleOpenCoverClick}
+                    data-vm="7"
                   className="w-full py-3 px-6 rounded-full text-xs font-bold uppercase tracking-[0.15em] text-white shadow-lg transition hover:opacity-95 cursor-pointer"
                   style={{
                     background: spec.primaryButtonBg,
