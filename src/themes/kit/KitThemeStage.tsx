@@ -347,7 +347,7 @@ function ArtHeroStage({
           </div>
         </Reveal>
       </div>
-      <div className="absolute inset-x-0 z-[3] px-[9cqw]" style={{ top: `${winBottom + 3.6}%` }}>
+      <div className="absolute inset-x-0 z-[3] px-[9cqw]" style={{ top: `${winBottom + 6.4}%` }}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute"
