@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const AMETHYST_DUSK_KIT: ThemeKit = {
   id: "amethyst-dusk",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("amethyst-dusk"),
@@ -20,8 +20,26 @@ export const AMETHYST_DUSK_KIT: ThemeKit = {
   effects: {
     lanterns: { glow: "#F0B85A", count: 14, fireflies: 16 },
   },
-  // Lubang oval cermin ungu-emas di gambar cover (768×1376): x 188–580, y 329–1045.
-  coverPlaque: { aspect: 768 / 1376, left: 27, top: 28, width: 46, height: 44 },
+  // Cover bersih (wisteria, lampion, jembatan); buket sudut jadi layer animasi.
+  living: {
+    coverTextTop: 30,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/amethyst-dusk/flora-tl.webp",
+        stage: { left: -12, top: -5, width: 53.3, height: 32.8 },
+        origin: "10% 10%",
+        sway: "a",
+        hero: { left: "-6%", top: "0", width: "36%" },
+      },
+      {
+        src: "/themes/amethyst-dusk/flora-br.webp",
+        stage: { left: 58.7, top: 61.4, width: 53.3, height: 31.2 },
+        origin: "90% 85%",
+        sway: "b",
+      },
+    ],
+  },
   // Plakat kosong melengkung di langit senja (768×1376): x 264–503, y 222–696.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.5, top: 18, width: 29, height: 31, zoom: 1.6, focusY: 0.33 },
   palette: {
