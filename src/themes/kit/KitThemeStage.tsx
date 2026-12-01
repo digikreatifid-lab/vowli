@@ -347,15 +347,25 @@ function ArtHeroStage({
           </div>
         </Reveal>
       </div>
-      <div className="absolute inset-x-0 z-[3] px-[8cqw] flex flex-col items-center" style={{ top: `${winBottom + 2}%`, gap: "2cqw", textShadow: shadow }}>
-        <Reveal instant={instant} className="flex flex-col items-center">
-          <h1 className="font-editorial font-small-caps font-semibold tracking-[0.06em]" style={{ color: "var(--vk-heading)", fontSize: "8.4cqw", lineHeight: 1.15 }}>
+      <div className="absolute inset-x-0 z-[3] px-[9cqw]" style={{ top: `${winBottom + 3.6}%` }}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            inset: "-5cqw -2cqw -4cqw",
+            backgroundImage:
+              "radial-gradient(ellipse 62% 58% at 50% 50%, color-mix(in srgb, var(--vk-bg-primary) 92%, transparent) 0%, color-mix(in srgb, var(--vk-bg-primary) 80%, transparent) 55%, transparent 100%)",
+            filter: "blur(6px)",
+          }}
+        />
+        <Reveal instant={instant} className="relative flex flex-col items-center text-center">
+          <h1 className="font-editorial font-small-caps font-semibold tracking-[0.05em]" style={{ color: "var(--vk-heading)", fontSize: "8cqw", lineHeight: 1.15 }}>
             {title}
           </h1>
-          <p className="font-semibold tracking-[0.2em] uppercase" style={{ color: "var(--vk-muted)", fontSize: "3.1cqw", marginTop: "2cqw" }}>
+          <p className="font-semibold tracking-[0.2em] uppercase" style={{ color: "var(--vk-text)", fontSize: "3cqw", marginTop: "2.4cqw" }}>
             {date}
           </p>
-          <div style={{ marginTop: "2cqw" }}>
+          <div style={{ marginTop: "1cqw" }}>
             <Ornament src={ornament} compact />
           </div>
         </Reveal>
