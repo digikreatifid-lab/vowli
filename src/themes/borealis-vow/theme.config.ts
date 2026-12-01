@@ -32,7 +32,6 @@ export const BOREALIS_VOW_KIT: ThemeKit = {
         stage: { left: -11.8, top: -4, width: 58, height: 32.8 },
         origin: "14% 14%",
         sway: "a",
-        hero: { left: "-6%", top: "0", width: "38%" },
       },
       {
         src: "/themes/borealis-vow/flora-br.webp",
