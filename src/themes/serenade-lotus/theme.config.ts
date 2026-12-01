@@ -9,7 +9,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const SERENADE_LOTUS_KIT: ThemeKit = {
   id: "serenade-lotus",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("serenade-lotus"),
@@ -18,8 +18,27 @@ export const SERENADE_LOTUS_KIT: ThemeKit = {
     giftIcon: "/themes/serenade-lotus/gift-icon.svg",
     ampersand: "/themes/serenade-lotus/ampersand.webp",
   },
-  // Lubang oval cermin toska di gambar cover (768×1376).
-  coverPlaque: { aspect: 768 / 1376, left: 25.5, top: 23.5, width: 49, height: 52 },
+  // Cover bersih (kolam teratai); tirai bunga kiri/kanan jadi layer animasi.
+  living: {
+    coverTextTop: 34,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/serenade-lotus/flora-tl.webp",
+        stage: { left: -3, top: -1.5, width: 42, height: 65 },
+        origin: "0% 8%",
+        sway: "a",
+        hero: { left: "-3%", top: "0", width: "30%" },
+      },
+      {
+        src: "/themes/serenade-lotus/flora-tr.webp",
+        stage: { left: 61, top: -1.5, width: 42, height: 65 },
+        origin: "100% 8%",
+        sway: "b",
+        hero: { right: "-3%", top: "0", width: "30%" },
+      },
+    ],
+  },
   // Plakat kosong di atas paviliun (768×1376); plakat ada di bagian atas gambar.
   photoFrameWindow: { aspect: 768 / 1376, left: 33.7, top: 10.8, width: 32.3, height: 33.3, zoom: 1.45, focusY: 0.3 },
   palette: {
