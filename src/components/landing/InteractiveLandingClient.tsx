@@ -562,7 +562,7 @@ export function InteractiveLandingClient({
                         className="absolute inset-0"
                         style={{
                           background: isLight
-                            ? "radial-gradient(circle at 50% 45%, rgba(251,248,250,0.4) 0%, rgba(251,248,250,0.88) 85%)"
+                            ? "radial-gradient(ellipse 72% 30% at 50% 64%, rgba(251,248,250,0.78) 0%, rgba(251,248,250,0.5) 55%, rgba(251,248,250,0) 100%)"
                             : `linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.15) 50%, ${theme.palettePreview.bg} 98%)`,
                         }}
                       />
