@@ -7,7 +7,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const SYLVAN_MIST_KIT: ThemeKit = {
   id: "sylvan-mist",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("sylvan-mist"),
@@ -16,8 +16,27 @@ export const SYLVAN_MIST_KIT: ThemeKit = {
     giftIcon: "/themes/sylvan-mist/gift-icon.svg",
     ampersand: "/themes/sylvan-mist/ampersand.webp",
   },
-  // Lubang oval cermin hijau di gambar cover (768×1376).
-  coverPlaque: { aspect: 768 / 1376, left: 25.5, top: 24, width: 49, height: 52 },
+  // Cover bersih (hutan berkabut + merak); buket sudut atas jadi layer animasi.
+  living: {
+    coverTextTop: 30,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/sylvan-mist/flora-tl.webp",
+        stage: { left: -14.4, top: -6, width: 53.3, height: 33.5 },
+        origin: "12% 10%",
+        sway: "a",
+        hero: { left: "-6%", top: "0", width: "36%" },
+      },
+      {
+        src: "/themes/sylvan-mist/flora-tr.webp",
+        stage: { left: 63.2, top: -5.4, width: 51.7, height: 32.6 },
+        origin: "88% 10%",
+        sway: "b",
+        hero: { right: "-6%", top: "0", width: "34%" },
+      },
+    ],
+  },
   // Plakat oval kosong di atas hutan (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 31.5, top: 24.3, width: 37, height: 31.4, zoom: 1.3, focusY: 0.42 },
   palette: {
