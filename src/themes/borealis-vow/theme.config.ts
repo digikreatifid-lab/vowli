@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const BOREALIS_VOW_KIT: ThemeKit = {
   id: "borealis-vow",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   tone: "dark",
   scriptTitle: "The Wedding of",
   assets: {
@@ -22,8 +22,26 @@ export const BOREALIS_VOW_KIT: ThemeKit = {
     aurora: { colors: ["#52E0B5", "#B17AF2", "#3FB8E0"] },
     stars: { color: "#E6F7FF", count: 30, shooting: 1 },
   },
-  // Lubang oval cermin di gambar cover (768×1376): x 194–572, y 350–1024.
-  coverPlaque: { aspect: 768 / 1376, left: 28, top: 29, width: 44, height: 42 },
+  // Cover bersih (aurora + danau + gazebo); buket sudut jadi layer animasi.
+  living: {
+    coverTextTop: 33,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/borealis-vow/flora-tl.webp",
+        stage: { left: -11.8, top: -4, width: 58, height: 32.8 },
+        origin: "14% 14%",
+        sway: "a",
+        hero: { left: "-6%", top: "0", width: "38%" },
+      },
+      {
+        src: "/themes/borealis-vow/flora-br.webp",
+        stage: { left: 54, top: 57, width: 58, height: 35.5 },
+        origin: "86% 86%",
+        sway: "b",
+      },
+    ],
+  },
   // Plakat gelap di bawah aurora (768×1376): x 267–500, y 246–613.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.8, top: 19, width: 28.3, height: 24.5, zoom: 1.6, focusY: 0.31 },
   palette: {
