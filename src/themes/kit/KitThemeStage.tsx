@@ -340,7 +340,7 @@ function ArtHeroStage({
       >
         <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Utama Mempelai" priority className="w-full h-full" />
       </div>
-      <div className="absolute inset-x-0 z-[3] px-[8cqw]" style={{ top: `${Math.max(2, win.top - 5.5)}%`, textShadow: shadow }}>
+      <div className="absolute inset-x-0 z-[3] px-[8cqw]" style={{ top: `${Math.max(1.5, win.top - 9.5)}%`, textShadow: shadow }}>
         <Reveal instant={instant}>
           <div className="font-editorial font-small-caps tracking-[0.26em] uppercase" style={{ color: "var(--vk-heading)", fontSize: "3.1cqw" }}>
             {label}
