@@ -377,6 +377,55 @@ function ArtHeroStage({
   );
 }
 
+/** Penutup layar penuh: bingkai utuh + foto, lalu teks penutup tepat di bawah bingkai. */
+function ArtClosingStage({
+  art, win, photo, children,
+}: {
+  art: string; win: KitArtWindow; photo: string | null; children: React.ReactNode;
+}) {
+  const inset = 1.2;
+  const textTop = win.top + win.height + 6.4;
+  // Hanya sebagian atas gambar yang dipakai (sampai teks selesai), memudar ke latar halaman.
+  const f = Math.min(100, textTop + 24) / 100;
+  const fade = "linear-gradient(180deg, #000 72%, transparent 100%)";
+  return (
+    <div>
+      <div
+        className="relative w-full overflow-hidden"
+        style={{ aspectRatio: String(win.aspect / f), maskImage: fade, WebkitMaskImage: fade }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={art} alt="" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-full select-none" style={{ height: `${100 / f}%` }} loading="lazy" decoding="async" />
+        <div
+          className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"}`}
+          style={{
+            left: `${win.left + inset}%`,
+            top: `${(win.top + inset * win.aspect) / f}%`,
+            width: `${win.width - inset * 2}%`,
+            height: `${(win.height - inset * 2 * win.aspect) / f}%`,
+            borderRadius: win.radius,
+          }}
+        >
+          <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" className="w-full h-full" />
+        </div>
+      </div>
+      <div className="relative z-[3] px-9" style={{ marginTop: `-${(f - textTop / 100) / win.aspect * 100}%` }}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            inset: "-8% -4% -4%",
+            backgroundImage:
+              "radial-gradient(ellipse 64% 60% at 50% 50%, color-mix(in srgb, var(--vk-bg-primary) 96%, transparent) 0%, color-mix(in srgb, var(--vk-bg-primary) 86%, transparent) 58%, transparent 100%)",
+            filter: "blur(6px)",
+          }}
+        />
+        <div className="relative space-y-4 max-w-[336px] mx-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 function YoutubeEmbed({ url, title, aspect }: { url: string | null; title: string; aspect: "16:9" | "9:16" }) {
   const videoId = extractYoutubeId(url);
   const frameClass =
@@ -1789,12 +1838,12 @@ export function KitThemeStage({
 
       {/* PENUTUP */}
       <section
-        className="relative z-10 px-6 pt-13 pb-26 text-center overflow-hidden"
+        className={`relative z-10 text-center overflow-hidden ${photoFrameArt ? "pt-10 pb-26" : "px-6 pt-13 pb-26"}`}
         style={{ backgroundColor: "var(--vk-bg-primary)", color: "var(--vk-heading)" }}
       >
-        <Reveal instant={instantReveal} className="relative z-10 max-w-[336px] mx-auto space-y-5">
+        <Reveal instant={instantReveal} className={`relative z-10 space-y-5 ${photoFrameArt ? "" : "max-w-[336px] mx-auto"}`}>
           {turutMengundang && (
-            <div className="rounded-2xl px-4 py-5 space-y-4" style={cardStyle}>
+            <div className={`rounded-2xl px-4 py-5 space-y-4 ${photoFrameArt ? "mx-6 max-w-[336px] sm:mx-auto" : ""}`} style={cardStyle}>
               <div className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: "var(--vk-accent)" }}>
                 Turut Mengundang
               </div>
@@ -1814,34 +1863,39 @@ export function KitThemeStage({
             </div>
           )}
           {photoFrameArt ? (
-            <ArtFramedPhoto
-              art={photoFrameArt.src}
-              win={photoFrameArt.win}
-              src={content.closing.photo_url}
-              fallbackSrc={FALLBACK_COUPLE}
-              label="Foto Penutup"
-              className="w-full max-w-[300px]"
-            />
+            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} photo={content.closing.photo_url}>
+              <p className="text-xs leading-relaxed" style={{ color: "var(--vk-text)" }}>
+                {content.closing.text}
+              </p>
+              <div className="space-y-1 pt-1">
+                <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Kami yang berbahagia,</div>
+                <div className="font-script text-[2.5rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
+                  {coupleTitle}
+                </div>
+              </div>
+            </ArtClosingStage>
           ) : (
-            <FramedPhoto frame={frame} src={content.closing.photo_url} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" sizeClass="w-44 h-56" />
+            <>
+              <FramedPhoto frame={frame} src={content.closing.photo_url} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" sizeClass="w-44 h-56" />
+              <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
+                {content.closing.text}
+              </p>
+              <div className="space-y-1 pt-1">
+                <div className="text-[11px] uppercase tracking-[0.2em] opacity-75">Kami yang berbahagia,</div>
+                <div className="font-script text-[2.5rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
+                  {coupleTitle}
+                </div>
+              </div>
+            </>
           )}
-          <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-            {content.closing.text}
-          </p>
-          <div className="space-y-1 pt-1">
-            <div className="text-[11px] uppercase tracking-[0.2em] opacity-75">Kami yang berbahagia,</div>
-            <div className="font-script text-[2.5rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
-              {coupleTitle}
-            </div>
-          </div>
           <Ornament src={assets.ornament} compact />
           {footerBrand.kind === "lite_vowli" && (
-            <div className="pt-4 border-t text-[11px] opacity-75" style={{ borderColor: "var(--vk-border-secondary)" }}>
+            <div className={`pt-4 border-t text-[11px] opacity-75 ${photoFrameArt ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
               Dibuat dengan <strong>Vowli</strong>
             </div>
           )}
           {footerBrand.kind === "whitelabel" && (
-            <div className="pt-4 border-t text-[11px] opacity-80" style={{ borderColor: "var(--vk-border-secondary)" }}>
+            <div className={`pt-4 border-t text-[11px] opacity-80 ${photoFrameArt ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
               Diselenggarakan bersama <strong>{footerBrand.brand.brand_name}</strong>
               {footerBrand.brand.wa_number ? ` · ${footerBrand.brand.wa_number}` : ""}
             </div>
