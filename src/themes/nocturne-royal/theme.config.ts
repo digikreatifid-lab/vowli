@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const NOCTURNE_ROYAL_KIT: ThemeKit = {
   id: "nocturne-royal",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   tone: "dark",
   scriptTitle: "The Wedding of",
   assets: {
@@ -21,8 +21,26 @@ export const NOCTURNE_ROYAL_KIT: ThemeKit = {
   effects: {
     stars: { color: "#F6E7BE", count: 40, shooting: 2 },
   },
-  // Lubang oval cermin emas di gambar cover (768×1376): x 178–589, y 311–1064.
-  coverPlaque: { aspect: 768 / 1376, left: 26, top: 27, width: 48, height: 46 },
+  // Cover bersih (lengkung batu + danau); buket sudut jadi layer animasi.
+  living: {
+    coverTextTop: 28,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/nocturne-royal/flora-tr.webp",
+        stage: { left: 62, top: -5, width: 50, height: 30.6 },
+        origin: "88% 12%",
+        sway: "a",
+        hero: { right: "-6%", top: "0", width: "38%" },
+      },
+      {
+        src: "/themes/nocturne-royal/flora-bl.webp",
+        stage: { left: -13, top: 57, width: 53.5, height: 33.7 },
+        origin: "12% 88%",
+        sway: "b",
+      },
+    ],
+  },
   // Plakat gelap di langit malam antara pilar (768×1376): x 266–501, y 392–753.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.5, top: 29.5, width: 29, height: 24.5, zoom: 1.6, focusY: 0.42 },
   palette: {
