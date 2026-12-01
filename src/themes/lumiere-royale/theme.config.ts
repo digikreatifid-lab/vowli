@@ -7,7 +7,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const LUMIERE_ROYALE_KIT: ThemeKit = {
   id: "lumiere-royale",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("lumiere-royale"),
@@ -16,8 +16,25 @@ export const LUMIERE_ROYALE_KIT: ThemeKit = {
     giftIcon: "/themes/lumiere-royale/gift-icon.svg",
     ampersand: "/themes/lumiere-royale/ampersand.webp",
   },
-  // Lubang oval cermin emas di gambar cover (768×1376).
-  coverPlaque: { aspect: 768 / 1376, left: 26.5, top: 25.5, width: 47, height: 49.5 },
+  // Cover bersih (lengkung gerbang + lampu kristal); buket sudut bawah jadi layer animasi.
+  living: {
+    coverTextTop: 39,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/lumiere-royale/flora-bl.webp",
+        stage: { left: -14.4, top: 59.9, width: 45.8, height: 32.7 },
+        origin: "18% 92%",
+        sway: "a",
+      },
+      {
+        src: "/themes/lumiere-royale/flora-br.webp",
+        stage: { left: 68.6, top: 59.9, width: 45.8, height: 32.7 },
+        origin: "82% 92%",
+        sway: "b",
+      },
+    ],
+  },
   // Plakat kosong di dalam gapura pualam (768×1376); plakat ada di bagian bawah gambar.
   photoFrameWindow: { aspect: 768 / 1376, left: 36.2, top: 50.1, width: 28.9, height: 26.9, zoom: 1.6, focusY: 0.62 },
   palette: {
