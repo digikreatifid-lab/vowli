@@ -304,6 +304,66 @@ function ArtFramedPhoto({
   );
 }
 
+/**
+ * Hero layar penuh: gambar bingkai tampil utuh (tanpa dipotong/dipudarkan),
+ * foto di lubang bingkai, nama & tanggal polos di bawahnya.
+ */
+function ArtHeroStage({
+  art, win, photo, tone, tilt, label, title, date, ornament, instant,
+}: {
+  art: string; win: KitArtWindow; photo: string | null; tone?: "light" | "dark"; tilt: boolean;
+  label: string; title: string; date: string; ornament: string | null; instant: boolean;
+}) {
+  const inset = 1.2;
+  const shadow =
+    tone === "dark"
+      ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)"
+      : "0 1px 12px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)";
+  const winBottom = win.top + win.height;
+  return (
+    <div className="relative mx-auto w-full" style={{ aspectRatio: String(win.aspect), containerType: "inline-size" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={art} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full select-none" loading="eager" decoding="async" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%]"
+        style={{ backgroundImage: "linear-gradient(180deg, transparent, var(--vk-bg-primary))" }}
+      />
+      <div
+        className={`absolute z-[2] rounded-full overflow-hidden ${tilt ? "vk-tilt" : ""}`}
+        style={{
+          left: `${win.left + inset}%`,
+          top: `${win.top + inset * win.aspect}%`,
+          width: `${win.width - inset * 2}%`,
+          height: `${win.height - inset * 2 * win.aspect}%`,
+        }}
+      >
+        <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Utama Mempelai" priority className="w-full h-full" />
+      </div>
+      <div className="absolute inset-x-0 z-[3] px-[8cqw]" style={{ top: `${Math.max(2, win.top - 5.5)}%`, textShadow: shadow }}>
+        <Reveal instant={instant}>
+          <div className="font-editorial font-small-caps tracking-[0.26em] uppercase" style={{ color: "var(--vk-heading)", fontSize: "3.1cqw" }}>
+            {label}
+          </div>
+        </Reveal>
+      </div>
+      <div className="absolute inset-x-0 z-[3] px-[8cqw] flex flex-col items-center" style={{ top: `${winBottom + 2}%`, gap: "2cqw", textShadow: shadow }}>
+        <Reveal instant={instant} className="flex flex-col items-center">
+          <h1 className="font-editorial font-small-caps font-semibold tracking-[0.06em]" style={{ color: "var(--vk-heading)", fontSize: "8.4cqw", lineHeight: 1.15 }}>
+            {title}
+          </h1>
+          <p className="font-semibold tracking-[0.2em] uppercase" style={{ color: "var(--vk-muted)", fontSize: "3.1cqw", marginTop: "2cqw" }}>
+            {date}
+          </p>
+          <div style={{ marginTop: "2cqw" }}>
+            <Ornament src={ornament} compact />
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
+
 function YoutubeEmbed({ url, title, aspect }: { url: string | null; title: string; aspect: "16:9" | "9:16" }) {
   const videoId = extractYoutubeId(url);
   const frameClass =
@@ -1143,7 +1203,7 @@ export function KitThemeStage({
   const body = (
     <div className="relative">
       {/* HERO */}
-      <section className="relative overflow-hidden px-6 pt-12 pb-14 text-center">
+      <section className={`relative overflow-hidden text-center ${photoFrameArt ? "" : "px-6 pt-12 pb-14"}`}>
         {sceneImage && !photoFrameArt && (
           <div
             ref={heroSceneRef}
@@ -1155,14 +1215,30 @@ export function KitThemeStage({
             <img src={sceneImage} alt="" className="w-full h-full object-cover" loading="eager" />
           </div>
         )}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(180deg, transparent 0%, var(--vk-bg-primary) 62%, var(--vk-bg-primary) 100%)",
-          }}
-        />
+        {!photoFrameArt && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "linear-gradient(180deg, transparent 0%, var(--vk-bg-primary) 62%, var(--vk-bg-primary) 100%)",
+            }}
+          />
+        )}
+        {photoFrameArt && (
+          <ArtHeroStage
+            art={photoFrameArt.src}
+            win={photoFrameArt.win}
+            photo={content.cover.photo_url}
+            tone={kit.tone}
+            tilt={livingAnimated}
+            label={content.cover.label_top || kit.scriptTitle}
+            title={coupleTitle}
+            date={formatIndonesianDateLong(content.hero_date)}
+            ornament={assets.ornament}
+            instant={instantReveal}
+          />
+        )}
         {living &&
           living.flora.map((layer) => {
             const h = layer.hero;
@@ -1185,32 +1261,20 @@ export function KitThemeStage({
               />
             );
           })}
+        {!photoFrameArt && (
         <Reveal instant={instantReveal} className="relative z-10 space-y-4" >
           <Divider />
           <div className="font-editorial font-small-caps text-xs tracking-[0.26em] uppercase" style={{ color: "var(--vk-heading)" }}>
             {content.cover.label_top || kit.scriptTitle}
           </div>
-          {photoFrameArt ? (
-            <ArtFramedPhoto
-              art={photoFrameArt.src}
-              win={photoFrameArt.win}
-              src={content.cover.photo_url}
-              fallbackSrc={FALLBACK_COUPLE}
-              label="Foto Utama Mempelai"
-              boxAspect={0.84}
-              className={`w-full max-w-[330px] -mt-2 -mb-3 ${livingAnimated ? "vk-tilt" : ""}`}
-              priority
-            />
-          ) : (
-            <FramedPhoto
-              frame={frame}
-              src={content.cover.photo_url}
-              fallbackSrc={FALLBACK_COUPLE}
-              label="Foto Utama Mempelai"
-              sizeClass="w-48 h-64"
-              priority
-            />
-          )}
+          <FramedPhoto
+            frame={frame}
+            src={content.cover.photo_url}
+            fallbackSrc={FALLBACK_COUPLE}
+            label="Foto Utama Mempelai"
+            sizeClass="w-48 h-64"
+            priority
+          />
           <h1 className="font-editorial font-small-caps text-4xl font-semibold tracking-[0.06em] pt-1" style={{ color: "var(--vk-heading)" }}>
             {coupleTitle}
           </h1>
@@ -1219,6 +1283,7 @@ export function KitThemeStage({
           </p>
           <Ornament src={assets.ornament} compact />
         </Reveal>
+        )}
       </section>
 
       {/* KUTIPAN */}
