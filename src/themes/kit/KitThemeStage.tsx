@@ -940,7 +940,7 @@ export function KitThemeStage({
           ))}
           <div
             className="absolute inset-x-0 flex flex-col items-center text-center"
-            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : undefined }}
+            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : "0 1px 12px rgba(255,255,255,0.75)" }}
           >
             <div data-vm="1" className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
               {content.cover.label_top || kit.scriptTitle}

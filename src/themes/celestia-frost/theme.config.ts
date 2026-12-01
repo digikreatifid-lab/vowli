@@ -8,7 +8,7 @@ import { kitAssetPaths, type ThemeKit } from "@/themes/kit/types";
 export const CELESTIA_FROST_KIT: ThemeKit = {
   id: "celestia-frost",
   frame: "arch",
-  coverStyle: "plaque",
+  coverStyle: "open",
   scriptTitle: "The Wedding of",
   assets: {
     ...kitAssetPaths("celestia-frost"),
@@ -23,8 +23,26 @@ export const CELESTIA_FROST_KIT: ThemeKit = {
       still: "/themes/celestia-frost/snow-overlay.webp",
     },
   },
-  // Lubang oval cermin perak di gambar cover (768×1376).
-  coverPlaque: { aspect: 768 / 1376, left: 25, top: 31, width: 50, height: 46 },
+  // Cover bersih (lorong kaca berhias bunga); buket sudut jadi layer animasi.
+  living: {
+    coverTextTop: 33,
+    coverSplit: true,
+    flora: [
+      {
+        src: "/themes/celestia-frost/flora-tl.webp",
+        stage: { left: -12, top: -4, width: 55, height: 32.4 },
+        origin: "18% 15%",
+        sway: "a",
+        hero: { left: "-6%", top: "0", width: "36%" },
+      },
+      {
+        src: "/themes/celestia-frost/flora-br.webp",
+        stage: { left: 56, top: 60.5, width: 56, height: 32.2 },
+        origin: "82% 85%",
+        sway: "b",
+      },
+    ],
+  },
   // Plakat kosong di tengah lengkungan kaca (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 37.8, top: 39.2, width: 24.1, height: 21.1, zoom: 1.9, focusY: 0.49 },
   palette: {
