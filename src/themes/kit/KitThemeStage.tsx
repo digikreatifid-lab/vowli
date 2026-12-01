@@ -330,12 +330,13 @@ function ArtHeroStage({
         style={{ backgroundImage: "linear-gradient(180deg, transparent, var(--vk-bg-primary))" }}
       />
       <div
-        className={`absolute z-[2] rounded-full overflow-hidden ${tilt ? "vk-tilt" : ""}`}
+        className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"} ${tilt ? "vk-tilt" : ""}`}
         style={{
           left: `${win.left + inset}%`,
           top: `${win.top + inset * win.aspect}%`,
           width: `${win.width - inset * 2}%`,
           height: `${win.height - inset * 2 * win.aspect}%`,
+          borderRadius: win.radius,
         }}
       >
         <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Utama Mempelai" priority className="w-full h-full" />
@@ -365,9 +366,11 @@ function ArtHeroStage({
           <p className="font-semibold tracking-[0.2em] uppercase" style={{ color: "var(--vk-text)", fontSize: "3cqw", marginTop: "2.4cqw" }}>
             {date}
           </p>
-          <div style={{ marginTop: "1cqw" }}>
-            <Ornament src={ornament} compact />
-          </div>
+          {winBottom < 68 && (
+            <div style={{ marginTop: "1cqw" }}>
+              <Ornament src={ornament} compact />
+            </div>
+          )}
         </Reveal>
       </div>
     </div>

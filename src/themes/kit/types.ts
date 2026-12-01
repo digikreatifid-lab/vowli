@@ -104,6 +104,8 @@ export interface KitArtWindow {
   zoom?: number;
   /** (Opsional, bingkai foto) Titik tengah vertikal yang ditampilkan, 0–1 dari tinggi gambar. Default 0.5. */
   focusY?: number;
+  /** (Opsional, hero) Sudut lubang foto, mis. "14% / 7%" untuk plakat persegi. Default oval penuh. */
+  radius?: string;
 }
 
 export interface KitFloraLayer {

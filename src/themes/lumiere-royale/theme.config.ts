@@ -36,7 +36,7 @@ export const LUMIERE_ROYALE_KIT: ThemeKit = {
     ],
   },
   // Plakat kosong di dalam gapura pualam (768×1376); plakat ada di bagian bawah gambar.
-  photoFrameWindow: { aspect: 768 / 1376, left: 36.2, top: 50.1, width: 28.9, height: 26.9, zoom: 1.6, focusY: 0.62 },
+  photoFrameWindow: { aspect: 768 / 1376, left: 35.8, top: 49.7, width: 30.2, height: 27.5, zoom: 1.6, focusY: 0.62, radius: "14% / 7%" },
   palette: {
     heading: "#5A4130",
     text: "#3A2D28",
