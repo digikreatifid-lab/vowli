@@ -17,7 +17,7 @@ import { THEME_LIST } from "@/themes/registry";
 
 /** Tema berlatar terang: teks gelap di atas ilustrasi. */
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
-const FEATURED_THEME_IDS: ReadonlyArray<string> = ["moon-navy", "midnight-emerald", "jardin-ivoire"];
+const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
 const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony"]);
 
