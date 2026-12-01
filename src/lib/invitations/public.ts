@@ -181,6 +181,15 @@ function buildBuiltinCitraDimasShowcase(): {
   ];
   // Semua acara demo jatuh pada tanggal yang sama dengan sampul agar tidak membingungkan calon pembeli.
   sample.events = sample.events.map((eventItem) => ({ ...eventItem, date: sample.hero_date }));
+  // Musik demo: lagu dari YouTube, mulai menit 1:47 (107 detik).
+  sample.bgm = {
+    ...sample.bgm,
+    enabled: true,
+    source: "youtube",
+    youtube_url: "https://www.youtube.com/watch?v=JmIUdR_fob0",
+    youtube_id: "JmIUdR_fob0",
+    start_seconds: 107,
+  };
   sample.meta.og_title = "Undangan Pernikahan Citra & Dimas";
   sample.meta.og_description =
     "Minggu, 14 Februari 2027 · The Dharmawangsa Jakarta Selatan.";
