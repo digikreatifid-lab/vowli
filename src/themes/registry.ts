@@ -28,6 +28,8 @@ import { SerenadeLotusThemeRenderer } from "@/themes/serenade-lotus/ThemeRendere
 import { SERENADE_LOTUS_KIT } from "@/themes/serenade-lotus/theme.config";
 import { KeratonKencanaThemeRenderer } from "@/themes/keraton-kencana/ThemeRenderer";
 import { KERATON_KENCANA_KIT } from "@/themes/keraton-kencana/theme.config";
+import { GigiBalangThemeRenderer } from "@/themes/gigi-balang/ThemeRenderer";
+import { GIGI_BALANG_KIT } from "@/themes/gigi-balang/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -285,6 +287,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(KERATON_KENCANA_KIT),
     Component: KeratonKencanaThemeRenderer,
+  },
+  "gigi-balang": {
+    id: "gigi-balang",
+    name: "Gigi Balang",
+    description:
+      "Adat Betawi: rumah panggung hijau berlisplang gigi balang emas, lampu gantung, mawar merah, dan melati putih.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF6EC",
+      surface: "#FFFDF7",
+      accent: "#1D5E46",
+      ink: "#1E2B24",
+    },
+    desktopPanel: kitDesktopPanel(GIGI_BALANG_KIT),
+    Component: GigiBalangThemeRenderer,
   },
 };
 

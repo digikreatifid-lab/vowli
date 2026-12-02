@@ -122,6 +122,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(44,29,21,0) 0%, rgba(44,29,21,0.4) 56%, rgba(44,29,21,0.88) 100%)",
   },
+  "gigi-balang": {
+    shellBg: "#F1EBD9",
+    border: "rgba(29, 94, 70, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(30,43,36,0) 0%, rgba(30,43,36,0.4) 56%, rgba(30,43,36,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({
