@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -245,6 +245,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "24 Juni 2028",
     venue: "Gedung Serbaguna · Parapat",
     tagline: "Gorga Toba & Mawar Marun",
+  },
+  "puri-kamboja": {
+    pillBg: "#8E3426",
+    pillText: "#FAF4EA",
+    cardAccentBg: "#F2E8D6",
+    sceneBg: "/themes/puri-kamboja/scene.webp",
+    archBorder: "4px double #D4A446",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "12 Juli 2028",
+    venue: "Wantilan Puri · Ubud",
+    tagline: "Gapura Puri & Bunga Kamboja",
   },
 };
 

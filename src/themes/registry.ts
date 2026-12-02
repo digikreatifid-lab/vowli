@@ -34,6 +34,8 @@ import { BundoSuntiangThemeRenderer } from "@/themes/bundo-suntiang/ThemeRendere
 import { BUNDO_SUNTIANG_KIT } from "@/themes/bundo-suntiang/theme.config";
 import { UlosTobaThemeRenderer } from "@/themes/ulos-toba/ThemeRenderer";
 import { ULOS_TOBA_KIT } from "@/themes/ulos-toba/theme.config";
+import { PuriKambojaThemeRenderer } from "@/themes/puri-kamboja/ThemeRenderer";
+import { PURI_KAMBOJA_KIT } from "@/themes/puri-kamboja/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -339,6 +341,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(ULOS_TOBA_KIT),
     Component: UlosTobaThemeRenderer,
+  },
+  "puri-kamboja": {
+    id: "puri-kamboja",
+    name: "Puri Kamboja",
+    description:
+      "Adat Bali: gapura puri bata merah berukir emas, lentera batu, daun palem, dan bunga kamboja.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF4EA",
+      surface: "#FFFBF3",
+      accent: "#8E3426",
+      ink: "#2E221B",
+    },
+    desktopPanel: kitDesktopPanel(PURI_KAMBOJA_KIT),
+    Component: PuriKambojaThemeRenderer,
   },
 };
 

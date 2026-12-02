@@ -140,6 +140,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(36,29,27,0) 0%, rgba(36,29,27,0.4) 56%, rgba(36,29,27,0.88) 100%)",
   },
+  "puri-kamboja": {
+    shellBg: "#F2E8D6",
+    border: "rgba(142, 52, 38, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(46,34,27,0) 0%, rgba(46,34,27,0.4) 56%, rgba(46,34,27,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({
