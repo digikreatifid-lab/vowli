@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="ulosBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#353B42"/>
+      <stop offset="55%" stop-color="#22262B"/>
+      <stop offset="100%" stop-color="#14171A"/>
+    </linearGradient>
+    <linearGradient id="ulosLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A82C2C"/>
+      <stop offset="100%" stop-color="#7A1C1C"/>
+    </linearGradient>
+    <linearGradient id="batakGold" x1="54" y1="16" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7E3A8"/>
+      <stop offset="50%" stop-color="#C99D4A"/>
+      <stop offset="100%" stop-color="#926A24"/>
+    </linearGradient>
+    <linearGradient id="gorgaRed" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C43B3B"/>
+      <stop offset="55%" stop-color="#8B2323"/>
+      <stop offset="100%" stop-color="#5E1313"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#181414" fill-opacity="0.22"/>
+
+  <!-- Gorga Crimson Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 34 18, 37 30 C39 39, 53 40, 64 38 Z" fill="url(#gorgaRed)" stroke="#181414" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 94 18, 91 30 C89 39, 75 40, 64 38 Z" fill="url(#gorgaRed)" stroke="#181414" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body (Deep Ulos Obsidian) -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#ulosBox)" stroke="#181414" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#0B0D0F" fill-opacity="0.5"/>
+
+  <!-- Subtle Ulos Ragidup woven diamond accents on box body -->
+  <polygon points="37,77 42,83 37,89 32,83" fill="#C99D4A" fill-opacity="0.85"/>
+  <polygon points="91,77 96,83 91,89 86,83" fill="#C99D4A" fill-opacity="0.85"/>
+  <line x1="25" y1="101" x2="53" y2="101" stroke="#8B2323" stroke-width="2.5"/>
+  <line x1="75" y1="101" x2="103" y2="101" stroke="#8B2323" stroke-width="2.5"/>
+
+  <!-- Vertical Antique Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#batakGold)" stroke="#181414" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid (Gorga Crimson) -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#ulosLid)" stroke="#181414" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Antique Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#batakGold)" stroke="#181414" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Center Gold Knot -->
+  <rect x="57" y="29" width="14" height="11" rx="4.5" fill="#F7E3A8" stroke="#181414" stroke-width="2.6"/>
+
+  <!-- Gold Sparkle -->
+  <path d="M107 16 L109 21 L114 23 L109 25 L107 30 L105 25 L100 23 L105 21 Z" fill="#C99D4A"/>
+</svg>

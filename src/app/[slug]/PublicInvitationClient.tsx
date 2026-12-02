@@ -134,6 +134,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(43,22,24,0) 0%, rgba(43,22,24,0.4) 56%, rgba(43,22,24,0.88) 100%)",
   },
+  "ulos-toba": {
+    shellBg: "#F0E9DA",
+    border: "rgba(139, 35, 35, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(36,29,27,0) 0%, rgba(36,29,27,0.4) 56%, rgba(36,29,27,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

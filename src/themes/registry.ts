@@ -32,6 +32,8 @@ import { GigiBalangThemeRenderer } from "@/themes/gigi-balang/ThemeRenderer";
 import { GIGI_BALANG_KIT } from "@/themes/gigi-balang/theme.config";
 import { BundoSuntiangThemeRenderer } from "@/themes/bundo-suntiang/ThemeRenderer";
 import { BUNDO_SUNTIANG_KIT } from "@/themes/bundo-suntiang/theme.config";
+import { UlosTobaThemeRenderer } from "@/themes/ulos-toba/ThemeRenderer";
+import { ULOS_TOBA_KIT } from "@/themes/ulos-toba/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -321,6 +323,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(BUNDO_SUNTIANG_KIT),
     Component: BundoSuntiangThemeRenderer,
+  },
+  "ulos-toba": {
+    id: "ulos-toba",
+    name: "Ulos Toba",
+    description:
+      "Adat Batak: gapura gorga merah-hitam-emas, danau Toba berkabut, mawar marun, dan lily putih.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F8F4EC",
+      surface: "#FFFCF6",
+      accent: "#8B2323",
+      ink: "#241D1B",
+    },
+    desktopPanel: kitDesktopPanel(ULOS_TOBA_KIT),
+    Component: UlosTobaThemeRenderer,
   },
 };
 

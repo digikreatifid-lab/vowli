@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -234,6 +234,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "17 Juni 2028",
     venue: "Balairung Sari · Padang",
     tagline: "Rumah Gadang & Mawar Marun",
+  },
+  "ulos-toba": {
+    pillBg: "#8B2323",
+    pillText: "#F8F4EC",
+    cardAccentBg: "#F0E9DA",
+    sceneBg: "/themes/ulos-toba/scene.webp",
+    archBorder: "4px double #C99D4A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "24 Juni 2028",
+    venue: "Gedung Serbaguna · Parapat",
+    tagline: "Gorga Toba & Mawar Marun",
   },
 };
 
