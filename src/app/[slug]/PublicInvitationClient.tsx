@@ -146,6 +146,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(46,34,27,0) 0%, rgba(46,34,27,0.4) 56%, rgba(46,34,27,0.88) 100%)",
   },
+  "siger-parahyangan": {
+    shellBg: "#EEF1ED",
+    border: "rgba(79, 107, 96, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(40,51,46,0) 0%, rgba(40,51,46,0.4) 56%, rgba(40,51,46,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

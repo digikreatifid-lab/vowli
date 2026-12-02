@@ -36,6 +36,8 @@ import { UlosTobaThemeRenderer } from "@/themes/ulos-toba/ThemeRenderer";
 import { ULOS_TOBA_KIT } from "@/themes/ulos-toba/theme.config";
 import { PuriKambojaThemeRenderer } from "@/themes/puri-kamboja/ThemeRenderer";
 import { PURI_KAMBOJA_KIT } from "@/themes/puri-kamboja/theme.config";
+import { SigerParahyanganThemeRenderer } from "@/themes/siger-parahyangan/ThemeRenderer";
+import { SIGER_PARAHYANGAN_KIT } from "@/themes/siger-parahyangan/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -357,6 +359,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(PURI_KAMBOJA_KIT),
     Component: PuriKambojaThemeRenderer,
+  },
+  "siger-parahyangan": {
+    id: "siger-parahyangan",
+    name: "Siger Parahyangan",
+    description:
+      "Adat Sunda: gapura ukir bermahkota siger, untaian melati, mega mendung, dan bukit Parahyangan berkabut.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F8F7F4",
+      surface: "#FDFDFB",
+      accent: "#4F6B60",
+      ink: "#28332E",
+    },
+    desktopPanel: kitDesktopPanel(SIGER_PARAHYANGAN_KIT),
+    Component: SigerParahyanganThemeRenderer,
   },
 };
 

@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -256,6 +256,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "12 Juli 2028",
     venue: "Wantilan Puri · Ubud",
     tagline: "Gapura Puri & Bunga Kamboja",
+  },
+  "siger-parahyangan": {
+    pillBg: "#4F6B60",
+    pillText: "#F8F7F4",
+    cardAccentBg: "#EEF1ED",
+    sceneBg: "/themes/siger-parahyangan/scene.webp",
+    archBorder: "4px double #C9B27C",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "9 September 2028",
+    venue: "Saung Sunda · Lembang",
+    tagline: "Siger Sunda & Melati Putih",
   },
 };
 
