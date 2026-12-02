@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -201,6 +201,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "9 April 2028",
     venue: "Koi Pond Garden · Bogor",
     tagline: "Plum Blossoms & Golden Light",
+  },
+  "keraton-kencana": {
+    pillBg: "#422B1F",
+    pillText: "#F7F1E5",
+    cardAccentBg: "#EFE5D2",
+    sceneBg: "/themes/keraton-kencana/scene.webp",
+    archBorder: "4px double #C99D4A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "6 Mei 2028",
+    venue: "Pendopo Agung · Yogyakarta",
+    tagline: "Gapura Jati & Untaian Melati",
   },
 };
 

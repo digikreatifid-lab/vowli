@@ -116,6 +116,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(51,44,56,0) 0%, rgba(51,44,56,0.4) 56%, rgba(51,44,56,0.88) 100%)",
   },
+  "keraton-kencana": {
+    shellBg: "#EFE5D2",
+    border: "rgba(66, 43, 31, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(44,29,21,0) 0%, rgba(44,29,21,0.4) 56%, rgba(44,29,21,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

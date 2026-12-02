@@ -26,6 +26,8 @@ import { SylvanMistThemeRenderer } from "@/themes/sylvan-mist/ThemeRenderer";
 import { SYLVAN_MIST_KIT } from "@/themes/sylvan-mist/theme.config";
 import { SerenadeLotusThemeRenderer } from "@/themes/serenade-lotus/ThemeRenderer";
 import { SERENADE_LOTUS_KIT } from "@/themes/serenade-lotus/theme.config";
+import { KeratonKencanaThemeRenderer } from "@/themes/keraton-kencana/ThemeRenderer";
+import { KERATON_KENCANA_KIT } from "@/themes/keraton-kencana/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -267,6 +269,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(ZEN_HARMONY_KIT),
     Component: ZenHarmonyThemeRenderer,
+  },
+  "keraton-kencana": {
+    id: "keraton-kencana",
+    name: "Keraton Kencana",
+    description:
+      "Adat Jawa: gapura kayu berukir emas, lampu gantung, untaian melati, sedap malam, dan anggrek krem.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#F7F1E5",
+      surface: "#FFFBF2",
+      accent: "#9A7430",
+      ink: "#2C1D15",
+    },
+    desktopPanel: kitDesktopPanel(KERATON_KENCANA_KIT),
+    Component: KeratonKencanaThemeRenderer,
   },
 };
 
