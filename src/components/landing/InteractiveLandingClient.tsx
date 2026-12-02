@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -267,6 +267,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "9 September 2028",
     venue: "Saung Sunda · Lembang",
     tagline: "Siger Sunda & Melati Putih",
+  },
+  "songket-sriwijaya": {
+    pillBg: "#8C1D3A",
+    pillText: "#FBF5EC",
+    cardAccentBg: "#F4EADB",
+    sceneBg: "/themes/songket-sriwijaya/scene.webp",
+    archBorder: "4px double #E0AE3E",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "21 Oktober 2028",
+    venue: "Rumah Limas · Palembang",
+    tagline: "Songket Emas & Teratai Musi",
   },
 };
 

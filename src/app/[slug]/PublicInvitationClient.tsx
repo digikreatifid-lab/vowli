@@ -152,6 +152,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(40,51,46,0) 0%, rgba(40,51,46,0.4) 56%, rgba(40,51,46,0.88) 100%)",
   },
+  "songket-sriwijaya": {
+    shellBg: "#F4EADB",
+    border: "rgba(140, 29, 58, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(44,20,30,0) 0%, rgba(44,20,30,0.4) 56%, rgba(44,20,30,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

@@ -38,6 +38,8 @@ import { PuriKambojaThemeRenderer } from "@/themes/puri-kamboja/ThemeRenderer";
 import { PURI_KAMBOJA_KIT } from "@/themes/puri-kamboja/theme.config";
 import { SigerParahyanganThemeRenderer } from "@/themes/siger-parahyangan/ThemeRenderer";
 import { SIGER_PARAHYANGAN_KIT } from "@/themes/siger-parahyangan/theme.config";
+import { SongketSriwijayaThemeRenderer } from "@/themes/songket-sriwijaya/ThemeRenderer";
+import { SONGKET_SRIWIJAYA_KIT } from "@/themes/songket-sriwijaya/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -375,6 +377,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(SIGER_PARAHYANGAN_KIT),
     Component: SigerParahyanganThemeRenderer,
+  },
+  "songket-sriwijaya": {
+    id: "songket-sriwijaya",
+    name: "Songket Sriwijaya",
+    description:
+      "Adat Palembang: gapura marun berukir emas bermotif songket, lentera gantung, dan teratai di tepi Sungai Musi.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FBF5EC",
+      surface: "#FFFBF4",
+      accent: "#8C1D3A",
+      ink: "#2C141E",
+    },
+    desktopPanel: kitDesktopPanel(SONGKET_SRIWIJAYA_KIT),
+    Component: SongketSriwijayaThemeRenderer,
   },
 };
 
