@@ -128,6 +128,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(30,43,36,0) 0%, rgba(30,43,36,0.4) 56%, rgba(30,43,36,0.88) 100%)",
   },
+  "bundo-suntiang": {
+    shellBg: "#F2E8D8",
+    border: "rgba(126, 25, 34, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(43,22,24,0) 0%, rgba(43,22,24,0.4) 56%, rgba(43,22,24,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

@@ -30,6 +30,8 @@ import { KeratonKencanaThemeRenderer } from "@/themes/keraton-kencana/ThemeRende
 import { KERATON_KENCANA_KIT } from "@/themes/keraton-kencana/theme.config";
 import { GigiBalangThemeRenderer } from "@/themes/gigi-balang/ThemeRenderer";
 import { GIGI_BALANG_KIT } from "@/themes/gigi-balang/theme.config";
+import { BundoSuntiangThemeRenderer } from "@/themes/bundo-suntiang/ThemeRenderer";
+import { BUNDO_SUNTIANG_KIT } from "@/themes/bundo-suntiang/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -303,6 +305,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(GIGI_BALANG_KIT),
     Component: GigiBalangThemeRenderer,
+  },
+  "bundo-suntiang": {
+    id: "bundo-suntiang",
+    name: "Bundo Suntiang",
+    description:
+      "Adat Minang: gapura rumah gadang berukir marun dan emas, mahkota suntiang, serta mawar marun dan krem.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF3E8",
+      surface: "#FFFBF4",
+      accent: "#7E1922",
+      ink: "#2B1618",
+    },
+    desktopPanel: kitDesktopPanel(BUNDO_SUNTIANG_KIT),
+    Component: BundoSuntiangThemeRenderer,
   },
 };
 

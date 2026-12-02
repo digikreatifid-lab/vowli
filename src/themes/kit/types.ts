@@ -106,6 +106,8 @@ export interface KitArtWindow {
   focusY?: number;
   /** (Opsional, hero) Sudut lubang foto, mis. "14% / 7%" untuk plakat persegi. Default oval penuh. */
   radius?: string;
+  /** (Opsional, hero) Sembunyikan tulisan "The Wedding of" di atas bingkai bila ruangnya sempit. */
+  hideLabel?: boolean;
 }
 
 export interface KitFloraLayer {
