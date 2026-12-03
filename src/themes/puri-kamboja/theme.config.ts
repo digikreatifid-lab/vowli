@@ -16,6 +16,7 @@ export const PURI_KAMBOJA_KIT: ThemeKit = {
     ...kitAssetPaths("puri-kamboja"),
     photoFrame: "/themes/puri-kamboja/photo-frame.webp",
     atmChip: "/themes/puri-kamboja/atm-chip.webp",
+    photoMask: "/themes/puri-kamboja/photo-mask.webp",
     giftIcon: "/themes/puri-kamboja/gift-icon.svg",
     ampersand: "/themes/puri-kamboja/ampersand.webp",
   },
@@ -28,7 +29,7 @@ export const PURI_KAMBOJA_KIT: ThemeKit = {
     flora: [],
   },
   // Bingkai ukir terakota di tengah gapura (768×1376): ruang krem x ±254–513, y ±371–869.
-  photoFrameWindow: { aspect: 768 / 1376, left: 33.6, top: 28.2, width: 32.8, height: 34.4, zoom: 1.4, focusY: 0.5, radius: "40% / 16%" },
+  photoFrameWindow: { aspect: 768 / 1376, left: 33.6, top: 28.2, width: 32.8, height: 34.4, shape: { left: 32.68, top: 25.51, width: 34.64, height: 39.32 }, zoom: 1.4, focusY: 0.5, radius: "40% / 16%" },
   palette: {
     heading: "#8E3426",
     text: "#2E221B",

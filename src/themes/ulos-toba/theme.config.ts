@@ -16,6 +16,7 @@ export const ULOS_TOBA_KIT: ThemeKit = {
     ...kitAssetPaths("ulos-toba"),
     photoFrame: "/themes/ulos-toba/photo-frame.webp",
     atmChip: "/themes/ulos-toba/atm-chip.webp",
+    photoMask: "/themes/ulos-toba/photo-mask.webp",
     giftIcon: "/themes/ulos-toba/gift-icon.svg",
     ampersand: "/themes/ulos-toba/ampersand.webp",
   },
@@ -28,7 +29,7 @@ export const ULOS_TOBA_KIT: ThemeKit = {
     flora: [],
   },
   // Plakat gorga merah-emas di gapura (768×1376): ruang krem x ±223–543, y ±303–892.
-  photoFrameWindow: { aspect: 768 / 1376, left: 31.2, top: 24.6, width: 37.5, height: 38.8, zoom: 1.4, focusY: 0.5, radius: "18% / 10%", hideLabel: true },
+  photoFrameWindow: { aspect: 768 / 1376, left: 31.2, top: 24.6, width: 37.5, height: 38.8, shape: { left: 28.65, top: 22.17, width: 42.58, height: 42.51 }, zoom: 1.4, focusY: 0.5, radius: "18% / 10%", hideLabel: true },
   palette: {
     heading: "#8B2323",
     text: "#241D1B",

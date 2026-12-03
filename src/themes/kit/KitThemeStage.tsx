@@ -304,14 +304,40 @@ function ArtFramedPhoto({
   );
 }
 
+/** Kotak & gaya potong foto di lubang bingkai: mengikuti topeng bentuk bila ada, jika tidak oval/radius biasa. */
+function photoHoleStyle(win: KitArtWindow, mask: string | null | undefined, inset: number, div = 1): CSSProperties {
+  if (mask && win.shape) {
+    const m = `url(${mask})`;
+    return {
+      left: `${win.shape.left}%`,
+      top: `${win.shape.top / div}%`,
+      width: `${win.shape.width}%`,
+      height: `${win.shape.height / div}%`,
+      maskImage: m,
+      WebkitMaskImage: m,
+      maskSize: "100% 100%",
+      WebkitMaskSize: "100% 100%",
+      maskRepeat: "no-repeat",
+      WebkitMaskRepeat: "no-repeat",
+    };
+  }
+  return {
+    left: `${win.left + inset}%`,
+    top: `${(win.top + inset * win.aspect) / div}%`,
+    width: `${win.width - inset * 2}%`,
+    height: `${(win.height - inset * 2 * win.aspect) / div}%`,
+    borderRadius: win.radius,
+  };
+}
+
 /**
  * Hero layar penuh: gambar bingkai tampil utuh (tanpa dipotong/dipudarkan),
  * foto di lubang bingkai, nama & tanggal polos di bawahnya.
  */
 function ArtHeroStage({
-  art, win, photo, tone, tilt, label, title, date, ornament, instant,
+  art, win, mask, photo, tone, tilt, label, title, date, ornament, instant,
 }: {
-  art: string; win: KitArtWindow; photo: string | null; tone?: "light" | "dark"; tilt: boolean;
+  art: string; win: KitArtWindow; mask?: string | null; photo: string | null; tone?: "light" | "dark"; tilt: boolean;
   label: string; title: string; date: string; ornament: string | null; instant: boolean;
 }) {
   const inset = 1.2;
@@ -330,14 +356,8 @@ function ArtHeroStage({
         style={{ backgroundImage: "linear-gradient(180deg, transparent, var(--vk-bg-primary))" }}
       />
       <div
-        className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"} ${tilt ? "vk-tilt" : ""}`}
-        style={{
-          left: `${win.left + inset}%`,
-          top: `${win.top + inset * win.aspect}%`,
-          width: `${win.width - inset * 2}%`,
-          height: `${win.height - inset * 2 * win.aspect}%`,
-          borderRadius: win.radius,
-        }}
+        className={`absolute z-[2] overflow-hidden ${win.radius || (mask && win.shape) ? "" : "rounded-full"} ${tilt ? "vk-tilt" : ""}`}
+        style={photoHoleStyle(win, mask, inset)}
       >
         <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Utama Mempelai" priority className="w-full h-full" />
       </div>
@@ -381,9 +401,9 @@ function ArtHeroStage({
 
 /** Penutup layar penuh: bingkai utuh + foto, lalu teks penutup tepat di bawah bingkai. */
 function ArtClosingStage({
-  art, win, photo, children,
+  art, win, mask, photo, children,
 }: {
-  art: string; win: KitArtWindow; photo: string | null; children: React.ReactNode;
+  art: string; win: KitArtWindow; mask?: string | null; photo: string | null; children: React.ReactNode;
 }) {
   const inset = 1.2;
   const textTop = win.top + win.height + 6.4;
@@ -399,14 +419,8 @@ function ArtClosingStage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={art} alt="" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-full select-none" style={{ height: `${100 / f}%` }} loading="lazy" decoding="async" />
         <div
-          className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"}`}
-          style={{
-            left: `${win.left + inset}%`,
-            top: `${(win.top + inset * win.aspect) / f}%`,
-            width: `${win.width - inset * 2}%`,
-            height: `${(win.height - inset * 2 * win.aspect) / f}%`,
-            borderRadius: win.radius,
-          }}
+          className={`absolute z-[2] overflow-hidden ${win.radius || (mask && win.shape) ? "" : "rounded-full"}`}
+          style={photoHoleStyle(win, mask, inset, f)}
         >
           <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" className="w-full h-full" />
         </div>
@@ -918,7 +932,9 @@ export function KitThemeStage({
   const lightboxPhoto = lightboxIndex !== null ? (content.gallery.photos[lightboxIndex] ?? null) : null;
   const sceneImage = assets.scene ?? assets.background;
   const photoFrameArt =
-    assets.photoFrame && kit.photoFrameWindow ? { src: assets.photoFrame, win: kit.photoFrameWindow } : null;
+    assets.photoFrame && kit.photoFrameWindow
+      ? { src: assets.photoFrame, win: kit.photoFrameWindow, mask: assets.photoMask ?? null }
+      : null;
   const plaque = kit.coverStyle === "plaque" && assets.cover && kit.coverPlaque ? kit.coverPlaque : null;
   const overlayGradient = "linear-gradient(180deg, var(--vk-overlay-from) 0%, var(--vk-overlay-to) 100%)";
   const cardStyle: CSSProperties = {
@@ -1293,6 +1309,7 @@ export function KitThemeStage({
           <ArtHeroStage
             art={photoFrameArt.src}
             win={photoFrameArt.win}
+            mask={photoFrameArt.mask}
             photo={content.cover.photo_url}
             tone={kit.tone}
             tilt={livingAnimated}
@@ -1865,7 +1882,7 @@ export function KitThemeStage({
             </div>
           )}
           {photoFrameArt ? (
-            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} photo={content.closing.photo_url}>
+            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} mask={photoFrameArt.mask} photo={content.closing.photo_url}>
               <p className="text-xs leading-relaxed" style={{ color: "var(--vk-text)" }}>
                 {content.closing.text}
               </p>

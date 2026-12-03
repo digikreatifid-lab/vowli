@@ -81,6 +81,8 @@ export interface ThemeKitAssets {
   scene: string | null;
   /** (Opsional) Bingkai hias berlubang (mis. cermin oval) untuk foto utama & foto penutup. */
   photoFrame?: string | null;
+  /** (Opsional) Topeng bentuk lubang foto (PNG/WebP beralpha, hanya seukuran lubang). Foto dipotong mengikuti bentuk bingkai. Dipakai bersama photoFrameWindow.shape. */
+  photoMask?: string | null;
   /** (Opsional) Gambar chip kartu ATM (PNG/WebP transparan). Kosong = chip emas bawaan. */
   atmChip?: string | null;
   /** (Opsional) Ikon kado (SVG/PNG) di atas judul Wedding Gift. */
@@ -106,6 +108,8 @@ export interface KitArtWindow {
   focusY?: number;
   /** (Opsional, hero) Sudut lubang foto, mis. "14% / 7%" untuk plakat persegi. Default oval penuh. */
   radius?: string;
+  /** (Opsional, dengan assets.photoMask) Letak & ukuran topeng bentuk di gambar bingkai, dalam persen. */
+  shape?: { left: number; top: number; width: number; height: number };
   /** (Opsional, hero) Sembunyikan tulisan "The Wedding of" di atas bingkai bila ruangnya sempit. */
   hideLabel?: boolean;
 }

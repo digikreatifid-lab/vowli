@@ -16,6 +16,7 @@ export const SIGER_PARAHYANGAN_KIT: ThemeKit = {
     ...kitAssetPaths("siger-parahyangan"),
     photoFrame: "/themes/siger-parahyangan/photo-frame.webp",
     atmChip: "/themes/siger-parahyangan/atm-chip.webp",
+    photoMask: "/themes/siger-parahyangan/photo-mask.webp",
     giftIcon: "/themes/siger-parahyangan/gift-icon.svg",
     ampersand: "/themes/siger-parahyangan/ampersand.webp",
   },
@@ -29,7 +30,7 @@ export const SIGER_PARAHYANGAN_KIT: ThemeKit = {
     flora: [],
   },
   // Bingkai kartus perak di tengah gapura (768×1376): ruang putih x ±227–539, y ±428–948.
-  photoFrameWindow: { aspect: 768 / 1376, left: 31.6, top: 32.5, width: 37.0, height: 34.6, zoom: 1.4, focusY: 0.5, radius: "38% / 24%", hideLabel: true },
+  photoFrameWindow: { aspect: 768 / 1376, left: 31.6, top: 32.5, width: 37.0, height: 34.6, shape: { left: 28.78, top: 30.38, width: 42.32, height: 39.1 }, zoom: 1.4, focusY: 0.5, radius: "38% / 24%", hideLabel: true },
   palette: {
     heading: "#4F6B60",
     text: "#28332E",

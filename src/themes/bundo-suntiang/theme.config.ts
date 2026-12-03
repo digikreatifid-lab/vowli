@@ -15,6 +15,7 @@ export const BUNDO_SUNTIANG_KIT: ThemeKit = {
     ...kitAssetPaths("bundo-suntiang"),
     photoFrame: "/themes/bundo-suntiang/photo-frame.webp",
     atmChip: "/themes/bundo-suntiang/atm-chip.webp",
+    photoMask: "/themes/bundo-suntiang/photo-mask.webp",
     giftIcon: "/themes/bundo-suntiang/gift-icon.svg",
     ampersand: "/themes/bundo-suntiang/ampersand.webp",
   },
@@ -27,7 +28,7 @@ export const BUNDO_SUNTIANG_KIT: ThemeKit = {
     flora: [],
   },
   // Plakat emas-marun di gapura (768×1376): ruang krem x ±234–532, y ±447–941.
-  photoFrameWindow: { aspect: 768 / 1376, left: 32.4, top: 35, width: 34.6, height: 31.2, zoom: 1.4, focusY: 0.5, radius: "18% / 10%", hideLabel: true },
+  photoFrameWindow: { aspect: 768 / 1376, left: 32.4, top: 35, width: 34.6, height: 31.2, shape: { left: 30.08, top: 32.12, width: 39.58, height: 36.92 }, zoom: 1.4, focusY: 0.5, radius: "18% / 10%", hideLabel: true },
   palette: {
     heading: "#7E1922",
     text: "#2B1618",

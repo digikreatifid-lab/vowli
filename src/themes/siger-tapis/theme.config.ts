@@ -16,6 +16,7 @@ export const SIGER_TAPIS_KIT: ThemeKit = {
     ...kitAssetPaths("siger-tapis"),
     photoFrame: "/themes/siger-tapis/photo-frame.webp",
     atmChip: "/themes/siger-tapis/atm-chip.webp",
+    photoMask: "/themes/siger-tapis/photo-mask.webp",
     giftIcon: "/themes/siger-tapis/gift-icon.svg",
     ampersand: "/themes/siger-tapis/ampersand.webp",
   },
@@ -29,7 +30,7 @@ export const SIGER_TAPIS_KIT: ThemeKit = {
     flora: [],
   },
   // Bingkai kayu-emas di tengah gapura (768×1376): ruang krem x ±212–556, y ±399–956.
-  photoFrameWindow: { aspect: 768 / 1376, left: 28.6, top: 30.2, width: 42.4, height: 38.4, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
+  photoFrameWindow: { aspect: 768 / 1376, left: 28.6, top: 30.2, width: 42.4, height: 38.4, shape: { left: 25.78, top: 27.33, width: 47.92, height: 44.11 }, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
   palette: {
     heading: "#8E3E24",
     text: "#261811",

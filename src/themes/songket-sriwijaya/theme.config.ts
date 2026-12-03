@@ -16,6 +16,7 @@ export const SONGKET_SRIWIJAYA_KIT: ThemeKit = {
     ...kitAssetPaths("songket-sriwijaya"),
     photoFrame: "/themes/songket-sriwijaya/photo-frame.webp",
     atmChip: "/themes/songket-sriwijaya/atm-chip.webp",
+    photoMask: "/themes/songket-sriwijaya/photo-mask.webp",
     giftIcon: "/themes/songket-sriwijaya/gift-icon.svg",
     ampersand: "/themes/songket-sriwijaya/ampersand.webp",
   },
@@ -29,7 +30,7 @@ export const SONGKET_SRIWIJAYA_KIT: ThemeKit = {
     flora: [],
   },
   // Bingkai marun-emas di tengah gapura (768×1376): ruang krem x ±204–555, y ±386–932.
-  photoFrameWindow: { aspect: 768 / 1376, left: 27.9, top: 29.1, width: 43.0, height: 37.8, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
+  photoFrameWindow: { aspect: 768 / 1376, left: 27.9, top: 29.1, width: 43.0, height: 37.8, shape: { left: 26.17, top: 26.24, width: 47.14, height: 43.46 }, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
   palette: {
     heading: "#8C1D3A",
     text: "#2C141E",
