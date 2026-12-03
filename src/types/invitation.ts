@@ -180,9 +180,9 @@ export interface InvitationContentJSON {
 // -----------------------------------------------------------------------------
 
 export type UserRole = "user" | "reseller" | "admin";
-export type InvitationTier = "lite" | "pro";
+export type InvitationTier = "lite" | "pro" | "gold";
 export type InvitationStatus = "draft" | "active" | "expired";
-export type TransactionItemType = "lite" | "pro" | "renew_1y" | "quota_10" | "quota_25";
+export type TransactionItemType = "lite" | "pro" | "gold" | "renew_1y" | "quota_10" | "quota_25";
 export type PaymentMethodCode = "qris" | "va";
 export type TransactionStatus = "pending" | "paid" | "failed" | "expired" | "refunded";
 export type VoucherDiscountType = "fixed" | "percent";

@@ -26,6 +26,7 @@ export const dynamic = "force-dynamic";
 const ITEM_LABELS: Record<string, string> = {
   lite: "Paket Lite (1 tahun)",
   pro: "Paket Pro (1 tahun)",
+  gold: "Paket Gold Adat (1 tahun)",
   renew_1y: "Perpanjangan 1 tahun",
   quota_10: "Kuota WO 10 undangan",
   quota_25: "Kuota WO 25 undangan",

@@ -13,9 +13,13 @@ import {
 import { formatRupiah } from "@/lib/format";
 import { sanitizeSlug } from "@/lib/validators";
 import { THEME_LIST } from "@/themes/registry";
+import { TIER_LABEL } from "@/lib/tiers";
 
 
 /** Tema berlatar terang: teks gelap di atas ilustrasi. */
+/** Jumlah tema adat paket Gold (dihitung dari registry). */
+const GOLD_THEME_COUNT = THEME_LIST.filter((t) => t.minTier === "gold").length;
+
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
@@ -385,9 +389,9 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
       "Lewat QRIS dari aplikasi bank atau dompet digital apa pun. Undangan aktif setelah pembayaran terkonfirmasi.",
   },
   {
-    q: "Apa bedanya paket Lite dan Pro?",
+    q: "Apa bedanya paket Lite, Pro, dan Gold?",
     a: () =>
-      "Lite memakai tema Lite dan menampilkan penanda kecil Vowli. Pro membuka semua tema, tanpa penanda Vowli, dan menambah video YouTube serta unggah musik MP3.",
+      "Lite memakai tema Lite dan menampilkan penanda kecil Vowli. Pro membuka tema Lite dan Pro, tanpa penanda Vowli, dan menambah video YouTube serta unggah musik MP3. Gold berisi semua fitur Pro ditambah koleksi tema adat Nusantara.",
   },
   {
     q: "Bisa ganti tema setelah mengisi data?",
@@ -401,7 +405,7 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
   },
 ];
 
-type ThemeFilter = "semua" | "terang" | "gelap" | "lite" | "pro";
+type ThemeFilter = "semua" | "terang" | "gelap" | "lite" | "pro" | "gold";
 
 const FILTERS: ReadonlyArray<{ id: ThemeFilter; label: string }> = [
   { id: "semua", label: "Semua" },
@@ -409,6 +413,7 @@ const FILTERS: ReadonlyArray<{ id: ThemeFilter; label: string }> = [
   { id: "gelap", label: "Gelap" },
   { id: "lite", label: "Lite" },
   { id: "pro", label: "Pro" },
+  { id: "gold", label: "Gold · Adat" },
 ];
 
 const BTN_PRIMARY =
@@ -680,7 +685,7 @@ export function InteractiveLandingClient({
                         className="absolute top-3 left-3 z-10 h-6 px-2.5 inline-flex items-center rounded-pill text-xs font-semibold"
                         style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
                       >
-                        {theme.minTier === "pro" ? "Pro" : "Lite"}
+                        {TIER_LABEL[theme.minTier]}
                       </span>
                       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 gap-3">
                         <div
@@ -762,7 +767,7 @@ export function InteractiveLandingClient({
                           className="absolute top-1.5 left-1.5 h-5 px-2 inline-flex items-center rounded-pill text-[11px] font-semibold"
                           style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
                         >
-                          {theme.minTier === "pro" ? "Pro" : "Lite"}
+                          {TIER_LABEL[theme.minTier]}
                         </span>
                       </Link>
                       <div className="mt-2 flex items-start justify-between gap-1 min-w-0">
@@ -839,7 +844,7 @@ export function InteractiveLandingClient({
           </div>
 
           {audience === "b2c" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10 items-stretch">
               <PriceCard
                 name="Lite"
                 price={formatRupiah(prices.LITE_IDR)}
@@ -859,9 +864,9 @@ export function InteractiveLandingClient({
                 name="Pro"
                 price={formatRupiah(proTotalIdr)}
                 strike={promoDiscountIdr > 0 && !qrAddonActive ? formatRupiah(prices.PRO_IDR) : undefined}
-                note="Semua tema, tanpa penanda Vowli."
+                note="Semua tema Lite dan Pro, tanpa penanda Vowli."
                 items={[
-                  "Semua tema 3D, tanpa penanda Vowli",
+                  "Semua tema Lite dan Pro, tanpa penanda Vowli",
                   "15 foto, video YouTube (16:9 dan Shorts 9:16)",
                   "Musik dari YouTube atau unggah MP3",
                   "Generator WhatsApp 4 gaya, moderasi RSVP, ekspor CSV",
@@ -899,6 +904,19 @@ export function InteractiveLandingClient({
                   </div>
                 }
               />
+              <PriceCard
+                name="Gold"
+                price={formatRupiah(prices.GOLD_IDR)}
+                note={`Semua fitur Pro + ${GOLD_THEME_COUNT} tema adat Nusantara.`}
+                items={[
+                  "Semua fitur dan tema Pro",
+                  `${GOLD_THEME_COUNT} tema adat: Jawa, Betawi, Minang, Batak, Bali, Sunda, dan lainnya`,
+                  "Efek khas tiap tema, seperti kelopak melayang dan kilau emas",
+                  "Tanpa penanda Vowli",
+                ]}
+                cta="Coba Tema Adat Gratis"
+                href="/builder/demo"
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10 items-stretch">
@@ -921,7 +939,7 @@ export function InteractiveLandingClient({
                 price={formatRupiah(prices.WO_QUOTA_25_IDR)}
                 note={`25 kuota klien, ${formatRupiah(Math.round(prices.WO_QUOTA_25_IDR / 25))} per klien.`}
                 items={[
-                  "25 kuota aktivasi undangan Pro white-label",
+                  "25 kuota aktivasi undangan white-label, termasuk tema adat Gold",
                   "Riwayat pemakaian kuota tercatat otomatis",
                   `Perpanjangan tahunan mulai ${formatRupiah(prices.RENEW_LITE_IDR)}`,
                 ]}

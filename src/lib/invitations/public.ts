@@ -1,4 +1,5 @@
 import "server-only";
+import { parseTier } from "@/lib/tiers";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { z } from "zod";
@@ -313,7 +314,7 @@ export const getPublicInvitationBySlug = cache(
         id: invId,
         slug: String(rpcRaw.slug ?? normalizedSlug),
         theme_id: String(rpcRaw.theme_id ?? parsedContent.theme_id),
-        tier: rpcRaw.tier === "lite" ? "lite" : "pro",
+        tier: parseTier(rpcRaw.tier),
         status: "active",
         is_whitelabel: Boolean(rpcRaw.is_whitelabel),
         has_qr_checkin: Boolean(rpcRaw.has_qr_checkin),
@@ -377,7 +378,7 @@ export const getPreviewInvitationByToken = cache(
       id: String(rpcRaw.id ?? ""),
       slug: String(rpcRaw.slug ?? normalizedSlug),
       theme_id: String(rpcRaw.theme_id ?? parsedContent.theme_id),
-      tier: rpcRaw.tier === "lite" ? "lite" : "pro",
+      tier: parseTier(rpcRaw.tier),
       status:
         rpcRaw.status === "active" || rpcRaw.status === "expired"
           ? rpcRaw.status

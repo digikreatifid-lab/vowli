@@ -4,9 +4,11 @@ import { readJsonBody } from "@/lib/http/readJsonBody";
 import { createPaymentGatewayInvoice } from "@/lib/payments/gateway";
 import {
   computeCheckoutQuote,
-  detectLiteTierViolations,
+  detectTierViolations,
   validateInvitationPublishReadiness,
 } from "@/lib/payments/pricing";
+import { higherTier, parseTier } from "@/lib/tiers";
+import type { InvitationTier } from "@/types/invitation";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { guardVoucherAttempt } from "@/lib/payments/voucherGuard";
 import {
@@ -90,7 +92,10 @@ export async function POST(request: Request) {
   }
 
   const needsInvitation =
-    req.item_type === "lite" || req.item_type === "pro" || req.item_type === "renew_1y";
+    req.item_type === "lite" ||
+    req.item_type === "pro" ||
+    req.item_type === "gold" ||
+    req.item_type === "renew_1y";
 
   if (needsInvitation && !req.invitation_id) {
     return NextResponse.json(
@@ -104,7 +109,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let existingTier: "lite" | "pro" | undefined;
+  let existingTier: InvitationTier | undefined;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
 
@@ -130,7 +135,7 @@ export async function POST(request: Request) {
         {
           error: {
             code: "RENEW_REQUIRES_PUBLISHED_INVITATION",
-            message: "Undangan draf belum pernah aktif. Pilih paket Lite atau Pro.",
+            message: "Undangan draf belum pernah aktif. Pilih paket Lite, Pro, atau Gold.",
           },
         },
         { status: 422 },
@@ -139,8 +144,10 @@ export async function POST(request: Request) {
 
     const content = parseInvitationContent(inv.content_json);
 
-    if (req.item_type === "lite") {
-      const liteViolations = detectLiteTierViolations(content);
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
+      // Fitur dicek terhadap paket tertinggi antara paket yang dibeli dan paket undangan saat ini.
+      const effectiveTier = higherTier(req.item_type, parseTier(inv.tier));
+      const liteViolations = detectTierViolations(content, effectiveTier);
       if (liteViolations.length > 0) {
         return NextResponse.json(
           {
@@ -155,7 +162,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (req.item_type === "lite" || req.item_type === "pro") {
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
       const readinessIssues = validateInvitationPublishReadiness(content);
       if (readinessIssues.length > 0) {
         return NextResponse.json(

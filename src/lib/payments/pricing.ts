@@ -1,6 +1,7 @@
 import { PRICING } from "@/lib/constants";
 import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable";
 import { getThemeDefinition } from "@/themes/registry";
+import { TIER_LABEL, tierAllows } from "@/lib/tiers";
 import type {
   InvitationContentJSON,
   InvitationTier,
@@ -72,12 +73,18 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
       baseAmount = P.PRO_IDR;
       primaryLabel = "Vowli Paket Pro 3D (Aktif 1 Tahun)";
       break;
+    case "gold":
+      baseAmount = P.GOLD_IDR;
+      primaryLabel = "Vowli Paket Gold Adat Nusantara (Aktif 1 Tahun)";
+      break;
     case "renew_1y": {
       const isProOrWo =
-        input.existingInvitationTier === "pro" || Boolean(input.isWhitelabelInvitation);
+        input.existingInvitationTier === "pro" ||
+        input.existingInvitationTier === "gold" ||
+        Boolean(input.isWhitelabelInvitation);
       baseAmount = isProOrWo ? P.RENEW_PRO_IDR : P.RENEW_LITE_IDR;
       primaryLabel = isProOrWo
-        ? "Perpanjangan Masa Aktif +1 Tahun (Pro / WO)"
+        ? "Perpanjangan Masa Aktif +1 Tahun (Pro / Gold / WO)"
         : "Perpanjangan Masa Aktif +1 Tahun (Lite)";
       break;
     }
@@ -92,7 +99,7 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
   }
 
   const canAttachQrAddon =
-    (input.itemType === "lite" || input.itemType === "pro") &&
+    (input.itemType === "lite" || input.itemType === "pro" || input.itemType === "gold") &&
     Boolean(input.addQrCheckin) &&
     !input.alreadyHasQrCheckin;
 
@@ -192,25 +199,33 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
 }
 
 /**
- * Memeriksa apakah draf memakai fitur khusus Pro sehingga tidak boleh checkout dengan paket Lite.
+ * Memeriksa fitur yang tidak termasuk paket `tier`: tema dengan paket minimal lebih tinggi,
+ * serta MP3 kustom / video galeri yang khusus Pro ke atas.
  */
-export function detectLiteTierViolations(content: InvitationContentJSON): string[] {
+export function detectTierViolations(content: InvitationContentJSON, tier: InvitationTier): string[] {
   const issues: string[] = [];
   const theme = getThemeDefinition(content.theme_id);
 
-  if (theme.minTier === "pro") {
-    issues.push(`Tema "${theme.name}" hanya tersedia pada paket Pro.`);
+  if (!tierAllows(tier, theme.minTier)) {
+    issues.push(`Tema "${theme.name}" hanya tersedia pada paket ${TIER_LABEL[theme.minTier]}.`);
   }
 
-  if (content.bgm.enabled && content.bgm.source === "mp3" && content.bgm.custom_mp3_url) {
-    issues.push("Musik latar Upload MP3 kustom hanya tersedia pada paket Pro.");
-  }
+  if (tier === "lite") {
+    if (content.bgm.enabled && content.bgm.source === "mp3" && content.bgm.custom_mp3_url) {
+      issues.push("Musik latar Upload MP3 kustom hanya tersedia pada paket Pro.");
+    }
 
-  if (content.sections.gallery && content.gallery.youtube_url?.trim()) {
-    issues.push("Video Prewedding YouTube pada galeri hanya tersedia pada paket Pro.");
+    if (content.sections.gallery && content.gallery.youtube_url?.trim()) {
+      issues.push("Video Prewedding YouTube pada galeri hanya tersedia pada paket Pro.");
+    }
   }
 
   return issues;
+}
+
+/** Fitur khusus Pro yang terpakai pada draf (untuk checkout paket Lite). */
+export function detectLiteTierViolations(content: InvitationContentJSON): string[] {
+  return detectTierViolations(content, "lite");
 }
 
 /**

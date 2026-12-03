@@ -9,6 +9,7 @@ import { PRICING } from "@/lib/constants";
 export const EDITABLE_PRICE_KEYS = [
   "LITE_IDR",
   "PRO_IDR",
+  "GOLD_IDR",
   "ORDER_BUMP_QR_IDR",
   "RENEW_LITE_IDR",
   "RENEW_PRO_IDR",
@@ -23,6 +24,7 @@ export type PriceTable = Record<EditablePriceKey, number>;
 export const DEFAULT_PRICE_TABLE: PriceTable = {
   LITE_IDR: PRICING.LITE_IDR,
   PRO_IDR: PRICING.PRO_IDR,
+  GOLD_IDR: PRICING.GOLD_IDR,
   ORDER_BUMP_QR_IDR: PRICING.ORDER_BUMP_QR_IDR,
   RENEW_LITE_IDR: PRICING.RENEW_LITE_IDR,
   RENEW_PRO_IDR: PRICING.RENEW_PRO_IDR,
@@ -37,13 +39,14 @@ export const PRICE_FIELD_META: ReadonlyArray<{
 }> = [
   { key: "LITE_IDR", label: "Paket Lite (1 tahun)", hint: "Aktivasi undangan paket Lite" },
   { key: "PRO_IDR", label: "Paket Pro (1 tahun)", hint: "Aktivasi undangan paket Pro" },
+  { key: "GOLD_IDR", label: "Paket Gold (1 tahun)", hint: "Aktivasi paket Gold: semua fitur Pro + tema adat" },
   {
     key: "ORDER_BUMP_QR_IDR",
     label: "Tambahan Buku Tamu QR Check-in",
     hint: "Add-on saat aktivasi Lite / Pro",
   },
   { key: "RENEW_LITE_IDR", label: "Perpanjangan Lite +1 tahun", hint: "Untuk undangan Lite" },
-  { key: "RENEW_PRO_IDR", label: "Perpanjangan Pro / WO +1 tahun", hint: "Untuk undangan Pro & WO" },
+  { key: "RENEW_PRO_IDR", label: "Perpanjangan Pro / Gold / WO +1 tahun", hint: "Untuk undangan Pro, Gold & WO" },
   { key: "WO_QUOTA_10_IDR", label: "Paket WO 10 kuota", hint: "Partner Wedding Organizer" },
   { key: "WO_QUOTA_25_IDR", label: "Paket WO 25 kuota", hint: "Partner Wedding Organizer" },
 ];
@@ -62,6 +65,7 @@ export const pricingSettingsSchema = z.object({
   prices: z.object({
     LITE_IDR: priceValueSchema,
     PRO_IDR: priceValueSchema,
+    GOLD_IDR: priceValueSchema,
     ORDER_BUMP_QR_IDR: priceValueSchema,
     RENEW_LITE_IDR: priceValueSchema,
     RENEW_PRO_IDR: priceValueSchema,

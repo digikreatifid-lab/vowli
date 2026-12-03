@@ -293,7 +293,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Keraton Kencana",
     description:
       "Adat Jawa: gapura kayu berukir emas, lampu gantung, untaian melati, sedap malam, dan anggrek krem.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#F7F1E5",
@@ -309,7 +309,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Gigi Balang",
     description:
       "Adat Betawi: rumah panggung hijau berlisplang gigi balang emas, lampu gantung, mawar merah, dan melati putih.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF6EC",
@@ -325,7 +325,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Bundo Suntiang",
     description:
       "Adat Minang: gapura rumah gadang berukir marun dan emas, mahkota suntiang, serta mawar marun dan krem.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF3E8",
@@ -341,7 +341,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Ulos Toba",
     description:
       "Adat Batak: gapura gorga merah-hitam-emas, danau Toba berkabut, mawar marun, dan lily putih.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#F8F4EC",
@@ -357,7 +357,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Puri Kamboja",
     description:
       "Adat Bali: gapura puri bata merah berukir emas, lentera batu, daun palem, dan bunga kamboja.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF4EA",
@@ -373,7 +373,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Siger Parahyangan",
     description:
       "Adat Sunda: gapura ukir bermahkota siger, untaian melati, mega mendung, dan bukit Parahyangan berkabut.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#F8F7F4",
@@ -389,7 +389,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Songket Sriwijaya",
     description:
       "Adat Palembang: gapura marun berukir emas bermotif songket, lentera gantung, dan teratai di tepi Sungai Musi.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FBF5EC",
@@ -405,7 +405,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Balla Kencana",
     description:
       "Adat Bugis-Makassar: gapura rumah panggung toska berukir emas, perahu pinisi, anggrek ungu, dan mawar putih.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF6EE",
@@ -421,7 +421,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Pinto Aceh Kencana",
     description:
       "Adat Aceh: gapura hitam-hijau berukir emas bermotif pintu Aceh, lentera, masjid kubah putih, melati dan cempaka.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF6EE",
@@ -437,7 +437,7 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     name: "Siger Tapis Kencana",
     description:
       "Adat Lampung: gapura kayu bermotif tapis emas, mahkota siger, lentera, krisan emas, dan mawar krem.",
-    minTier: "pro",
+    minTier: "gold",
     supports3d: true,
     palettePreview: {
       bg: "#FAF4E8",

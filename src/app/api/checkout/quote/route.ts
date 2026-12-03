@@ -3,11 +3,13 @@ import { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import {
   computeCheckoutQuote,
-  detectLiteTierViolations,
+  detectTierViolations,
   validateInvitationPublishReadiness,
   type VoucherRecordForPricing,
 } from "@/lib/payments/pricing";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
+import { higherTier, parseTier } from "@/lib/tiers";
+import type { InvitationTier } from "@/types/invitation";
 import { guardVoucherAttempt } from "@/lib/payments/voucherGuard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -120,7 +122,7 @@ export async function POST(request: Request) {
     }
   }
 
-  let existingTier: "lite" | "pro" | undefined;
+  let existingTier: InvitationTier | undefined;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
   let liteTierIssues: string[] = [];
@@ -146,10 +148,10 @@ export async function POST(request: Request) {
     isWhitelabelInvitation = inv.is_whitelabel;
 
     const content = parseInvitationContent(inv.content_json);
-    if (req.item_type === "lite") {
-      liteTierIssues = detectLiteTierViolations(content);
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
+      liteTierIssues = detectTierViolations(content, higherTier(req.item_type, parseTier(inv.tier)));
     }
-    if (req.item_type === "lite" || req.item_type === "pro") {
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
       publishReadinessIssues = validateInvitationPublishReadiness(content);
     }
   }

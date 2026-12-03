@@ -24,7 +24,7 @@ export interface DashboardSummaryItem {
   title: string;
   slug: string;
   theme_id: string;
-  tier: "lite" | "pro";
+  tier: "lite" | "pro" | "gold";
   status: "draft" | "active" | "expired";
   is_whitelabel: boolean;
   has_qr_checkin?: boolean;
@@ -309,7 +309,7 @@ export function DashboardClient({
                       {initials}
                     </span>
                     <span className="absolute top-3 left-3 h-6 px-2.5 inline-flex items-center rounded-pill bg-white/90 border border-vowli-border text-xs font-semibold">
-                      {inv.is_whitelabel ? "White-Label WO" : inv.tier === "pro" ? "Pro" : "Lite"}
+                      {inv.is_whitelabel ? "White-Label WO" : inv.tier === "gold" ? "Gold" : inv.tier === "pro" ? "Pro" : "Lite"}
                     </span>
                   </div>
 

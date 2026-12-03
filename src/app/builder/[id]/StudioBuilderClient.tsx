@@ -49,6 +49,7 @@ import {
   TURUT_MENGUNDANG_MAX_PER_SIDE,
 } from "@/lib/validators";
 import { getThemeDefinition, THEME_LIST } from "@/themes/registry";
+import { TIER_LABEL, tierAllows } from "@/lib/tiers";
 import type {
   CoupleOrder,
   InvitationContentJSON,
@@ -311,6 +312,13 @@ export function StudioBuilderClient({
   );
   const SelectedThemeComponent = selectedTheme.Component;
 
+  // Draf yang memilih tema Gold (adat) otomatis diarahkan ke paket Gold saat aktivasi.
+  useEffect(() => {
+    if (status === "draft" && !tierAllows(tier, selectedTheme.minTier)) {
+      setTier(selectedTheme.minTier);
+    }
+  }, [selectedTheme.minTier, status, tier]);
+
   const cloudUploadEnabled = mode === "cloud" && r2Configured;
 
   // Upload foto satu slot (Sampul, Penutup, Ayat, Mempelai, Love Story, QRIS)
@@ -466,7 +474,9 @@ export function StudioBuilderClient({
         : prices.RENEW_PRO_IDR
       : tier === "lite"
         ? prices.LITE_IDR
-        : prices.PRO_IDR;
+        : tier === "gold"
+          ? prices.GOLD_IDR
+          : prices.PRO_IDR;
     const bump = !isRenew && selectedBumpQr ? prices.ORDER_BUMP_QR_IDR : 0;
     const discount = voucherApplied ? voucherDiscount : 0;
     const vaFee = paymentMethod === "va" ? PRICING.VA_ADMIN_FEE_IDR : 0;
@@ -646,7 +656,7 @@ export function StudioBuilderClient({
         const nextExpIso = new Date(
           Date.now() + 365 * 86_400_000,
         ).toISOString();
-        setTier("pro");
+        setTier("gold");
         setStatus("active");
         setPublishedAt(nowIso);
         setExpiresAt(nextExpIso);
@@ -657,7 +667,7 @@ export function StudioBuilderClient({
             rec.id === invitationId
               ? {
                   ...rec,
-                  tier: "pro",
+                  tier: "gold",
                   is_whitelabel: true,
                   status: "active",
                   published_at: nowIso,
@@ -685,7 +695,7 @@ export function StudioBuilderClient({
         return;
       }
 
-      setTier("pro");
+      setTier("gold");
       setStatus("active");
       setPublishedAt(new Date().toISOString());
       setExpiresAt(json.activation?.expires_at ?? null);
@@ -3092,7 +3102,7 @@ export function StudioBuilderClient({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           {(
                             [
                               {
@@ -3105,13 +3115,24 @@ export function StudioBuilderClient({
                                 title: `Pro · ${formatRupiah(prices.PRO_IDR)}`,
                                 sub: "1 tahun · Bebas watermark + 3D",
                               },
+                              {
+                                id: "gold",
+                                title: `Gold · ${formatRupiah(prices.GOLD_IDR)}`,
+                                sub: "Semua fitur Pro + tema adat Nusantara",
+                              },
                             ] as const
                           ).map((opt) => (
                             <button
                               key={opt.id}
                               type="button"
+                              disabled={!tierAllows(opt.id, selectedTheme.minTier)}
+                              title={
+                                tierAllows(opt.id, selectedTheme.minTier)
+                                  ? undefined
+                                  : `Tema ${selectedTheme.name} butuh paket ${TIER_LABEL[selectedTheme.minTier]}`
+                              }
                               onClick={() => setTier(opt.id)}
-                              className={`p-3 rounded-control text-left transition cursor-pointer ${
+                              className={`p-3 rounded-control text-left transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                                 tier === opt.id
                                   ? "border-2 border-vowli-ink bg-vowli-canvas"
                                   : "border border-vowli-line bg-white"

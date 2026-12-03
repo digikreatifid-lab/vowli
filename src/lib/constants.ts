@@ -12,6 +12,7 @@ import type {
 export const PRICING = {
   LITE_IDR: 49_000,
   PRO_IDR: 99_000,
+  GOLD_IDR: 125_000,
   ORDER_BUMP_QR_IDR: 49_000,
   RENEW_LITE_IDR: 29_000,
   RENEW_PRO_IDR: 39_000,

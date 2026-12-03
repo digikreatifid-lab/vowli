@@ -27,6 +27,7 @@ import {
 const VOUCHER_ITEM_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: "lite", label: "Paket Lite" },
   { id: "pro", label: "Paket Pro" },
+  { id: "gold", label: "Paket Gold" },
   { id: "renew_1y", label: "Perpanjangan" },
   { id: "quota_10", label: "WO 10 kuota" },
   { id: "quota_25", label: "WO 25 kuota" },
@@ -79,7 +80,7 @@ export interface AdminVoucherItem {
 export interface AdminThemeItem {
   id: string;
   name: string;
-  min_tier: "lite" | "pro";
+  min_tier: "lite" | "pro" | "gold";
   supports_3d: boolean;
   is_active: boolean;
 }

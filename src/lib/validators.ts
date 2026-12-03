@@ -689,7 +689,7 @@ export const presignUploadRequestSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const checkoutQuoteRequestSchema = z.object({
-  item_type: z.enum(["lite", "pro", "renew_1y", "quota_10", "quota_25"]),
+  item_type: z.enum(["lite", "pro", "gold", "renew_1y", "quota_10", "quota_25"]),
   invitation_id: z.string().uuid().optional(),
   payment_method: z.enum(["qris", "va"]).default("qris"),
   add_qr_checkin: z.boolean().default(false),

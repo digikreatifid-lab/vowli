@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { dbErrorResponse } from "@/lib/http/dbError";
 import { z } from "zod";
-import { detectLiteTierViolations } from "@/lib/payments/pricing";
+import { detectTierViolations } from "@/lib/payments/pricing";
+import { parseTier, TIER_RANK } from "@/lib/tiers";
 import { isAllowedInvitationMediaUrl } from "@/lib/r2";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
@@ -153,18 +154,20 @@ export async function PATCH(
     );
   }
 
-  // Undangan Lite yang sudah aktif tidak boleh dipasangi fitur khusus Pro (tema Pro, MP3 kustom, video galeri).
-  if (existing.status === "active" && existing.tier !== "pro") {
-    const proIssues = detectLiteTierViolations({
-      ...parsed.data.content_json,
-      theme_id: parsed.data.theme_id,
-    });
+  // Undangan aktif tidak boleh dipasangi fitur di atas paketnya (mis. tema Gold pada paket Pro,
+  // atau tema Pro / MP3 kustom / video galeri pada paket Lite).
+  const existingTier = parseTier(existing.tier);
+  if (existing.status === "active" && TIER_RANK[existingTier] < TIER_RANK.gold) {
+    const proIssues = detectTierViolations(
+      { ...parsed.data.content_json, theme_id: parsed.data.theme_id },
+      existingTier,
+    );
     if (proIssues.length > 0) {
       return NextResponse.json(
         {
           error: {
             code: "TIER_FEATURE_LOCKED",
-            message: `${proIssues[0]} Perpanjang atau upgrade ke Pro untuk memakainya.`,
+            message: `${proIssues[0]} Upgrade paket untuk memakainya.`,
           },
         },
         { status: 403 },
@@ -220,7 +223,7 @@ export async function PATCH(
         {
           error: {
             code: "TIER_FEATURE_LOCKED",
-            message: "Fitur ini khusus paket Pro. Perpanjang atau upgrade ke Pro untuk memakainya.",
+            message: "Fitur ini tidak termasuk paket undangan Anda. Upgrade paket untuk memakainya.",
           },
         },
         { status: 403 },

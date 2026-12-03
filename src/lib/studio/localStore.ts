@@ -176,7 +176,7 @@ export function loadLocalInvitations(): StudioInvitationRecord[] {
         id: String(rec.id || "demo"),
         slug: sanitizeSlug(String(rec.slug || "wulan-brian")) || "wulan-brian",
         theme_id: String(rec.theme_id || DEFAULT_THEME_ID),
-        tier: rec.tier === "lite" ? "lite" : "pro",
+        tier: rec.tier === "lite" || rec.tier === "gold" ? rec.tier : "pro",
         status:
           rec.status === "active" || rec.status === "expired" ? rec.status : "draft",
         is_whitelabel: Boolean(rec.is_whitelabel),
