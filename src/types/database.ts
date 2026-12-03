@@ -153,6 +153,10 @@ export type Database = {
           renewal_count: number;
           media_purged_at: string | null;
           brand_owner_id: string | null;
+          quick_order_by: string | null;
+          customer_email: string | null;
+          customer_name: string | null;
+          customer_wa: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -163,6 +167,10 @@ export type Database = {
           content_json: InvitationContentJSON | Json;
           /** Hanya diisi dari sisi server (service role), mis. Pesanan Cepat admin. */
           tier?: InvitationTier;
+          quick_order_by?: string | null;
+          customer_email?: string | null;
+          customer_name?: string | null;
+          customer_wa?: string | null;
         };
         Update: {
           slug?: string;

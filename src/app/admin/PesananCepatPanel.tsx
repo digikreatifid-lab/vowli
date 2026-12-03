@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { compressImageToWebP } from "@/lib/media/compress";
 
 type PhotoSlot = "cover" | "bride" | "groom" | "quote" | "love_story" | "closing";
@@ -13,6 +13,44 @@ const SLOTS: ReadonlyArray<{ id: PhotoSlot; label: string }> = [
   { id: "love_story", label: "Kisah cinta" },
   { id: "closing", label: "Penutup" },
 ];
+
+type PayState = "paid" | "pending" | "unpaid" | "expired";
+
+interface QuickOrder {
+  id: string;
+  slug: string;
+  title: string;
+  theme_id: string;
+  tier: string;
+  expires_at: string | null;
+  created_at: string;
+  customer_email: string | null;
+  customer_name: string | null;
+  customer_wa: string | null;
+  payState: PayState;
+  paidAmount: number | null;
+  paidAt: string | null;
+}
+
+const PAY_LABEL: Record<PayState, string> = {
+  paid: "Sudah bayar",
+  pending: "Menunggu konfirmasi",
+  unpaid: "Belum bayar",
+  expired: "Kedaluwarsa",
+};
+
+const PAY_TONE: Record<PayState, string> = {
+  paid: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  pending: "bg-amber-50 text-amber-900 border-amber-200",
+  unpaid: "bg-rose-50 text-rose-800 border-rose-200",
+  expired: "bg-slate-100 text-slate-700 border-slate-200",
+};
+
+function waLink(raw: string, text: string): string {
+  let n = raw.replace(/[^0-9]/g, "");
+  if (n.startsWith("0")) n = `62${n.slice(1)}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
 
 interface CreatedResult {
   invitationId: string;
@@ -57,6 +95,7 @@ async function uploadOne(file: File, invitationId: string, slot: PhotoSlot | "ga
 export function PesananCepatPanel() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [wa, setWa] = useState("");
   const [password, setPassword] = useState("");
   const [tier, setTier] = useState<"lite" | "pro" | "gold">("pro");
   const [json, setJson] = useState("");
@@ -67,6 +106,47 @@ export function PesananCepatPanel() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CreatedResult | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+
+  const [orders, setOrders] = useState<QuickOrder[] | null>(null);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | PayState>("all");
+  const [query, setQuery] = useState("");
+
+  const loadOrders = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/pesanan-cepat", { cache: "no-store" });
+      const json = (await res.json().catch(() => ({}))) as { orders?: QuickOrder[]; error?: { message?: string } };
+      if (!res.ok || !json.orders) {
+        setOrdersError(json.error?.message ?? "Daftar pesanan belum bisa dimuat.");
+        return;
+      }
+      setOrdersError(null);
+      setOrders(json.orders);
+    } catch {
+      setOrdersError("Daftar pesanan belum bisa dimuat.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOrders();
+  }, [loadOrders]);
+
+  const counts = useMemo(() => {
+    const c: Record<PayState, number> = { paid: 0, pending: 0, unpaid: 0, expired: 0 };
+    for (const o of orders ?? []) c[o.payState] += 1;
+    return c;
+  }, [orders]);
+
+  const visibleOrders = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (orders ?? []).filter((o) => {
+      if (filter !== "all" && o.payState !== filter) return false;
+      if (!q) return true;
+      return [o.title, o.customer_email, o.customer_name, o.customer_wa, o.slug]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
+    });
+  }, [orders, filter, query]);
 
   const ready = email.trim() !== "" && json.trim() !== "" && !busy;
 
@@ -90,6 +170,7 @@ export function PesananCepatPanel() {
         body: JSON.stringify({
           email: email.trim(),
           name: name.trim(),
+          wa: wa.trim(),
           password: password.trim() || undefined,
           tier,
           content,
@@ -143,6 +224,7 @@ export function PesananCepatPanel() {
         }
       }
       setUploadErrors(errs);
+      void loadOrders();
     } catch {
       setError("Terjadi kendala jaringan. Cek dashboard sebelum mencoba lagi agar tidak ganda.");
     } finally {
@@ -186,6 +268,10 @@ export function PesananCepatPanel() {
           <label className="text-xs font-semibold">
             Nama customer
             <input value={name} onChange={(e) => setName(e.target.value)} className={`${input} mt-1`} />
+          </label>
+          <label className="text-xs font-semibold">
+            No. WhatsApp customer
+            <input value={wa} onChange={(e) => setWa(e.target.value)} inputMode="tel" className={`${input} mt-1`} />
           </label>
           <label className="text-xs font-semibold">
             Password (kosongkan agar dibuat otomatis)
@@ -311,6 +397,112 @@ export function PesananCepatPanel() {
           </div>
         </div>
       )}
+
+      <div className="rounded-card bg-white border border-vowli-line p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-bold">Pesanan yang sudah dibuat</h3>
+          <button
+            type="button"
+            onClick={() => void loadOrders()}
+            className="min-h-9 px-3 rounded-control border border-vowli-line text-xs font-semibold cursor-pointer"
+          >
+            Muat ulang
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {(
+            [
+              ["all", `Semua (${orders?.length ?? 0})`],
+              ["unpaid", `Belum bayar (${counts.unpaid})`],
+              ["pending", `Menunggu konfirmasi (${counts.pending})`],
+              ["paid", `Sudah bayar (${counts.paid})`],
+              ["expired", `Kedaluwarsa (${counts.expired})`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+              className={`min-h-9 px-3 rounded-pill text-xs cursor-pointer ${
+                filter === id ? "bg-vowli-ink text-white font-semibold" : "bg-vowli-canvas text-vowli-muted font-medium"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari nama, email, atau WhatsApp"
+          className={input}
+        />
+
+        {ordersError && <p className="text-xs text-vowli-muted">{ordersError}</p>}
+        {orders && visibleOrders.length === 0 && !ordersError && (
+          <p className="text-sm text-vowli-muted">
+            {orders.length === 0 ? "Belum ada pesanan. Pesanan yang Anda buat di atas akan muncul di sini." : "Tidak ada pesanan yang cocok."}
+          </p>
+        )}
+
+        <ul className="divide-y divide-vowli-line">
+          {visibleOrders.map((o) => {
+            const reminder = [
+              `Halo ${o.customer_name || "Kak"}, undangan digital ${o.title} sudah kami siapkan.`,
+              `Silakan cek di ${typeof window !== "undefined" ? window.location.origin : "https://vowli.art"}/login lalu lanjutkan pembayaran agar undangan bisa disebar.`,
+              "Jika ada yang ingin diubah, kabari kami ya.",
+            ].join("\n");
+            return (
+              <li key={o.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="font-semibold text-sm truncate">{o.title}</div>
+                  <div className="text-xs text-vowli-muted truncate">
+                    {o.customer_name ? `${o.customer_name} · ` : ""}
+                    {o.customer_email ?? "-"}
+                  </div>
+                  <div className="text-xs text-vowli-muted">
+                    {o.tier.toUpperCase()} · {o.theme_id} · dibuat{" "}
+                    {new Date(o.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                  </div>
+                </div>
+                <span className={`px-2.5 h-7 inline-flex items-center rounded-pill border text-xs font-semibold ${PAY_TONE[o.payState]}`}>
+                  {PAY_LABEL[o.payState]}
+                  {o.payState === "paid" && o.paidAmount ? ` · Rp${o.paidAmount.toLocaleString("id-ID")}` : ""}
+                </span>
+                <div className="flex gap-1.5">
+                  {o.customer_wa && (
+                    <a
+                      href={waLink(o.customer_wa, o.payState === "paid" ? `Halo ${o.customer_name || "Kak"}, terima kasih, undangan ${o.title} sudah aktif.` : reminder)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-9 px-3 inline-flex items-center rounded-control bg-[#25D366] text-white text-xs font-semibold"
+                    >
+                      {o.payState === "paid" ? "WA" : "Ingatkan WA"}
+                    </a>
+                  )}
+                  {o.payState === "paid" && (
+                    <a
+                      href={`/${encodeURIComponent(o.slug)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-9 px-3 inline-flex items-center rounded-control border border-vowli-line text-xs font-semibold"
+                    >
+                      Lihat live
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {counts.pending > 0 && (
+          <p className="text-xs text-vowli-muted">
+            Untuk yang berstatus &quot;Menunggu konfirmasi&quot;, periksa mutasi lalu tekan Tandai Lunas di tab Transaksi.
+          </p>
+        )}
+      </div>
     </section>
   );
 }

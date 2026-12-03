@@ -21,6 +21,7 @@ import {
 const createSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   name: z.string().trim().max(120).default(""),
+  wa: z.string().trim().max(30).default(""),
   password: z.string().min(8).max(72).optional(),
   tier: z.enum(["lite", "pro", "gold"]).default("pro"),
   content: z.record(z.string(), z.unknown()),
@@ -146,6 +147,10 @@ export async function POST(request: Request) {
         theme_id: content.data.theme_id,
         tier: req.tier,
         content_json: content.data,
+        quick_order_by: admin.userId,
+        customer_email: req.email,
+        customer_name: req.name || null,
+        customer_wa: req.wa.replace(/[^0-9+]/g, "") || null,
       })
       .select("id, slug, preview_token")
       .single();
@@ -244,4 +249,68 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: { code: "DB_ERROR", message: error.message } }, { status: 500 });
   }
   return NextResponse.json({ updated: true }, { status: 200 });
+}
+
+/** Daftar Pesanan Cepat + status pembayaran, untuk dipantau admin. */
+export async function GET() {
+  const admin = await verifyAdminSession();
+  if (!admin.ok) return forbidden(admin.reason);
+
+  const { data: rows, error } = await admin.adminClient
+    .from("invitations")
+    .select(
+      "id, slug, theme_id, tier, status, expires_at, created_at, content_json, customer_email, customer_name, customer_wa",
+    )
+    .not("quick_order_by", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (error) {
+    return NextResponse.json({ error: { code: "DB_ERROR", message: error.message } }, { status: 500 });
+  }
+
+  const ids = (rows ?? []).map((r) => r.id);
+  const txByInv = new Map<string, { status: string; gross_amount: number; paid_at: string | null }[]>();
+  if (ids.length > 0) {
+    const { data: txs } = await admin.adminClient
+      .from("transactions")
+      .select("invitation_id, status, gross_amount, paid_at, created_at")
+      .in("invitation_id", ids)
+      .order("created_at", { ascending: false });
+    for (const t of txs ?? []) {
+      if (!t.invitation_id) continue;
+      const list = txByInv.get(t.invitation_id) ?? [];
+      list.push({ status: t.status, gross_amount: t.gross_amount, paid_at: t.paid_at });
+      txByInv.set(t.invitation_id, list);
+    }
+  }
+
+  const orders = (rows ?? []).map((r) => {
+    const txs = txByInv.get(r.id) ?? [];
+    const paid = txs.find((t) => t.status === "paid");
+    const pending = txs.some((t) => t.status === "pending");
+    const content = invitationContentSchema.safeParse(r.content_json);
+    const title = content.success
+      ? `${content.data.couple.bride.nick} & ${content.data.couple.groom.nick}`
+      : r.slug;
+    const payState: "paid" | "pending" | "unpaid" | "expired" =
+      r.status === "expired" ? "expired" : r.status === "active" || paid ? "paid" : pending ? "pending" : "unpaid";
+    return {
+      id: r.id,
+      slug: r.slug,
+      title,
+      theme_id: r.theme_id,
+      tier: r.tier,
+      status: r.status,
+      expires_at: r.expires_at,
+      created_at: r.created_at,
+      customer_email: r.customer_email,
+      customer_name: r.customer_name,
+      customer_wa: r.customer_wa,
+      payState,
+      paidAmount: paid?.gross_amount ?? null,
+      paidAt: paid?.paid_at ?? null,
+    };
+  });
+
+  return NextResponse.json({ orders }, { status: 200 });
 }
