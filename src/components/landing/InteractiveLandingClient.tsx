@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -278,6 +278,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "21 Oktober 2028",
     venue: "Rumah Limas · Palembang",
     tagline: "Songket Emas & Teratai Musi",
+  },
+  "balla-kencana": {
+    pillBg: "#165A68",
+    pillText: "#FAF6EE",
+    cardAccentBg: "#F1EBDD",
+    sceneBg: "/themes/balla-kencana/scene.webp",
+    archBorder: "4px double #DFA93B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "18 November 2028",
+    venue: "Balla Lompoa · Gowa",
+    tagline: "Pinisi Senja & Anggrek Ungu",
   },
 };
 

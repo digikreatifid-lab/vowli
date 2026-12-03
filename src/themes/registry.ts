@@ -40,6 +40,8 @@ import { SigerParahyanganThemeRenderer } from "@/themes/siger-parahyangan/ThemeR
 import { SIGER_PARAHYANGAN_KIT } from "@/themes/siger-parahyangan/theme.config";
 import { SongketSriwijayaThemeRenderer } from "@/themes/songket-sriwijaya/ThemeRenderer";
 import { SONGKET_SRIWIJAYA_KIT } from "@/themes/songket-sriwijaya/theme.config";
+import { BallaKencanaThemeRenderer } from "@/themes/balla-kencana/ThemeRenderer";
+import { BALLA_KENCANA_KIT } from "@/themes/balla-kencana/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -393,6 +395,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(SONGKET_SRIWIJAYA_KIT),
     Component: SongketSriwijayaThemeRenderer,
+  },
+  "balla-kencana": {
+    id: "balla-kencana",
+    name: "Balla Kencana",
+    description:
+      "Adat Bugis-Makassar: gapura rumah panggung toska berukir emas, perahu pinisi, anggrek ungu, dan mawar putih.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF6EE",
+      surface: "#FFFCF5",
+      accent: "#165A68",
+      ink: "#1B2A30",
+    },
+    desktopPanel: kitDesktopPanel(BALLA_KENCANA_KIT),
+    Component: BallaKencanaThemeRenderer,
   },
 };
 

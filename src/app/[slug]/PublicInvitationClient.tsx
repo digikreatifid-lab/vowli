@@ -158,6 +158,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(44,20,30,0) 0%, rgba(44,20,30,0.4) 56%, rgba(44,20,30,0.88) 100%)",
   },
+  "balla-kencana": {
+    shellBg: "#F1EBDD",
+    border: "rgba(22, 90, 104, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(27,42,48,0) 0%, rgba(27,42,48,0.4) 56%, rgba(27,42,48,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({
