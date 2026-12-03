@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -289,6 +289,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "18 November 2028",
     venue: "Balla Lompoa · Gowa",
     tagline: "Pinisi Senja & Anggrek Ungu",
+  },
+  "pinto-aceh": {
+    pillBg: "#1B5E4B",
+    pillText: "#FAF6EE",
+    cardAccentBg: "#F1EBDD",
+    sceneBg: "/themes/pinto-aceh/scene.webp",
+    archBorder: "4px double #D9A73B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "2 Desember 2028",
+    venue: "Meuligoe · Banda Aceh",
+    tagline: "Pintu Aceh & Melati Putih",
   },
 };
 

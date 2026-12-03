@@ -42,6 +42,8 @@ import { SongketSriwijayaThemeRenderer } from "@/themes/songket-sriwijaya/ThemeR
 import { SONGKET_SRIWIJAYA_KIT } from "@/themes/songket-sriwijaya/theme.config";
 import { BallaKencanaThemeRenderer } from "@/themes/balla-kencana/ThemeRenderer";
 import { BALLA_KENCANA_KIT } from "@/themes/balla-kencana/theme.config";
+import { PintoAcehThemeRenderer } from "@/themes/pinto-aceh/ThemeRenderer";
+import { PINTO_ACEH_KIT } from "@/themes/pinto-aceh/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -411,6 +413,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(BALLA_KENCANA_KIT),
     Component: BallaKencanaThemeRenderer,
+  },
+  "pinto-aceh": {
+    id: "pinto-aceh",
+    name: "Pinto Aceh Kencana",
+    description:
+      "Adat Aceh: gapura hitam-hijau berukir emas bermotif pintu Aceh, lentera, masjid kubah putih, melati dan cempaka.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF6EE",
+      surface: "#FFFCF5",
+      accent: "#1B5E4B",
+      ink: "#1A1D20",
+    },
+    desktopPanel: kitDesktopPanel(PINTO_ACEH_KIT),
+    Component: PintoAcehThemeRenderer,
   },
 };
 
