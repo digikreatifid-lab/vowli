@@ -212,6 +212,7 @@ describe("Fase 3 — YouTube BGM 1px x 1px (iOS Safari) & Theme Registry 3 Tema"
       "songket-sriwijaya",
       "balla-kencana",
       "pinto-aceh",
+      "siger-tapis",
     ]);
     expect(THEME_LIST.filter((t) => t.supports3d).length).toBeGreaterThanOrEqual(6);
   });

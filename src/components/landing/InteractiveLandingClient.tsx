@@ -19,7 +19,7 @@ import { THEME_LIST } from "@/themes/registry";
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -300,6 +300,17 @@ const THEME_CARD_META: Readonly<
     dateLabel: "2 Desember 2028",
     venue: "Meuligoe · Banda Aceh",
     tagline: "Pintu Aceh & Melati Putih",
+  },
+  "siger-tapis": {
+    pillBg: "#8E3E24",
+    pillText: "#FAF4E8",
+    cardAccentBg: "#F2E8D6",
+    sceneBg: "/themes/siger-tapis/scene.webp",
+    archBorder: "4px double #E0AC3A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "16 Desember 2028",
+    venue: "Sesat Agung · Bandar Lampung",
+    tagline: "Siger Emas & Kain Tapis",
   },
 };
 

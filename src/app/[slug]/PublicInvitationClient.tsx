@@ -170,6 +170,12 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(26,29,32,0) 0%, rgba(26,29,32,0.4) 56%, rgba(26,29,32,0.88) 100%)",
   },
+  "siger-tapis": {
+    shellBg: "#F2E8D6",
+    border: "rgba(142, 62, 36, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(38,24,17,0) 0%, rgba(38,24,17,0.4) 56%, rgba(38,24,17,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({

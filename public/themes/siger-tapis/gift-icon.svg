@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tapisBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#69412E"/>
+      <stop offset="55%" stop-color="#4A2B1D"/>
+      <stop offset="100%" stop-color="#2E1A11"/>
+    </linearGradient>
+    <linearGradient id="tapisLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A84C2E"/>
+      <stop offset="100%" stop-color="#7A321B"/>
+    </linearGradient>
+    <linearGradient id="sigerLampungGold" x1="54" y1="10" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="48%" stop-color="#E0AC3A"/>
+      <stop offset="100%" stop-color="#9E6E14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#261811" fill-opacity="0.22"/>
+
+  <!-- Iconic Sweeping Winged Siger Lampung Golden Crown behind bow -->
+  <path d="M32 38 C34 22, 42 18, 48 25 L54 14 L64 9 L74 14 L80 25 C86 18, 94 22, 96 38 Z" fill="url(#sigerLampungGold)" stroke="#261811" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Box Body (Deep Tapis Umber-Bronze) -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#tapisBox)" stroke="#261811" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#1C0F09" fill-opacity="0.48"/>
+
+  <!-- Subtle Kain Tapis Lampung golden geometric chevron stripes on box body -->
+  <path d="M25 80 L32 74 L39 80 L46 74 L53 80" stroke="#EBC367" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M75 80 L82 74 L89 80 L96 74 L103 80" stroke="#EBC367" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="25" y1="98" x2="53" y2="98" stroke="#E0AC3A" stroke-opacity="0.7" stroke-width="2"/>
+  <line x1="75" y1="98" x2="103" y2="98" stroke="#E0AC3A" stroke-opacity="0.7" stroke-width="2"/>
+
+  <!-- Vertical 24K Siger Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#sigerLampungGold)" stroke="#261811" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid (Terracotta-Copper) -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#tapisLid)" stroke="#261811" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical 24K Siger Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#sigerLampungGold)" stroke="#261811" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Center Gold Jewel Knot -->
+  <polygon points="64,27 71,34 64,41 57,34" fill="#FFF2B2" stroke="#261811" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="64" cy="34" r="2.2" fill="#8E3E24"/>
+
+  <!-- 24K Gold Sparkles -->
+  <path d="M107 15 L109 20.5 L114.5 22.5 L109 24.5 L107 30 L105 24.5 L99.5 22.5 L105 20.5 Z" fill="#E0AC3A"/>
+  <path d="M21 19 L22.5 23 L26.5 24.5 L22.5 26 L21 30 L19.5 26 L15.5 24.5 L19.5 23 Z" fill="#E0AC3A"/>
+</svg>

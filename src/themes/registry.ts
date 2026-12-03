@@ -44,6 +44,8 @@ import { BallaKencanaThemeRenderer } from "@/themes/balla-kencana/ThemeRenderer"
 import { BALLA_KENCANA_KIT } from "@/themes/balla-kencana/theme.config";
 import { PintoAcehThemeRenderer } from "@/themes/pinto-aceh/ThemeRenderer";
 import { PINTO_ACEH_KIT } from "@/themes/pinto-aceh/theme.config";
+import { SigerTapisThemeRenderer } from "@/themes/siger-tapis/ThemeRenderer";
+import { SIGER_TAPIS_KIT } from "@/themes/siger-tapis/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
 import type { ThemeDefinition } from "@/themes/types";
 
@@ -429,6 +431,22 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(PINTO_ACEH_KIT),
     Component: PintoAcehThemeRenderer,
+  },
+  "siger-tapis": {
+    id: "siger-tapis",
+    name: "Siger Tapis Kencana",
+    description:
+      "Adat Lampung: gapura kayu bermotif tapis emas, mahkota siger, lentera, krisan emas, dan mawar krem.",
+    minTier: "pro",
+    supports3d: true,
+    palettePreview: {
+      bg: "#FAF4E8",
+      surface: "#FFFBF2",
+      accent: "#8E3E24",
+      ink: "#261811",
+    },
+    desktopPanel: kitDesktopPanel(SIGER_TAPIS_KIT),
+    Component: SigerTapisThemeRenderer,
   },
 };
 
