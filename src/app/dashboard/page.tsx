@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   DashboardClient,
+  type DashboardHandedOverItem,
   type DashboardSummaryItem,
 } from "@/app/dashboard/DashboardClient";
 import { formatCoupleNickTitle } from "@/lib/format";
@@ -71,8 +72,24 @@ export default async function DashboardPage() {
     };
   });
 
+  const { data: handedRows } = await supabase
+    .from("invitations")
+    .select("id, slug, status, expires_at, content_json")
+    .eq("brand_owner_id", user.id)
+    .order("created_at", { ascending: false });
+  const handedOver: DashboardHandedOverItem[] = (handedRows ?? []).map((row) => {
+    const content = parseInvitationContent(row.content_json);
+    return {
+      id: row.id,
+      title: formatCoupleNickTitle(content.couple, content.couple_order),
+      slug: row.slug,
+      status: row.status,
+      expires_at: row.expires_at,
+    };
+  });
+
   // Pengguna baru tanpa undangan langsung dibawa ke editor, bukan dashboard kosong.
-  if (summaries.length === 0 && (profile?.role ?? "user") === "user") {
+  if (summaries.length === 0 && handedOver.length === 0 && (profile?.role ?? "user") === "user") {
     redirect("/mulai");
   }
 
@@ -83,6 +100,7 @@ export default async function DashboardPage() {
       userRole={profile?.role ?? "user"}
       woQuotaBalance={reseller?.quota_balance ?? null}
       initialInvitations={summaries}
+      handedOver={handedOver}
       prices={(await getPricingSettings()).prices}
     />
   );

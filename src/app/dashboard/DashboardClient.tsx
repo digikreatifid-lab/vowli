@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VowliMark } from "@/components/brand/VowliLogo";
+import { HandoverButton } from "@/app/dashboard/HandoverButton";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -41,7 +42,16 @@ interface DashboardClientProps {
   userRole: "user" | "reseller" | "admin";
   woQuotaBalance: number | null;
   initialInvitations: DashboardSummaryItem[];
+  handedOver?: DashboardHandedOverItem[];
   prices?: PriceTable;
+}
+
+export interface DashboardHandedOverItem {
+  id: string;
+  title: string;
+  slug: string;
+  status: "draft" | "active" | "expired";
+  expires_at: string | null;
 }
 
 function mapRecordToSummary(rec: StudioInvitationRecord): DashboardSummaryItem {
@@ -68,6 +78,7 @@ export function DashboardClient({
   userRole,
   woQuotaBalance,
   initialInvitations,
+  handedOver = [],
   prices = DEFAULT_PRICE_TABLE,
 }: DashboardClientProps) {
   const router = useRouter();
@@ -440,6 +451,13 @@ export function DashboardClient({
                               Perpanjang +1 Thn
                             </button>
                           </div>
+                          {mode === "cloud" && inv.is_whitelabel && woQuotaBalance !== null && (
+                            <HandoverButton
+                              invitationId={inv.id}
+                              title={inv.title}
+                              onDone={() => router.refresh()}
+                            />
+                          )}
                         </>
                       )}
 
@@ -453,6 +471,34 @@ export function DashboardClient({
                 </article>
               );
             })}
+          </section>
+        )}
+
+        {handedOver.length > 0 && (
+          <section aria-labelledby="serah-klien" className="space-y-3">
+            <div>
+              <h2 id="serah-klien" className="text-lg font-bold tracking-tight">Diserahkan ke klien</h2>
+              <p className="text-sm text-vowli-muted mt-0.5">
+                Hanya untuk dipantau. Klien yang mengedit dan mengelolanya sendiri.
+              </p>
+            </div>
+            <ul className="rounded-card bg-white border border-vowli-line divide-y divide-vowli-line">
+              {handedOver.map((h) => (
+                <li key={h.id} className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="font-semibold">{h.title}</span>
+                  <Link href={`/${encodeURIComponent(h.slug)}`} className="vowli-num text-sm text-vowli-royal hover:underline">
+                    vowli.art/{h.slug}
+                  </Link>
+                  <span className="ml-auto text-sm text-vowli-muted">
+                    {h.status === "active" && h.expires_at
+                      ? `Aktif sampai ${formatIndonesianDateLong(h.expires_at.slice(0, 10))}`
+                      : h.status === "expired"
+                        ? "Masa aktif berakhir"
+                        : "Draf"}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </main>

@@ -152,6 +152,7 @@ export type Database = {
           expires_at: string | null;
           renewal_count: number;
           media_purged_at: string | null;
+          brand_owner_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -167,6 +168,8 @@ export type Database = {
           slug?: string;
           theme_id?: string;
           content_json?: InvitationContentJSON | Json;
+          owner_id?: string;
+          brand_owner_id?: string | null;
         };
         Relationships: [];
       };
