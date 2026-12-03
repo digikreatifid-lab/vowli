@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CopyValueButton } from "@/app/checkout/manual/[ref]/CopyValueButton";
+import { PaymentStatusWatcher } from "@/app/checkout/manual/[ref]/PaymentStatusWatcher";
 import { PixelLink } from "@/components/analytics/PixelLink";
 import { formatRupiah } from "@/lib/format";
 import {
@@ -164,6 +165,12 @@ export default async function ManualCheckoutPage({
             <p className="text-sm text-slate-700">
               Terima kasih! Undangan atau kuota Anda sudah aktif.
             </p>
+            <PaymentStatusWatcher
+              gatewayRef={tx.gateway_ref}
+              paid
+              amount={tx.gross_amount}
+              itemType={tx.item_type}
+            />
             <Link
               href="/dashboard"
               className="block w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold"
@@ -180,11 +187,20 @@ export default async function ManualCheckoutPage({
             <div className="flex justify-center">
               {hasQrisImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={MANUAL_QRIS_IMAGE_PATH}
-                  alt="Kode QRIS pembayaran Vowli"
-                  className="w-full max-w-[300px] rounded-xl border border-slate-200"
-                />
+                <div className="w-full max-w-[300px] space-y-2">
+                  <img
+                    src={MANUAL_QRIS_IMAGE_PATH}
+                    alt="Kode QRIS pembayaran Vowli"
+                    className="w-full rounded-xl border border-slate-200"
+                  />
+                  <a
+                    href={MANUAL_QRIS_IMAGE_PATH}
+                    download="QRIS-Vowli.png"
+                    className="flex w-full min-h-11 items-center justify-center rounded-xl border border-slate-300 text-xs font-semibold text-slate-800"
+                  >
+                    Simpan gambar QRIS ke galeri
+                  </a>
+                </div>
               ) : (
                 <div className="w-full rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 text-center">
                   Gambar QRIS belum dipasang. Admin: simpan QRIS Anda sebagai
@@ -194,15 +210,18 @@ export default async function ManualCheckoutPage({
             </div>
 
             <ol className="space-y-2 text-xs text-slate-700 list-decimal pl-5">
-              <li>Buka aplikasi m-banking atau e-wallet (GoPay, OVO, DANA, ShopeePay, dan lainnya).</li>
               <li>
-                Scan QRIS di atas, lalu masukkan nominal <b>tepat {amountLabel}</b> (termasuk kode
-                unik di 3 angka terakhir). Tekan &quot;Salin nominal&quot; agar tidak salah ketik.
+                <b>Bayar dari HP ini?</b> Tekan &quot;Simpan gambar QRIS&quot;, lalu buka GoPay, OVO,
+                DANA, ShopeePay, atau m-banking, pilih Scan/Bayar, lalu ambil QRIS dari galeri.
+                Dari HP atau laptop lain, cukup scan layar ini.
               </li>
-              <li>Simpan bukti pembayaran (screenshot).</li>
               <li>
-                Tekan tombol di bawah untuk konfirmasi lewat WhatsApp dan kirim buktinya. Undangan
-                aktif setelah admin memeriksa pembayaran.
+                Masukkan nominal <b>tepat {amountLabel}</b>. Tekan &quot;Salin nominal&quot; agar
+                tidak salah ketik.
+              </li>
+              <li>
+                Tekan tombol hijau di bawah, lalu kirim screenshot bukti bayar. Pesannya sudah
+                terisi otomatis.
               </li>
             </ol>
 
@@ -223,11 +242,18 @@ export default async function ManualCheckoutPage({
               </div>
             )}
 
+            <PaymentStatusWatcher
+              gatewayRef={tx.gateway_ref}
+              paid={false}
+              amount={tx.gross_amount}
+              itemType={tx.item_type}
+            />
+
             <Link
               href={`/checkout/finish?ref=${encodeURIComponent(tx.gateway_ref)}`}
               className="block w-full py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold text-center"
             >
-              Saya sudah konfirmasi, cek status
+              Cek status sekarang
             </Link>
 
             <p className="text-[11px] text-center text-slate-500">

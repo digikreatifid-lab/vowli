@@ -2,7 +2,8 @@
 
 import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { EnvelopeShowcaseStage } from "@/components/landing/EnvelopeShowcaseStage";
 import { VowliLogo, VowliMark } from "@/components/brand/VowliLogo";
 import {
@@ -441,6 +442,20 @@ export function InteractiveLandingClient({
   const [promoActive, setPromoActive] = useState(true);
   const [qrAddonActive, setQrAddonActive] = useState(false);
 
+  const [adVoucher, setAdVoucher] = useState<string | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    setAdVoucher(normalizeVoucherCode(p.get("voucher") ?? p.get("promo")) ?? readStoredVoucher());
+  }, []);
+  // Satu pintu masuk: daftar (bila perlu) lalu langsung ke editor undangan sendiri.
+  const startHref = (themeId?: string) => {
+    const qs = new URLSearchParams();
+    if (themeId) qs.set("theme", themeId);
+    const code = adVoucher ?? (featuredPromo && promoActive ? featuredPromo.code : null);
+    if (code) qs.set("voucher", code);
+    return `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
+  };
+
   const cleanBride = brideName.trim() || "Citra";
   const cleanGroom = groomName.trim() || "Dimas";
   const coupleTitle = `${cleanBride} & ${cleanGroom}`;
@@ -504,8 +519,8 @@ export function InteractiveLandingClient({
             >
               Masuk
             </Link>
-            <Link href="/builder/demo" className={`${BTN_PRIMARY} !h-10 !px-4 sm:!px-5`}>
-              <span className="sm:hidden">Coba Gratis</span>
+            <Link href={startHref()} className={`${BTN_PRIMARY} !h-10 !px-4 sm:!px-5`}>
+              <span className="sm:hidden">Buat Gratis</span>
               <span className="hidden sm:inline">Buat Undangan Gratis</span>
             </Link>
             <button
@@ -588,7 +603,7 @@ export function InteractiveLandingClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 mt-6">
-              <Link href="/builder/demo" className={BTN_PRIMARY}>
+              <Link href={startHref()} className={BTN_PRIMARY}>
                 Buat Undangan Gratis
               </Link>
               <Link href="/citra-dimas?to=Keluarga+Besar+Hendra" className={BTN_SECONDARY}>
@@ -716,7 +731,7 @@ export function InteractiveLandingClient({
                         Preview
                       </Link>
                       <Link
-                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        href={startHref(theme.id)}
                         className="inline-flex items-center justify-center h-10 rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937] transition-colors duration-150"
                       >
                         Pakai Tema
@@ -774,7 +789,7 @@ export function InteractiveLandingClient({
                         <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
                       </div>
                       <Link
-                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        href={startHref(theme.id)}
                         className="mt-1 text-xs font-semibold text-vowli-gold-deep hover:text-vowli-ink underline-offset-2 hover:underline"
                       >
                         Pakai tema
@@ -857,7 +872,7 @@ export function InteractiveLandingClient({
                   "Generator pesan WhatsApp dan buku tamu RSVP",
                 ]}
                 cta="Coba Draf Lite Gratis"
-                href="/builder/demo"
+                href={startHref()}
               />
               <PriceCard
                 featured
@@ -872,7 +887,7 @@ export function InteractiveLandingClient({
                   "Generator WhatsApp 4 gaya, moderasi RSVP, ekspor CSV",
                 ]}
                 cta="Coba Susun Pro Gratis"
-                href="/builder/demo"
+                href={startHref()}
                 extras={
                   <div className="space-y-2">
                     {featuredPromo && (
@@ -915,7 +930,7 @@ export function InteractiveLandingClient({
                   "Tanpa penanda Vowli",
                 ]}
                 cta="Coba Tema Adat Gratis"
-                href="/builder/demo"
+                href={startHref()}
               />
             </div>
           ) : (
@@ -980,7 +995,7 @@ export function InteractiveLandingClient({
           </h2>
           <p className="text-vowli-muted mt-4">Gratis, tanpa syarat. Bayar hanya kalau sudah cocok.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
-            <Link href="/builder/demo" className={BTN_PRIMARY}>
+            <Link href={startHref()} className={BTN_PRIMARY}>
               Buat Undangan Gratis
             </Link>
             <Link href="/citra-dimas?to=Keluarga+Besar+Hendra" className={BTN_SECONDARY}>

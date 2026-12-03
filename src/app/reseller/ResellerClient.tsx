@@ -2,7 +2,8 @@
 
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { readStoredVoucher } from "@/lib/promo/storedVoucher";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -64,6 +65,11 @@ export function ResellerClient({
     discounts: Partial<Record<"quota_10" | "quota_25", number>>;
   } | null>(null);
   const [voucherChecking, setVoucherChecking] = useState(false);
+
+  useEffect(() => {
+    const code = readStoredVoucher();
+    if (code) setVoucherInput((prev) => prev || code);
+  }, []);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 

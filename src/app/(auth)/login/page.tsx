@@ -20,7 +20,7 @@ export default async function LoginPage({
       <AuthForm
         mode="login"
         supabaseConfigured={isSupabaseConfigured()}
-        nextPath={safeNext}
+        nextPath={params.next ? safeNext : undefined}
       />
     </main>
   );

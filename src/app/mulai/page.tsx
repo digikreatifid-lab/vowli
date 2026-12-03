@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { MulaiClient } from "@/app/mulai/MulaiClient";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/status";
+import { THEME_REGISTRY } from "@/themes/registry";
+
+export const metadata: Metadata = {
+  title: "Mulai Buat Undangan",
+  robots: { index: false },
+};
+
+/**
+ * Pintu masuk tunggal dari iklan / landing: daftar (bila belum), lalu langsung
+ * ke editor. Memakai draf terakhir bila ada supaya tidak menumpuk draf kosong.
+ */
+export default async function MulaiPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ theme?: string; voucher?: string }>;
+}) {
+  const params = await searchParams;
+  const theme = params.theme && THEME_REGISTRY[params.theme] ? params.theme : undefined;
+  const voucher = params.voucher?.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40) || undefined;
+  const qs = new URLSearchParams();
+  if (theme) qs.set("theme", theme);
+  if (voucher) qs.set("voucher", voucher);
+  const self = `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
+
+  if (!isSupabaseConfigured()) {
+    return <MulaiClient mode="local" theme={theme} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/register?next=${encodeURIComponent(self)}`);
+  }
+
+  const { data: draft } = await supabase
+    .from("invitations")
+    .select("id")
+    .eq("owner_id", user.id)
+    .eq("status", "draft")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const builderQs = new URLSearchParams();
+  if (theme) builderQs.set("theme", theme);
+  if (voucher) builderQs.set("voucher", voucher);
+  const suffix = builderQs.size ? `?${builderQs.toString()}` : "";
+
+  if (draft?.id) {
+    redirect(`/builder/${encodeURIComponent(draft.id)}${suffix}`);
+  }
+
+  return <MulaiClient mode="cloud" theme={theme} suffix={suffix} />;
+}

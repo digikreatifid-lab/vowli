@@ -6,6 +6,7 @@ import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource/pinyon-script/latin-400.css";
 import "./globals.css";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { VoucherCapture } from "@/components/analytics/VoucherCapture";
 
 export const metadata: Metadata = {
   title: {
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#142F32] antialiased">
         {children}
         <MetaPixel />
+        <VoucherCapture />
       </body>
     </html>
   );

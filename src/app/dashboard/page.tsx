@@ -71,6 +71,11 @@ export default async function DashboardPage() {
     };
   });
 
+  // Pengguna baru tanpa undangan langsung dibawa ke editor, bukan dashboard kosong.
+  if (summaries.length === 0 && (profile?.role ?? "user") === "user") {
+    redirect("/mulai");
+  }
+
   return (
     <DashboardClient
       mode="cloud"

@@ -13,7 +13,9 @@ interface AuthFormProps {
   nextPath?: string;
 }
 
-export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: AuthFormProps) {
+export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: AuthFormProps) {
+  const nextPath = nextPathProp ?? (mode === "register" ? "/mulai" : "/dashboard");
+  const [sentToEmail, setSentToEmail] = useState<string | null>(null);
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -60,8 +62,9 @@ export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: 
           return;
         }
 
+        setSentToEmail(email.trim());
         setInfoMsg(
-          "Akun berhasil dibuat. Periksa kotak masuk email Anda untuk memverifikasi tautan masuk.",
+          "Akun berhasil dibuat. Satu langkah lagi: buka email dari Vowli lalu tekan tautan konfirmasi. Anda akan langsung dibawa ke editor undangan.",
         );
         return;
       }
@@ -103,7 +106,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: 
         <p className="text-xs text-slate-500 leading-relaxed">
           {mode === "login"
             ? "Lanjutkan menyunting draf, memantau RSVP tamu, atau memperpanjang masa aktif."
-            : "Susun draf undangan gratis tanpa batas waktu, bayar hanya saat siap disebarkan."}
+            : "Gratis membuat dan melihat hasilnya. Bayar hanya saat undangan siap disebar."}
         </p>
       </div>
 
@@ -138,6 +141,21 @@ export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: 
           className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"
         >
           {infoMsg}
+          {sentToEmail && /@gmail\.com$/i.test(sentToEmail) && (
+            <a
+              href="https://mail.google.com/mail/u/0/#search/from%3Avowli"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2.5 flex w-full min-h-11 items-center justify-center rounded-xl bg-emerald-700 text-white text-xs font-bold"
+            >
+              Buka Gmail
+            </a>
+          )}
+          {sentToEmail && (
+            <p className="mt-2 text-[11px] text-emerald-900/80">
+              Tidak ada di kotak masuk? Cek folder Spam atau Promosi.
+            </p>
+          )}
         </div>
       )}
 
@@ -222,14 +240,20 @@ export function AuthForm({ mode, supabaseConfigured, nextPath = "/dashboard" }: 
         {mode === "login" ? (
           <>
             Belum punya akun?{" "}
-            <Link href="/register" className="font-semibold text-slate-900 underline">
+            <Link
+              href={nextPathProp ? `/register?next=${encodeURIComponent(nextPathProp)}` : "/register"}
+              className="font-semibold text-slate-900 underline"
+            >
               Daftar gratis
             </Link>
           </>
         ) : (
           <>
             Sudah punya akun?{" "}
-            <Link href="/login" className="font-semibold text-slate-900 underline">
+            <Link
+              href={`/login?next=${encodeURIComponent(nextPath)}`}
+              className="font-semibold text-slate-900 underline"
+            >
               Masuk di sini
             </Link>
           </>

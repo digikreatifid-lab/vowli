@@ -1,6 +1,7 @@
 "use client";
 
 import { trackPixel } from "@/lib/analytics/metaPixel";
+import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { getAdminWhatsappNumber, isManualPaymentMode } from "@/lib/payments/mode";
 import {
   DEFAULT_PRICE_TABLE,
@@ -500,6 +501,19 @@ export function StudioBuilderClient({
     setVoucherDiscount(0);
   }, [tier, selectedBumpQr, status]);
 
+  // Kode voucher dari tautan iklan (?voucher=KODE) langsung terisi di kolom voucher.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const fromUrl = normalizeVoucherCode(
+      new URLSearchParams(window.location.search).get("voucher"),
+    );
+    const code = fromUrl ?? readStoredVoucher();
+    if (code) setVoucherInput((prev) => prev || code);
+  }, []);
+
+  // Setelah tiba di langkah aktivasi, voucher yang sudah terisi dicek otomatis sekali per paket.
+  const autoVoucherTried = useRef<string | null>(null);
+
   async function handleApplyVoucher() {
     const code = voucherInput.trim().toUpperCase();
     if (!code) {
@@ -567,6 +581,31 @@ export function StudioBuilderClient({
     } finally {
       setVoucherChecking(false);
     }
+  }
+
+  useEffect(() => {
+    if (step !== BUILDER_STEPS.length || status !== "draft" || mode === "local") return;
+    const code = voucherInput.trim();
+    if (!code || voucherApplied || voucherChecking) return;
+    const key = `${tier}|${selectedBumpQr ? 1 : 0}|${code}`;
+    if (autoVoucherTried.current === key) return;
+    autoVoucherTried.current = key;
+    void handleApplyVoucher();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, status, tier, selectedBumpQr, voucherApplied]);
+
+  /** Bawa pengguna langsung ke panel paket & pembayaran dari langkah mana pun. */
+  function jumpToActivation() {
+    trackPixel("AddToCart", {
+      value: estimatedCheckoutIdr,
+      currency: "IDR",
+      content_name: tier,
+    });
+    setStep(BUILDER_STEPS.length);
+    window.setTimeout(() => {
+      const el = document.getElementById("aktivasi-paket");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   }
 
   async function handleStartCheckout() {
@@ -1075,7 +1114,7 @@ export function StudioBuilderClient({
         </div>
       )}
 
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 py-5 pb-28 lg:pb-24">
+      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 py-5 pb-40 lg:pb-36">
         {studioView === "builder" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Kolom Kiri (7 Kolom): 9-Tab Studio Builder */}
@@ -3653,6 +3692,26 @@ export function StudioBuilderClient({
       {/* Bilah bawah: jangkauan jempol */}
       {studioView === "builder" && !previewOpen && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-vowli-line pb-[env(safe-area-inset-bottom)]">
+          {status === "draft" && step < BUILDER_STEPS.length && (
+            <div className="bg-vowli-gate border-b border-vowli-gate-line">
+              <div className="max-w-[1380px] mx-auto px-4 py-1.5 flex items-center gap-3">
+                <div className="flex-1 min-w-0 text-xs leading-tight text-amber-950">
+                  <span className="font-semibold">Draf gratis.</span>{" "}
+                  <span className="hidden sm:inline">Siap disebar? </span>
+                  Aktifkan {TIER_LABEL[tier]}{" "}
+                  <strong className="tabular-nums">{formatRupiah(estimatedCheckoutIdr)}</strong>
+                  <span className="hidden sm:inline"> · aktif 1 tahun</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={jumpToActivation}
+                  className="shrink-0 min-h-9 px-3.5 rounded-control bg-vowli-gold text-white text-xs font-bold hover:bg-[#a98649] cursor-pointer"
+                >
+                  Aktifkan sekarang
+                </button>
+              </div>
+            </div>
+          )}
           <div className="max-w-[1380px] mx-auto px-4 py-2.5 flex items-center gap-2">
             <button
               type="button"

@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { createNewLocalInvitation } from "@/lib/studio/localStore";
+
+export function MulaiClient({ mode, theme, suffix }: { mode: "cloud" | "local"; theme?: string; suffix: string }) {
+  const router = useRouter();
+  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const themeQs = suffix;
+    if (mode === "local") {
+      const created = createNewLocalInvitation();
+      router.replace(`/builder/${encodeURIComponent(created.id)}${themeQs}`);
+      return;
+    }
+    void (async () => {
+      try {
+        const res = await fetch("/api/invitations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bride_nick: "Wulan", groom_nick: "Brian", ...(theme ? { theme_id: theme } : {}) }),
+        });
+        const json = (await res.json().catch(() => ({}))) as { invitation?: { id: string } };
+        if (!res.ok || !json.invitation) {
+          setFailed(true);
+          return;
+        }
+        router.replace(`/builder/${encodeURIComponent(json.invitation.id)}${themeQs}`);
+      } catch {
+        setFailed(true);
+      }
+    })();
+  }, [mode, theme, suffix, router]);
+
+  return (
+    <main className="vowli-ui flex-1 min-h-[70vh] grid place-items-center px-4 bg-vowli-canvas text-vowli-ink">
+      <div className="text-center space-y-3 max-w-sm">
+        {failed ? (
+          <>
+            <p className="text-sm font-semibold">Draf undangan belum bisa dibuat.</p>
+            <p className="text-xs text-vowli-muted">Periksa koneksi lalu coba lagi, atau buka dashboard.</p>
+            <div className="flex gap-2 justify-center">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="min-h-11 px-4 rounded-control bg-vowli-ink text-white text-sm font-semibold cursor-pointer"
+              >
+                Coba lagi
+              </button>
+              <Link href="/dashboard" className="min-h-11 px-4 inline-flex items-center rounded-control border border-vowli-line text-sm font-semibold">
+                Dashboard
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mx-auto h-9 w-9 rounded-full border-2 border-vowli-line border-t-vowli-gold animate-spin" aria-hidden />
+            <p role="status" className="text-sm font-semibold">Menyiapkan undangan Anda…</p>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

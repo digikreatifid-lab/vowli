@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatRupiah } from "@/lib/format";
 import { isManualPaymentMode } from "@/lib/payments/mode";
+import { trackPixelOnce } from "@/lib/analytics/metaPixel";
 
 interface CheckoutFinishClientProps {
   gatewayRef: string | null;
@@ -21,6 +22,16 @@ interface PolledTransaction {
 export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) {
   const [tx, setTx] = useState<PolledTransaction | null>(null);
   const [loading, setLoading] = useState(Boolean(gatewayRef));
+
+  useEffect(() => {
+    if (tx?.status === "paid") {
+      trackPixelOnce("Purchase", tx.gateway_ref, {
+        value: tx.gross_amount,
+        currency: "IDR",
+        content_name: tx.item_type,
+      });
+    }
+  }, [tx]);
 
   useEffect(() => {
     if (!gatewayRef) return;
