@@ -1,0 +1,82 @@
+{
+  "theme_id": "blue-moon",
+  "hero_date": "2027-02-14",
+  "meta": {
+    "og_title": "Undangan Pernikahan Aulia & Raka",
+    "og_description": "Dengan memohon rahmat Tuhan, kami mengundang Bapak/Ibu/Saudara/i menghadiri hari bahagia kami."
+  },
+  "cover": { "label_top": "THE WEDDING OF", "button_text": "Buka Undangan", "photo_url": null },
+  "quote": {
+    "religion": "islam",
+    "text": "\"Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri.\"",
+    "ref": "( QS. Ar-Rum ayat 21 )",
+    "photo_url": null
+  },
+  "couple": {
+    "bride": {
+      "nick": "Aulia",
+      "full": "Aulia Rahmawati, S.Pd.",
+      "parents": "Putri Pertama dari Bapak Hasan & Ibu Siti",
+      "ig": "@auliarahma",
+      "photo_url": null
+    },
+    "groom": {
+      "nick": "Raka",
+      "full": "Raka Pratama, S.T.",
+      "parents": "Putra Kedua dari Bapak Wahyu & Ibu Dewi",
+      "ig": "@rakapratama",
+      "photo_url": null
+    }
+  },
+  "events": [
+    {
+      "id": "akad",
+      "enabled": true,
+      "title": "Akad Nikah",
+      "date": "2027-02-14",
+      "time": "08:00 - 10:00",
+      "venue": "Masjid Al-Ikhlas",
+      "address": "Jl. Melati No. 5, Bandung",
+      "maps_url": "https://maps.google.com/?q=Masjid+Al-Ikhlas+Bandung"
+    },
+    {
+      "id": "resepsi",
+      "enabled": true,
+      "title": "Resepsi",
+      "date": "2027-02-14",
+      "time": "11:00 - 14:00",
+      "venue": "Gedung Pernikahan Harmoni",
+      "address": "Jl. Asia Afrika No. 100, Bandung",
+      "maps_url": "https://maps.google.com/?q=Gedung+Harmoni+Bandung"
+    },
+    {
+      "id": "ngunduh",
+      "enabled": false,
+      "title": "Ngunduh Mantu",
+      "date": "2027-02-14",
+      "time": "09:00 - Selesai",
+      "venue": "-",
+      "address": "-",
+      "maps_url": "https://maps.google.com/"
+    }
+  ],
+  "live_streaming": { "enabled": false, "url": "" },
+  "turut_mengundang": { "enabled": false, "bride_side": [], "groom_side": [], "text": "" },
+  "love_story": {
+    "photo_url": null,
+    "photo_aspect": "landscape",
+    "chapters": [
+      { "title": "AWAL BERTEMU", "body": "Kami bertemu di sebuah acara kampus pada 2020 dan mulai saling mengenal." },
+      { "title": "LAMARAN", "body": "Dengan restu kedua keluarga, kami memantapkan niat menuju pernikahan." }
+    ]
+  },
+  "gifts": {
+    "banks": [{ "bank": "BCA", "holder": "Aulia Rahmawati", "number": "1234567890" }],
+    "physical_kado": { "enabled": false, "name": "", "address": "" },
+    "personal_qris": { "enabled": false, "image_url": null }
+  },
+  "closing": {
+    "photo_url": null,
+    "text": "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu."
+  }
+}

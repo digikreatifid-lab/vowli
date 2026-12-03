@@ -16,3 +16,17 @@ describe("Fase 10 — alur iklan ke pembayaran", () => {
     expect(safeNextPath("https://evil.com", "/mulai")).toBe("/mulai");
   });
 });
+
+import { readFileSync } from "node:fs";
+import { createDefaultInvitationContent, invitationContentSchema } from "@/lib/validators";
+
+describe("Fase 10 — Pesanan Cepat", () => {
+  it("contoh blok data valid saat digabung dengan bawaan", () => {
+    const sample = JSON.parse(readFileSync("docs/pesanan-cepat/contoh-blok-data.json", "utf8")) as Record<string, unknown>;
+    const merged = { ...createDefaultInvitationContent(), ...sample };
+    const res = invitationContentSchema.safeParse(merged);
+    if (!res.success) throw new Error(JSON.stringify(res.error.issues[0]));
+    expect(res.data.couple.bride.nick).toBe("Aulia");
+    expect(res.data.gifts.banks[0]?.holder).toBe("Aulia Rahmawati");
+  });
+});

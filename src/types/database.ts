@@ -160,6 +160,8 @@ export type Database = {
           slug: string;
           theme_id: string;
           content_json: InvitationContentJSON | Json;
+          /** Hanya diisi dari sisi server (service role), mis. Pesanan Cepat admin. */
+          tier?: InvitationTier;
         };
         Update: {
           slug?: string;
