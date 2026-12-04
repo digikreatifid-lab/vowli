@@ -12,6 +12,7 @@ interface Customer {
   role: string;
   created_at: string;
   invitations: number;
+  paid_total: number;
   stage: Stage;
 }
 
@@ -35,6 +36,42 @@ function waLink(raw: string, text: string): string {
   let n = raw.replace(/[^0-9]/g, "");
   if (n.startsWith("0")) n = `62${n.slice(1)}`;
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+}
+
+function csvCell(v: string | number): string {
+  const t = String(v);
+  return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
+
+/** CSV siap unggah ke Meta Custom Audience (email, phone, fn, ln, country, value). */
+function buildAudienceCsv(rows: Customer[], withValue: boolean): string {
+  const header = withValue ? "email,phone,fn,ln,country,value" : "email,phone,fn,ln,country";
+  const lines = rows.map((c) => {
+    const parts = (c.name || "").trim().split(/\s+/).filter(Boolean);
+    const fn = parts[0] ?? "";
+    const ln = parts.slice(1).join(" ");
+    const cells: Array<string | number> = [
+      (c.email ?? "").trim().toLowerCase(),
+      (c.phone ?? "").replace(/[^0-9]/g, ""),
+      fn.toLowerCase(),
+      ln.toLowerCase(),
+      "ID",
+    ];
+    if (withValue) cells.push(c.paid_total);
+    return cells.map(csvCell).join(",");
+  });
+  return `\uFEFF${[header, ...lines].join("\r\n")}\r\n`;
+}
+
+function downloadCsv(filename: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 function followUpText(c: Customer): string {
@@ -200,6 +237,38 @@ export function PelangganPanel() {
           </button>
         </div>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama, email, atau WhatsApp" className={input} />
+
+        <div className="rounded-control bg-vowli-canvas border border-vowli-line p-3 space-y-2">
+          <div className="text-xs font-bold">Ekspor untuk Meta (Custom Audience / Lookalike)</div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={visible.length === 0}
+              onClick={() => downloadCsv(`vowli-pelanggan-${new Date().toISOString().slice(0, 10)}.csv`, buildAudienceCsv(visible, false))}
+              className="min-h-9 px-3 rounded-control bg-vowli-ink text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            >
+              Ekspor yang tampil ({visible.length})
+            </button>
+            <button
+              type="button"
+              disabled={counts.active === 0}
+              onClick={() =>
+                downloadCsv(
+                  `vowli-pembeli-lookalike-${new Date().toISOString().slice(0, 10)}.csv`,
+                  buildAudienceCsv((customers ?? []).filter((c) => c.paid_total > 0 || c.stage === "active"), true),
+                )
+              }
+              className="min-h-9 px-3 rounded-control bg-vowli-gold text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            >
+              Ekspor pembeli + nilai ({(customers ?? []).filter((c) => c.paid_total > 0 || c.stage === "active").length})
+            </button>
+          </div>
+          <p className="text-[11px] text-vowli-muted leading-relaxed">
+            Kolom: email, phone (format 62…), fn, ln, country, dan value (total bayar) khusus file pembeli. Unggah di
+            Meta Ads Manager &gt; Audiences &gt; Create &gt; Custom Audience &gt; Customer list. Meta mengacak
+            (hash) datanya saat unggah. Untuk Lookalike, pakai file pembeli dan minimal sekitar 100 orang.
+          </p>
+        </div>
 
         {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
         {customers && visible.length === 0 && !error && (

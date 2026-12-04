@@ -29,6 +29,7 @@ export async function GET() {
   const ids = (profiles ?? []).map((p) => p.id);
   const stats = new Map<string, { draft: number; active: number; expired: number }>();
   const pendingOwners = new Set<string>();
+  const paidTotals = new Map<string, number>();
   if (ids.length > 0) {
     const { data: invs } = await admin.adminClient
       .from("invitations")
@@ -41,10 +42,13 @@ export async function GET() {
     }
     const { data: txs } = await admin.adminClient
       .from("transactions")
-      .select("user_id")
-      .eq("status", "pending")
+      .select("user_id, status, gross_amount")
+      .in("status", ["pending", "paid"])
       .in("user_id", ids);
-    for (const t of txs ?? []) pendingOwners.add(t.user_id);
+    for (const t of txs ?? []) {
+      if (t.status === "pending") pendingOwners.add(t.user_id);
+      else paidTotals.set(t.user_id, (paidTotals.get(t.user_id) ?? 0) + t.gross_amount);
+    }
   }
 
   const customers = (profiles ?? []).map((p) => {
@@ -67,6 +71,7 @@ export async function GET() {
       role: p.role,
       created_at: p.created_at,
       invitations: st.draft + st.active + st.expired,
+      paid_total: paidTotals.get(p.id) ?? 0,
       stage,
     };
   });
