@@ -30,3 +30,20 @@ describe("Fase 10 — Pesanan Cepat", () => {
     expect(res.data.gifts.banks[0]?.holder).toBe("Aulia Rahmawati");
   });
 });
+
+import { normalizeIndonesianPhone } from "@/lib/format";
+
+describe("Fase 10 — nomor WhatsApp wajib", () => {
+  it("menormalkan berbagai penulisan nomor Indonesia", () => {
+    expect(normalizeIndonesianPhone("0812-3456 7890")).toBe("6281234567890");
+    expect(normalizeIndonesianPhone("+62 812 3456 7890")).toBe("6281234567890");
+    expect(normalizeIndonesianPhone("81234567890")).toBe("6281234567890");
+    expect(normalizeIndonesianPhone("6281234567890")).toBe("6281234567890");
+  });
+  it("menolak nomor yang tidak masuk akal", () => {
+    expect(normalizeIndonesianPhone("")).toBeNull();
+    expect(normalizeIndonesianPhone("12345")).toBeNull();
+    expect(normalizeIndonesianPhone("021-5551234")).toBeNull();
+    expect(normalizeIndonesianPhone("+1 415 555 2671")).toBeNull();
+  });
+});

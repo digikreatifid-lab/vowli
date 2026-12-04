@@ -120,3 +120,18 @@ export function buildGoogleCalendarUrl(params: {
 
   return calendarUrl.toString();
 }
+
+/**
+ * Menormalkan nomor WhatsApp Indonesia ke format 62xxxxxxxxxx.
+ * Menerima 08xx, 8xx, 62xx, atau +62xx (spasi/tanda hubung diabaikan).
+ * Mengembalikan null bila bukan nomor seluler Indonesia yang masuk akal (9 sampai 13 digit setelah 62).
+ */
+export function normalizeIndonesianPhone(raw: string): string | null {
+  let d = raw.replace(/[^0-9]/g, "");
+  if (d.startsWith("0")) d = `62${d.slice(1)}`;
+  else if (d.startsWith("8")) d = `62${d}`;
+  if (!d.startsWith("628")) return null;
+  const rest = d.length - 2;
+  if (rest < 9 || rest > 13) return null;
+  return d;
+}

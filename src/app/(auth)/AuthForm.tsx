@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { normalizeIndonesianPhone } from "@/lib/format";
 import { trackPixel } from "@/lib/analytics/metaPixel";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -36,6 +37,13 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
       return;
     }
 
+    const normalizedPhone = mode === "register" ? normalizeIndonesianPhone(phone) : null;
+    if (mode === "register" && supabaseConfigured && !normalizedPhone) {
+      setErrorMsg("Nomor WhatsApp wajib diisi dengan benar, contoh: 081234567890.");
+      document.getElementById("auth-phone")?.focus();
+      return;
+    }
+
     setLoading(true);
     try {
       const supabase = createSupabaseBrowserClient();
@@ -45,7 +53,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
           email: email.trim(),
           password,
           options: {
-            data: { name: name.trim() || "Pasangan Vowli", phone: phone.trim() },
+            data: { name: name.trim() || "Pasangan Vowli", phone: normalizedPhone ?? "" },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           },
         });
@@ -181,11 +189,12 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
         {mode === "register" && (
           <div>
             <label htmlFor="auth-phone" className="block text-xs font-semibold text-slate-700 mb-1">
-              No. WhatsApp <span className="font-normal text-slate-500">(opsional, untuk bantuan membuat undangan)</span>
+              No. WhatsApp <span className="font-normal text-slate-500">(untuk bantuan membuat undangan)</span>
             </label>
             <input
               id="auth-phone"
               type="tel"
+              required={supabaseConfigured}
               inputMode="tel"
               autoComplete="tel"
               value={phone}
