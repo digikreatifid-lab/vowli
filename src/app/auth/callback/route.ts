@@ -11,7 +11,12 @@ export async function GET(request: Request) {
 
   if (code && isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      // Tautan kedaluwarsa atau dibuka di browser berbeda dari tempat meminta.
+      const target = safeNext.startsWith("/atur-password") ? "/lupa-password?expired=1" : "/login";
+      return NextResponse.redirect(new URL(target, getPublicOrigin(request)));
+    }
   }
 
   return NextResponse.redirect(new URL(safeNext, getPublicOrigin(request)));

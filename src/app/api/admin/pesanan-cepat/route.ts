@@ -101,7 +101,10 @@ export async function POST(request: Request) {
     email: req.email,
     password,
     email_confirm: true,
-    user_metadata: { name: req.name || content.data.couple.bride.nick + " & " + content.data.couple.groom.nick },
+    user_metadata: {
+      name: req.name || content.data.couple.bride.nick + " & " + content.data.couple.groom.nick,
+      phone: req.wa,
+    },
   });
 
   if (created.error || !created.data.user) {

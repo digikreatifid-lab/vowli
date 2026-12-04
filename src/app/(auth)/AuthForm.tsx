@@ -18,6 +18,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
   const [sentToEmail, setSentToEmail] = useState<string | null>(null);
   const router = useRouter();
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -44,7 +45,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
           email: email.trim(),
           password,
           options: {
-            data: { name: name.trim() || "Pasangan Vowli" },
+            data: { name: name.trim() || "Pasangan Vowli", phone: phone.trim() },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           },
         });
@@ -177,6 +178,24 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
           </div>
         )}
 
+        {mode === "register" && (
+          <div>
+            <label htmlFor="auth-phone" className="block text-xs font-semibold text-slate-700 mb-1">
+              No. WhatsApp <span className="font-normal text-slate-500">(opsional, untuk bantuan membuat undangan)</span>
+            </label>
+            <input
+              id="auth-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="08xxxxxxxxxx"
+              className="w-full min-h-11 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+            />
+          </div>
+        )}
+
         <div>
           <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 mb-1">
             Alamat Email
@@ -193,12 +212,16 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
         </div>
 
         <div>
-          <label
-            htmlFor="auth-password"
-            className="block text-xs font-semibold text-slate-700 mb-1"
-          >
-            Kata Sandi
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700">
+              Kata Sandi
+            </label>
+            {mode === "login" && (
+              <Link href="/lupa-password" className="text-xs font-semibold text-slate-600 underline hover:text-slate-900">
+                Lupa password?
+              </Link>
+            )}
+          </div>
           <div className="relative">
             <input
               id="auth-password"

@@ -4,6 +4,7 @@ import {
   Gauge,
   Palette,
   Rocket,
+  Users,
   ReceiptText,
   ShieldCheck,
   Tag,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PesananCepatPanel } from "@/app/admin/PesananCepatPanel";
+import { PelangganPanel } from "@/app/admin/PelangganPanel";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -124,7 +126,7 @@ export function AdminClient({
   initialResellers,
 }: AdminClientProps) {
   const [tab, setTab] = useState<
-    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog" | "quick"
+    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog" | "quick" | "customers"
   >("overview");
   const [txQuery, setTxQuery] = useState("");
   const [txStatus, setTxStatus] = useState<"all" | "pending" | "paid" | "expired">("all");
@@ -416,6 +418,7 @@ export function AdminClient({
   const navItems = [
     { id: "overview", label: "Ringkasan", icon: Gauge, badge: 0 },
     { id: "quick", label: "Pesanan Cepat", icon: Rocket, badge: 0 },
+    { id: "customers", label: "Pelanggan", icon: Users, badge: 0 },
     { id: "tx", label: "Transaksi", icon: ReceiptText, badge: pendingTxCount },
     { id: "webhooks", label: "Log Webhook", icon: ShieldCheck, badge: 0 },
     { id: "pricing", label: "Harga", icon: Tag, badge: 0 },
@@ -490,6 +493,7 @@ export function AdminClient({
         )}
 
         {tab === "quick" && <PesananCepatPanel />}
+        {tab === "customers" && <PelangganPanel />}
 
         {tab === "overview" && (
           <section className="space-y-4">
