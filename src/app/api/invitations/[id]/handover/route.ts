@@ -130,7 +130,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     if (!clientId) {
       return NextResponse.json(
-        { error: { code: "ACCOUNT_FAILED", message: msg || "Gagal menyiapkan akun klien." } },
+        { error: { code: "ACCOUNT_FAILED", message: "Gagal menyiapkan akun klien." } },
         { status: 500 },
       );
     }
@@ -145,7 +145,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     .eq("owner_id", user.id);
   if (moveError) {
     return NextResponse.json(
-      { error: { code: "HANDOVER_FAILED", message: moveError.message } },
+      { error: { code: "HANDOVER_FAILED", message: "Gagal memindahkan undangan. Coba lagi." } },
       { status: 500 },
     );
   }

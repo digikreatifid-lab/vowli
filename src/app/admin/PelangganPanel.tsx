@@ -39,7 +39,8 @@ function waLink(raw: string, text: string): string {
 }
 
 function csvCell(v: string | number): string {
-  const t = String(v);
+  // Cegah formula injection saat file dibuka di Excel/Sheets: buang = + - @ di depan teks.
+  const t = typeof v === "number" ? String(v) : v.replace(/^[\s=+\-@\t\r]+/, "");
   return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
 

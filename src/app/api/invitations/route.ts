@@ -120,8 +120,19 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
+    if (error?.message?.includes("DRAFT_LIMIT_REACHED")) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "DRAFT_LIMIT_REACHED",
+            message: "Draf Anda sudah 100. Hapus draf lama dulu sebelum membuat yang baru.",
+          },
+        },
+        { status: 422 },
+      );
+    }
     return NextResponse.json(
-      { error: { code: "CREATE_FAILED", message: error?.message ?? "Gagal membuat undangan." } },
+      { error: { code: "CREATE_FAILED", message: "Gagal membuat undangan. Coba lagi." } },
       { status: 500 },
     );
   }

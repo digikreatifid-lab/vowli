@@ -44,6 +44,12 @@ export const LIFECYCLE_LIMITS = {
 export const DEFAULT_THEME_ID = "moon-navy";
 
 export const RESERVED_SLUGS = new Set<string>([
+  "mulai",
+  "lupa-password",
+  "atur-password",
+  "tema",
+  "untuk-wo",
+  "harga",
   "admin",
   "api",
   "auth",

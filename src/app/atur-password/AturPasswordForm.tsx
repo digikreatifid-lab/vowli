@@ -29,8 +29,8 @@ export function AturPasswordForm({ supabaseConfigured }: { supabaseConfigured: b
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    if (password.length < 6) {
-      setError("Password minimal 6 karakter.");
+    if (password.length < 8) {
+      setError("Password minimal 8 karakter.");
       return;
     }
     if (password !== confirm) {
@@ -98,11 +98,11 @@ export function AturPasswordForm({ supabaseConfigured }: { supabaseConfigured: b
                 id="new-password"
                 type={show ? "text" : "password"}
                 required
-                minLength={6}
+                minLength={8}
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 8 karakter"
                 className="w-full min-h-11 rounded-xl border border-slate-200 pl-3.5 pr-12 py-2.5 text-sm focus:outline-none focus:border-slate-900"
               />
               <button
@@ -124,7 +124,7 @@ export function AturPasswordForm({ supabaseConfigured }: { supabaseConfigured: b
               id="confirm-password"
               type={show ? "text" : "password"}
               required
-              minLength={6}
+              minLength={8}
               autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}

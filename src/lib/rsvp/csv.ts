@@ -8,7 +8,7 @@ export interface RsvpCsvRowInput {
 }
 
 function escapeCsvCell(value: string): string {
-  const safeFormula = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  const safeFormula = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safeFormula.replace(/"/g, '""')}"`;
 }
 

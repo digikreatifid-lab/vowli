@@ -236,10 +236,10 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
               id="auth-password"
               type={showPassword ? "text" : "password"}
               required={supabaseConfigured}
-              minLength={6}
+              minLength={mode === "register" ? 8 : 6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 6 karakter"
+              placeholder={mode === "register" ? "Minimal 8 karakter" : "Password Anda"}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               className="w-full min-h-11 rounded-xl border border-slate-200 pl-3.5 pr-12 py-2.5 text-sm focus:outline-none focus:border-slate-900"
             />

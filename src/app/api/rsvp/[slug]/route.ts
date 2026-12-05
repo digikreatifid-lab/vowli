@@ -4,7 +4,7 @@ import { readJsonBody } from "@/lib/http/readJsonBody";
 import { getPublicInvitationBySlug } from "@/lib/invitations/public";
 import { getClientIp } from "@/lib/http/clientIp";
 import { hitRateLimits } from "@/lib/http/rateLimit";
-import { createSupabaseAnonPublicClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { rsvpSubmitSchema } from "@/lib/validators";
 
@@ -120,7 +120,9 @@ export async function POST(
     );
   }
 
-  const supabase = createSupabaseAnonPublicClient();
+  // submit_rsvp hanya bisa dipanggil server (migration 36), supaya rate limit di atas
+  // tidak bisa dilewati dengan memanggil RPC Supabase langsung.
+  const supabase = createSupabaseAdminClient();
   const { data: created, error } = await supabase.rpc("submit_rsvp", {
     p_slug: normalizedSlug,
     p_guest_name: parsed.data.guest_name,
