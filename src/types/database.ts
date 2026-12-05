@@ -29,6 +29,7 @@ export type Database = {
         Row: {
           id: string;
           name: string;
+          email: string | null;
           phone: string | null;
           role: UserRole;
           created_at: string;
@@ -159,6 +160,7 @@ export type Database = {
           owner_id: string;
           slug: string;
           theme_id: string;
+          tier?: InvitationTier;
           content_json: InvitationContentJSON | Json;
         };
         Update: {
