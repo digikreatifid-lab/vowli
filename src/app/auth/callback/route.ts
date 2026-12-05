@@ -14,7 +14,10 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       // Tautan kedaluwarsa atau dibuka di browser berbeda dari tempat meminta.
-      const target = safeNext.startsWith("/atur-password") ? "/lupa-password?expired=1" : "/login";
+      // Email biasanya SUDAH terkonfirmasi oleh Supabase; sesi saja yang gagal dibuat di browser ini.
+      const target = safeNext.startsWith("/atur-password")
+        ? "/lupa-password?expired=1"
+        : `/login?confirmed=1&next=${encodeURIComponent(safeNext)}`;
       return NextResponse.redirect(new URL(target, getPublicOrigin(request)));
     }
   }

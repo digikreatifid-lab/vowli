@@ -7,7 +7,7 @@ import {
   formatCoupleNickTitle,
   formatIndonesianDateLong,
 } from "@/lib/format";
-import { extractYoutubeId } from "@/lib/validators";
+import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
@@ -1795,7 +1795,7 @@ export function CoutureThemeStage({
           {/* ================================================================
               SECTION 8: EXPANDABLE WEDDING GIFT / TANDA KASIH DRAWER + EMV CARDS
              ================================================================ */}
-          {content.sections.gift && (
+          {content.sections.gift && hasGiftContent(content) && (
             <section
               data-inv-sec="gift"
               className="relative z-10 px-6 py-12 text-center"
@@ -2271,7 +2271,7 @@ export function CoutureThemeStage({
                 Galeri
               </button>
             )}
-            {content.sections.gift && (
+            {content.sections.gift && hasGiftContent(content) && (
               <button
                 type="button"
                 onClick={() => scrollToSection("gift")}

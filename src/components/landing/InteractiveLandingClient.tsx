@@ -15,6 +15,8 @@ import { formatRupiah } from "@/lib/format";
 import { sanitizeSlug } from "@/lib/validators";
 import { THEME_LIST } from "@/themes/registry";
 import { TIER_LABEL } from "@/lib/tiers";
+import { getAdminWhatsappNumber } from "@/lib/payments/mode";
+import { trackPixel } from "@/lib/analytics/metaPixel";
 
 
 /** Tema berlatar terang: teks gelap di atas ilustrasi. */
@@ -334,7 +336,7 @@ const NAV_LINKS: ReadonlyArray<{ href: string; label: string; wo?: boolean }> = 
 const STEPS: ReadonlyArray<{ title: string; body: string }> = [
   {
     title: "Pilih tema, isi data dari HP",
-    body: "Nama mempelai, tanggal, lokasi, dan foto. Semua diisi di satu layar, tanpa perlu akun untuk mulai.",
+    body: "Daftar sekali dengan email, lalu isi nama mempelai, tanggal, lokasi, dan foto langsung dari HP.",
   },
   {
     title: "Cek pratinjau gratis",
@@ -451,6 +453,13 @@ export function InteractiveLandingClient({
   const startHref = (themeId?: string) => {
     const qs = new URLSearchParams();
     if (themeId) qs.set("theme", themeId);
+    // Nama yang sudah diketik di kartu amplop ikut ke draf (tidak perlu mengetik ulang).
+    const typedBride = brideName.trim();
+    const typedGroom = groomName.trim();
+    if (typedBride && typedGroom && (typedBride !== "Citra" || typedGroom !== "Dimas")) {
+      qs.set("w", typedBride.slice(0, 30));
+      qs.set("p", typedGroom.slice(0, 30));
+    }
     const code = adVoucher ?? (featuredPromo && promoActive ? featuredPromo.code : null);
     if (code) qs.set("voucher", code);
     return `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
@@ -559,7 +568,7 @@ export function InteractiveLandingClient({
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-vowli-gold-deep">
               <VowliMark size={22} />
-              Undangan Digital 3D · Tanpa Antre Admin
+              Undangan Digital · Tanpa Antre Admin
             </p>
             <h1 className="font-editorial font-semibold text-[2.75rem] sm:text-6xl lg:text-[3.6rem] leading-[1.06] tracking-[-0.01em] mt-4 text-balance">
               Buat Undangan Pernikahan Sendiri, Siap Sebar dalam 5 Menit.
@@ -883,7 +892,7 @@ export function InteractiveLandingClient({
                 items={[
                   "Semua tema Lite dan Pro, tanpa penanda Vowli",
                   "15 foto, video YouTube (16:9 dan Shorts 9:16)",
-                  "Musik dari YouTube atau unggah MP3",
+                  "Musik dari tautan YouTube pilihan Anda",
                   "Generator WhatsApp 4 gaya, moderasi RSVP, ekspor CSV",
                 ]}
                 cta="Coba Susun Pro Gratis"
@@ -1040,7 +1049,31 @@ export function InteractiveLandingClient({
           <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art</p>
         </div>
       </footer>
+      <AskWhatsappButton />
     </div>
+  );
+}
+
+/** Tombol mengambang "Tanya via WhatsApp" untuk calon pembeli yang ingin bertanya dulu. */
+function AskWhatsappButton() {
+  const number = getAdminWhatsappNumber();
+  if (!number) return null;
+  const text =
+    "Halo Admin Vowli, saya tertarik membuat undangan pernikahan digital. Boleh tanya-tanya dulu?";
+  return (
+    <a
+      href={`https://wa.me/${number}?text=${encodeURIComponent(text)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackPixel("Contact", { content_name: "landing_whatsapp" })}
+      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 min-h-12 pl-3.5 pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95"
+      aria-label="Tanya admin Vowli lewat WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="w-5 h-5 fill-current">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.28-.68-2.78-1.1-4.55-3.95-4.69-4.13-.14-.18-1.12-1.49-1.12-2.85 0-1.35.71-2.02.96-2.29.25-.27.55-.34.73-.34h.52c.17 0 .4-.06.62.48.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.12.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34Z" />
+      </svg>
+      Tanya via WA
+    </a>
   );
 }
 

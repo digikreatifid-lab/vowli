@@ -45,6 +45,7 @@ import { useInvitationAutosave } from "@/lib/studio/useAutosave";
 import {
   detectVideoAspectFromUrl,
   extractYoutubeId,
+  hasGiftContent,
   parseBulkGuestNames,
   sanitizeSlug,
   TURUT_MENGUNDANG_MAX_PER_SIDE,
@@ -80,6 +81,8 @@ interface StudioBuilderClientProps {
   initialIsWhitelabel: boolean;
   initialWoBrandName: string;
   initialWoContact: string;
+  /** true bila akun ini punya profil WO (kotak kuota WO hanya untuk mereka). */
+  isReseller?: boolean;
   initialContent: InvitationContentJSON;
   initialGuests: StudioGuestItem[];
   initialRsvps: StudioRsvpItem[];
@@ -163,6 +166,7 @@ export function StudioBuilderClient({
   initialIsWhitelabel,
   initialWoBrandName,
   initialWoContact,
+  isReseller = false,
   initialContent,
   initialGuests,
   initialRsvps,
@@ -340,7 +344,7 @@ export function StudioBuilderClient({
       });
       applyUrl(uploaded.url);
       const kb = Math.max(1, Math.round(uploaded.byteSize / 1024));
-      showToast(`Foto ${slotLabel} dikompresi ke WebP (${kb} KB)`);
+      showToast(`Foto ${slotLabel} tersimpan (${kb} KB)`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Gagal mengunggah foto.");
     } finally {
@@ -395,7 +399,7 @@ export function StudioBuilderClient({
       }));
 
       showToast(
-        `${uploadedUrls.length} foto galeri berhasil dikompresi & ditambahkan`,
+        `${uploadedUrls.length} foto galeri berhasil ditambahkan`,
       );
     } catch (err) {
       showToast(
@@ -414,13 +418,13 @@ export function StudioBuilderClient({
       content.hero_date,
     );
     const hasCoverPhoto = Boolean(content.cover.photo_url);
-    const hasValidMaps = content.events.some(
-      (ev) => ev.enabled && ev.maps_url.trim().startsWith("http"),
-    );
-    const hasGiftReady =
-      !content.sections.gift ||
-      content.gifts.banks.length > 0 ||
-      content.gifts.personal_qris.enabled;
+    const activeEvents = content.events.filter((ev) => ev.enabled);
+    const hasValidMaps =
+      activeEvents.length > 0 &&
+      activeEvents.every(
+        (ev) => ev.venue.trim() !== "" && ev.maps_url.trim().startsWith("http"),
+      );
+    const hasGiftReady = !content.sections.gift || hasGiftContent(content);
 
     return [
       { ok: hasNamesAndDate, label: "Nama mempelai & tanggal utama terisi" },
@@ -433,10 +437,15 @@ export function StudioBuilderClient({
       {
         ok: hasValidMaps,
         label: hasValidMaps
-          ? "Tautan Google Maps acara valid"
-          : "Tautan Google Maps belum diisi",
+          ? "Tempat dan Google Maps semua acara terisi"
+          : "Lengkapi tempat dan Google Maps di langkah Acara",
       },
-      { ok: hasGiftReady, label: "Rekening / QRIS amplop digital siap" },
+      {
+        ok: hasGiftReady,
+        label: hasGiftReady
+          ? "Amplop digital siap"
+          : "Isi rekening di langkah Kado, atau matikan Amplop Digital",
+      },
     ];
   }, [content]);
 
@@ -448,16 +457,21 @@ export function StudioBuilderClient({
       content.hero_date,
     );
     const hasCover = Boolean(content.cover.photo_url);
-    const hasEvent = content.events.some(
-      (ev) => ev.enabled && ev.maps_url.trim().startsWith("http"),
-    );
-    const hasGift =
-      content.gifts.banks.length > 0 || content.gifts.personal_qris.enabled;
+    const enabledEvents = content.events.filter((ev) => ev.enabled);
+    const hasEvent =
+      enabledEvents.length > 0 &&
+      enabledEvents.every(
+        (ev) => ev.venue.trim() !== "" && ev.maps_url.trim().startsWith("http"),
+      );
+    const hasGift = hasGiftContent(content);
     const hasPhotos = content.gallery.photos.length > 0;
     return [
       hasNames && hasCover,
       Boolean(
-        content.couple.bride.full.trim() && content.couple.groom.full.trim(),
+        content.couple.bride.full.trim() &&
+          content.couple.groom.full.trim() &&
+          content.couple.bride.parents.trim() &&
+          content.couple.groom.parents.trim(),
       ),
       hasEvent,
       hasPhotos,
@@ -1229,7 +1243,7 @@ export function StudioBuilderClient({
 
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
-                            Tanggal Utama (Hero &amp; Countdown)
+                            Tanggal Pernikahan (tampil di sampul &amp; hitung mundur)
                           </label>
                           <input
                             type="date"
@@ -1247,7 +1261,7 @@ export function StudioBuilderClient({
                         <div>
                           <div className="flex items-center justify-between mb-1">
                             <label className="text-xs font-semibold text-vowli-ink">
-                              Slug URL
+                              Alamat Undangan
                             </label>
                             {isSlugLocked && (
                               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
@@ -1277,7 +1291,7 @@ export function StudioBuilderClient({
 
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
-                            Simulasi Nama Tamu (`?to=`)
+                            Contoh Nama Tamu (hanya untuk pratinjau)
                           </label>
                           <input
                             type="text"
@@ -1303,8 +1317,7 @@ export function StudioBuilderClient({
                           >
                             {THEME_LIST.map((th) => (
                               <option key={th.id} value={th.id}>
-                                {th.name} ({th.minTier.toUpperCase()}
-                                {th.supports3d ? " · 3D" : ""})
+                                {th.name} · {TIER_LABEL[th.minTier]}
                               </option>
                             ))}
                           </select>
@@ -1637,7 +1650,7 @@ export function StudioBuilderClient({
                           Kutipan &amp; Ayat Suci
                         </h2>
                         <p className="text-xs text-vowli-muted">
-                          Pilih kategori lalu klik kartu kutipan siap pakai—teks
+                          Pilih kategori lalu klik kutipan siap pakai. Teks
                           tetap dapat disunting manual.
                         </p>
                       </div>
@@ -2486,9 +2499,8 @@ export function StudioBuilderClient({
                             </span>
                           </div>
                           <p className="text-xs text-vowli-muted mt-0.5">
-                            Maksimal {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} file foto
-                            (otomatis dikompresi ke WebP &lt; 300 KB di
-                            browser).
+                            Maksimal {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} foto. Foto
+                            otomatis diperkecil supaya undangan cepat dibuka.
                           </p>
                         </div>
 
@@ -2522,7 +2534,7 @@ export function StudioBuilderClient({
 
                       {content.gallery.photos.length === 0 ? (
                         <div className="p-6 rounded-control border border-dashed border-vowli-border text-center text-xs text-vowli-muted">
-                          Belum ada foto galeri diunggah (batas keras{" "}
+                          Belum ada foto galeri (maksimal{" "}
                           {MEDIA_LIMITS.MAX_GALLERY_PHOTOS} foto). Tekan{" "}
                           <strong>+ Upload Foto</strong> untuk memilih beberapa
                           foto sekaligus.
@@ -2640,8 +2652,7 @@ export function StudioBuilderClient({
                             Amplop Digital &amp; Alamat Kado
                           </h2>
                           <p className="text-xs text-vowli-muted">
-                            Rekening bank / e-wallet (kartu 3D tilt) dan alamat
-                            kado fisik.
+                            Rekening bank / e-wallet dan alamat kirim kado.
                           </p>
                         </div>
                         <button
@@ -2899,37 +2910,7 @@ export function StudioBuilderClient({
                   {/* ==================== TAB 8: WA & PUBLIKASI ==================== */}
                   {showTab(8) && (
                     <div className="space-y-5">
-                      {status !== "active" ? (
-                        <ActivationGate
-                          title="Sebar WhatsApp terbuka setelah undangan aktif"
-                          body="Pesan WhatsApp massal dengan 4 gaya sapaan dan penerimaan RSVP dikunci selama undangan berstatus Draft. Aktifkan paket 1 tahun untuk membukanya."
-                          benefits={[
-                            "Kirim ke banyak tamu sekaligus, nama tamu terisi otomatis",
-                            "RSVP dan ucapan tamu masuk ke Buku Tamu",
-                          ]}
-                          ghost={
-                            <div className="space-y-3">
-                              <div className="flex gap-1.5">
-                                {["Formal", "Santai", "Islami", "Singkat"].map(
-                                  (l) => (
-                                    <span
-                                      key={l}
-                                      className="px-3 py-1.5 rounded-field text-xs bg-vowli-line"
-                                    >
-                                      {l}
-                                    </span>
-                                  ),
-                                )}
-                              </div>
-                              <div className="rounded-control border border-vowli-line p-3 text-sm leading-relaxed">
-                                Assalamualaikum, kepada Yth. Bapak/Ibu/Saudara/i
-                                Nama Tamu, kami mengundang Anda ke acara
-                                pernikahan kami. Buka undangan di tautan berikut.
-                              </div>
-                            </div>
-                          }
-                        />
-                      ) : (
+                      {status === "active" && (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div>
@@ -3053,76 +3034,11 @@ export function StudioBuilderClient({
                         </div>
                       )}
 
-                      {/* Tautan Pratinjau Draf 48 Jam (noindex, tanpa og:image) */}
-                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <div className="text-xs font-bold text-vowli-ink">
-                              Tautan Pratinjau Draf 48 Jam
-                            </div>
-                            <p className="text-xs text-vowli-muted">
-                              Dilengkapi watermark diagonal &amp; tanpa{" "}
-                              <code>og:image</code> untuk dicek bersama pasangan
-                              sebelum bayar.
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const res = await fetch(
-                                `/api/invitations/${encodeURIComponent(invitationId)}/preview-token`,
-                                { method: "POST" },
-                              );
-                              if (res.ok) {
-                                const data = (await res.json()) as {
-                                  previewToken?: string;
-                                };
-                                if (data.previewToken) {
-                                  setPreviewToken(data.previewToken);
-                                  showToast(
-                                    "Token pratinjau 48 jam diperbarui",
-                                  );
-                                }
-                              }
-                            }}
-                            className="px-2.5 py-1 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink hover:border-vowli-ink cursor-pointer"
-                          >
-                            Reset Token 48j
-                          </button>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <code className="flex-1 min-w-0 truncate rounded-field bg-white border border-vowli-line px-2.5 py-1.5 text-xs text-vowli-ink">
-                            {`/preview/${slug}?token=${previewToken}`}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const fullUrl = `${window.location.origin}/preview/${encodeURIComponent(slug)}?token=${encodeURIComponent(previewToken)}`;
-                              if (navigator.clipboard?.writeText) {
-                                void navigator.clipboard.writeText(fullUrl);
-                              }
-                              showToast("Tautan pratinjau 48 jam disalin");
-                            }}
-                            className="px-3 py-1.5 rounded-field bg-vowli-ink text-white text-xs font-semibold cursor-pointer"
-                          >
-                            Salin
-                          </button>
-                          <a
-                            href={`/preview/${encodeURIComponent(slug)}?token=${encodeURIComponent(previewToken)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink"
-                          >
-                            Buka
-                          </a>
-                        </div>
-                      </div>
-
                       {/* Pre-Publish Checklist & Ringkasan Paket */}
                       <div id="aktivasi-paket" className="pt-4 border-t border-vowli-line space-y-3 scroll-mt-20">
                         <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2">
                           <div className="text-xs font-bold text-vowli-ink">
-                            Pre-Publish Checklist (Validasi Kesiapan)
+                            Cek Kesiapan Sebelum Aktif
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                             {prePublishChecks.map((chk) => (
@@ -3147,12 +3063,12 @@ export function StudioBuilderClient({
                               {
                                 id: "lite",
                                 title: `Lite · ${formatRupiah(prices.LITE_IDR)}`,
-                                sub: "Aktif 1 tahun · Watermark",
+                                sub: "Aktif 1 tahun · ada tanda kecil Vowli",
                               },
                               {
                                 id: "pro",
                                 title: `Pro · ${formatRupiah(prices.PRO_IDR)}`,
-                                sub: "1 tahun · Bebas watermark + 3D",
+                                sub: "Aktif 1 tahun · tanpa tanda Vowli",
                               },
                               {
                                 id: "gold",
@@ -3186,6 +3102,14 @@ export function StudioBuilderClient({
                             </button>
                           ))}
                         </div>
+                        {selectedTheme.minTier !== "lite" && status === "draft" && (
+                          <p className="text-xs text-vowli-muted leading-relaxed">
+                            Tema <strong className="text-vowli-ink">{selectedTheme.name}</strong> termasuk
+                            paket {TIER_LABEL[selectedTheme.minTier]}, jadi paket di bawahnya tidak bisa
+                            dipilih. Ingin lebih hemat? Ganti ke tema Lite di langkah 1 (mulai{" "}
+                            {formatRupiah(prices.LITE_IDR)}).
+                          </p>
+                        )}
 
                         <label className="flex items-center gap-2.5 p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs cursor-pointer">
                           <input
@@ -3268,7 +3192,7 @@ export function StudioBuilderClient({
                                 : "font-medium text-vowli-muted hover:text-vowli-ink"
                             }`}
                           >
-                            QRIS (Default · Rp0 Biaya Admin)
+                            Bayar pakai QRIS · tanpa biaya admin
                           </button>
                           {!isManualPaymentMode() && (
                             <button
@@ -3316,7 +3240,7 @@ export function StudioBuilderClient({
                           </button>
                         </div>
 
-                        {status === "draft" && (
+                        {status === "draft" && (isReseller || mode === "local") && (
                           <div className="p-3.5 rounded-card bg-emerald-950 text-white flex items-center justify-between gap-3">
                             <div>
                               <div className="text-xs text-emerald-300">
@@ -3339,10 +3263,106 @@ export function StudioBuilderClient({
                         )}
                       </div>
 
+                      {/* Tautan Pratinjau Draf 48 Jam (noindex, tanpa og:image) */}
+                      <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-bold text-vowli-ink">
+                              Tautan Pratinjau Draf 48 Jam
+                            </div>
+                            <p className="text-xs text-vowli-muted">
+                              Kirim ke pasangan atau keluarga untuk dicek sebelum
+                              bayar. Berlaku 48 jam dan bertanda &quot;Pratinjau&quot;.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await fetch(
+                                `/api/invitations/${encodeURIComponent(invitationId)}/preview-token`,
+                                { method: "POST" },
+                              );
+                              if (res.ok) {
+                                const data = (await res.json()) as {
+                                  previewToken?: string;
+                                };
+                                if (data.previewToken) {
+                                  setPreviewToken(data.previewToken);
+                                  showToast(
+                                    "Token pratinjau 48 jam diperbarui",
+                                  );
+                                }
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink hover:border-vowli-ink cursor-pointer"
+                          >
+                            Buat Tautan Baru
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <code className="flex-1 min-w-0 truncate rounded-field bg-white border border-vowli-line px-2.5 py-1.5 text-xs text-vowli-ink">
+                            {`/preview/${slug}?token=${previewToken}`}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const fullUrl = `${window.location.origin}/preview/${encodeURIComponent(slug)}?token=${encodeURIComponent(previewToken)}`;
+                              if (navigator.clipboard?.writeText) {
+                                void navigator.clipboard.writeText(fullUrl);
+                              }
+                              showToast("Tautan pratinjau 48 jam disalin");
+                            }}
+                            className="px-3 py-1.5 rounded-field bg-vowli-ink text-white text-xs font-semibold cursor-pointer"
+                          >
+                            Salin
+                          </button>
+                          <a
+                            href={`/preview/${encodeURIComponent(slug)}?token=${encodeURIComponent(previewToken)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-field border border-vowli-border bg-white text-xs font-semibold text-vowli-ink"
+                          >
+                            Buka
+                          </a>
+                        </div>
+                      </div>
+
+                      {status !== "active" && (
+                        <ActivationGate
+                          title="Sebar WhatsApp terbuka setelah undangan aktif"
+                          body="Pesan WhatsApp massal dengan 4 gaya sapaan dan penerimaan RSVP dikunci selama undangan berstatus Draft. Aktifkan paket 1 tahun untuk membukanya."
+                          benefits={[
+                            "Kirim ke banyak tamu sekaligus, nama tamu terisi otomatis",
+                            "RSVP dan ucapan tamu masuk ke Buku Tamu",
+                          ]}
+                          ghost={
+                            <div className="space-y-3">
+                              <div className="flex gap-1.5">
+                                {["Formal", "Santai", "Islami", "Singkat"].map(
+                                  (l) => (
+                                    <span
+                                      key={l}
+                                      className="px-3 py-1.5 rounded-field text-xs bg-vowli-line"
+                                    >
+                                      {l}
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                              <div className="rounded-control border border-vowli-line p-3 text-sm leading-relaxed">
+                                Assalamualaikum, kepada Yth. Bapak/Ibu/Saudara/i
+                                Nama Tamu, kami mengundang Anda ke acara
+                                pernikahan kami. Buka undangan di tautan berikut.
+                              </div>
+                            </div>
+                          }
+                        />
+                      )}
+
                       {/* Preview Bubble WhatsApp Open Graph */}
                       <div className="pt-4 border-t border-vowli-line space-y-2.5">
                         <div className="text-xs font-bold text-vowli-ink">
-                          Pratinjau Tampilan Tautan di WhatsApp (Open Graph)
+                          Tampilan Saat Tautan Dibagikan di WhatsApp
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <input
@@ -3357,7 +3377,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="Judul OG WhatsApp"
+                            placeholder="Judul yang tampil di WhatsApp"
                             className="rounded-control border border-vowli-line px-3 py-2 text-xs"
                           />
                           <input
@@ -3372,7 +3392,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="Deskripsi OG WhatsApp"
+                            placeholder="Kalimat singkat di bawah judul"
                             className="rounded-control border border-vowli-line px-3 py-2 text-xs"
                           />
                         </div>

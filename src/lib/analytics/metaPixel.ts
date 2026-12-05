@@ -53,6 +53,7 @@ export type PixelEvent =
   | "AddToCart"
   | "AddPaymentInfo"
   | "Lead"
+  | "Contact"
   | "Purchase";
 
 /** Kirim event standar. Tidak melakukan apa-apa bila Pixel belum aktif di halaman ini. */

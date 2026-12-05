@@ -17,18 +17,26 @@ export const metadata: Metadata = {
 export default async function MulaiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; voucher?: string }>;
+  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string }>;
 }) {
   const params = await searchParams;
+  const cleanNick = (v?: string) =>
+    v?.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30) || undefined;
+  const brideNick = cleanNick(params.w);
+  const groomNick = cleanNick(params.p);
   const theme = params.theme && THEME_REGISTRY[params.theme] ? params.theme : undefined;
   const voucher = params.voucher?.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40) || undefined;
   const qs = new URLSearchParams();
   if (theme) qs.set("theme", theme);
   if (voucher) qs.set("voucher", voucher);
+  if (brideNick && groomNick) {
+    qs.set("w", brideNick);
+    qs.set("p", groomNick);
+  }
   const self = `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
 
   if (!isSupabaseConfigured()) {
-    return <MulaiClient mode="local" theme={theme} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
+    return <MulaiClient mode="local" theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
   }
 
   const supabase = await createSupabaseServerClient();
@@ -57,5 +65,5 @@ export default async function MulaiPage({
     redirect(`/builder/${encodeURIComponent(draft.id)}${suffix}`);
   }
 
-  return <MulaiClient mode="cloud" theme={theme} suffix={suffix} />;
+  return <MulaiClient mode="cloud" theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={suffix} />;
 }

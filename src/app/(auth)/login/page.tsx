@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; confirmed?: string }>;
 }) {
   const params = await searchParams;
   const safeNext = safeNextPath(params.next);
@@ -21,6 +21,11 @@ export default async function LoginPage({
         mode="login"
         supabaseConfigured={isSupabaseConfigured()}
         nextPath={params.next ? safeNext : undefined}
+        notice={
+          params.confirmed === "1"
+            ? "Tautan konfirmasi sudah dibuka. Silakan masuk dengan email dan password yang tadi Anda buat untuk melanjutkan."
+            : null
+        }
       />
     </main>
   );

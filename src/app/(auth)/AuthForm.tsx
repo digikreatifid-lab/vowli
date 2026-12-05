@@ -12,9 +12,32 @@ interface AuthFormProps {
   mode: "login" | "register";
   supabaseConfigured: boolean;
   nextPath?: string;
+  /** Tampil di atas form, mis. setelah tautan konfirmasi email dibuka di browser lain. */
+  notice?: string | null;
 }
 
-export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: AuthFormProps) {
+/** Pesan error Supabase (bahasa Inggris) diterjemahkan ke kalimat yang dimengerti customer. */
+function translateAuthError(message: string, code?: string): string {
+  const m = `${code ?? ""} ${message}`.toLowerCase();
+  if (m.includes("already registered") || m.includes("user_already_exists") || m.includes("already been registered")) {
+    return "Email ini sudah terdaftar. Silakan masuk, atau pakai Lupa password bila lupa.";
+  }
+  if (m.includes("rate limit") || m.includes("over_email_send_rate_limit") || m.includes("too many")) {
+    return "Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit lalu coba lagi.";
+  }
+  if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short"))) {
+    return "Password terlalu pendek atau mudah ditebak. Gunakan minimal 8 karakter.";
+  }
+  if (m.includes("invalid") && m.includes("email")) {
+    return "Format email belum benar. Contoh: nama@gmail.com.";
+  }
+  if (m.includes("signup") && m.includes("disabled")) {
+    return "Pendaftaran sedang ditutup sementara. Hubungi admin Vowli lewat WhatsApp.";
+  }
+  return "Pendaftaran belum berhasil. Periksa data Anda lalu coba lagi.";
+}
+
+export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, notice }: AuthFormProps) {
   const nextPath = nextPathProp ?? (mode === "register" ? "/mulai" : "/dashboard");
   const [sentToEmail, setSentToEmail] = useState<string | null>(null);
   const router = useRouter();
@@ -26,11 +49,33 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  async function handleResend() {
+    if (!unconfirmedEmail) return;
+    setResendState("sending");
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: unconfirmedEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+      setResendState(error ? "failed" : "sent");
+    } catch {
+      setResendState("failed");
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
+    setUnconfirmedEmail(null);
+    setResendState("idle");
 
     if (!supabaseConfigured) {
       router.push(nextPath);
@@ -59,7 +104,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
         });
 
         if (error) {
-          setErrorMsg(error.message);
+          setErrorMsg(translateAuthError(error.message, error.code));
           return;
         }
 
@@ -84,7 +129,19 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
       });
 
       if (error) {
-        setErrorMsg("Email atau kata sandi belum sesuai.");
+        const raw = `${error.code ?? ""} ${error.message}`.toLowerCase();
+        if (raw.includes("email_not_confirmed") || raw.includes("not confirmed")) {
+          setUnconfirmedEmail(email.trim());
+          setErrorMsg(
+            "Email Anda belum dikonfirmasi. Buka email dari Vowli lalu tekan tautan konfirmasi, kemudian masuk lagi di sini.",
+          );
+          return;
+        }
+        if (raw.includes("rate limit") || raw.includes("too many")) {
+          setErrorMsg("Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.");
+          return;
+        }
+        setErrorMsg("Email atau password belum sesuai. Lupa password? Tekan tautan Lupa password di atas kolom password.");
         return;
       }
 
@@ -135,12 +192,51 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp }: A
         </div>
       )}
 
+      {notice && !errorMsg && !infoMsg && (
+        <div
+          role="status"
+          className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"
+        >
+          {notice}
+        </div>
+      )}
+
       {errorMsg && (
         <div
           role="alert"
           className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium"
         >
           {errorMsg}
+          {unconfirmedEmail && (
+            <div className="mt-2.5 space-y-2">
+              {/@gmail\.com$/i.test(unconfirmedEmail) && (
+                <a
+                  href="https://mail.google.com/mail/u/0/#search/from%3Avowli"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full min-h-11 items-center justify-center rounded-xl bg-rose-700 text-white text-xs font-bold"
+                >
+                  Buka Gmail
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resendState === "sending" || resendState === "sent"}
+                className="flex w-full min-h-11 items-center justify-center rounded-xl border border-rose-300 bg-white text-rose-800 text-xs font-bold disabled:opacity-60 cursor-pointer"
+              >
+                {resendState === "sending"
+                  ? "Mengirim..."
+                  : resendState === "sent"
+                    ? "Email konfirmasi sudah dikirim ulang"
+                    : "Kirim ulang email konfirmasi"}
+              </button>
+              {resendState === "failed" && (
+                <p className="text-[11px]">Belum bisa mengirim ulang. Tunggu beberapa menit lalu coba lagi.</p>
+              )}
+              <p className="text-[11px] font-normal">Tidak ada di kotak masuk? Cek folder Spam atau Promosi.</p>
+            </div>
+          )}
         </div>
       )}
 

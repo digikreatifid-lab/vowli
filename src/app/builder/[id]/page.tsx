@@ -129,6 +129,7 @@ export default async function StudioBuilderPage({
       initialIsWhitelabel={invitation.is_whitelabel}
       initialWoBrandName={reseller?.brand_name ?? ""}
       initialWoContact={reseller?.wa_number ?? ""}
+      isReseller={Boolean(reseller)}
       initialContent={content}
       initialGuests={mappedGuests}
       initialRsvps={mappedRsvps}

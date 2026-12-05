@@ -7,7 +7,7 @@ import { DEFAULT_THEME_ID } from "@/lib/constants";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import {
-  createDefaultInvitationContent,
+  createStarterInvitationContent,
   sanitizeSlug,
   slugSchema,
 } from "@/lib/validators";
@@ -101,10 +101,7 @@ export async function POST(request: Request) {
     ? `${baseSlug}-${suffix}`
     : `undangan-${suffix}`;
 
-  const initialContent = createDefaultInvitationContent({ theme_id });
-  initialContent.couple.bride.nick = bride_nick;
-  initialContent.couple.groom.nick = groom_nick;
-  initialContent.meta.og_title = `Undangan Pernikahan ${bride_nick} & ${groom_nick}`;
+  const initialContent = createStarterInvitationContent({ theme_id, bride_nick, groom_nick });
 
   const { data, error } = await supabase
     .from("invitations")

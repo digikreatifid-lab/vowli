@@ -7,7 +7,7 @@ import { validateInvitationPublishReadiness } from "@/lib/payments/pricing";
 import { getThemeDefinition } from "@/themes/registry";
 import { tierAllows } from "@/lib/tiers";
 import {
-  createDefaultInvitationContent,
+  createStarterInvitationContent,
   invitationContentSchema,
   sanitizeSlug,
   slugSchema,
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 
   // Data kosong tidak boleh diisi data contoh (rekening/nama palsu): blok data harus lengkap
   // per bagian, sedangkan bagian yang tidak disebut memakai bawaan.
-  const merged = { ...createDefaultInvitationContent(), ...req.content } as Record<string, unknown>;
+  const merged = { ...createStarterInvitationContent(), ...req.content } as Record<string, unknown>;
   const content = invitationContentSchema.safeParse(merged);
   if (!content.success) {
     const issue = content.error.issues[0];

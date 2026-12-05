@@ -490,6 +490,49 @@ function toStringList(value: unknown): string[] {
     .slice(0, TURUT_MENGUNDANG_MAX_PER_SIDE);
 }
 
+/** Bagian Amplop Digital hanya ditampilkan bila ada sesuatu untuk ditampilkan. */
+export function hasGiftContent(c: InvitationContentJSON): boolean {
+  return (
+    c.gifts.banks.length > 0 ||
+    (c.gifts.personal_qris.enabled && Boolean(c.gifts.personal_qris.image_url)) ||
+    (c.gifts.physical_kado.enabled && Boolean(c.gifts.physical_kado.address.trim()))
+  );
+}
+
+/**
+ * Isi awal draf BARU milik customer: tanpa data contoh (alamat, rekening, kisah cinta)
+ * supaya tidak ada undangan yang tersebar dengan data orang lain. Kolom kosong diisi
+ * customer di builder; contoh tetap tampil sebagai placeholder di kolom.
+ */
+export function createStarterInvitationContent(params?: {
+  theme_id?: string;
+  bride_nick?: string;
+  groom_nick?: string;
+}): InvitationContentJSON {
+  const c = createDefaultInvitationContent({ theme_id: params?.theme_id });
+  const bride = params?.bride_nick?.trim() || "Wulan";
+  const groom = params?.groom_nick?.trim() || "Brian";
+  c.meta.og_title = `Undangan Pernikahan ${bride} & ${groom}`;
+  c.couple.bride = { nick: bride, full: bride, parents: "", ig: "", photo_url: null };
+  c.couple.groom = { nick: groom, full: groom, parents: "", ig: "", photo_url: null };
+  c.turut_mengundang = { enabled: false, bride_side: [], groom_side: [], text: "" };
+  c.events = c.events.map((ev) => ({
+    ...ev,
+    date: c.hero_date,
+    time: "",
+    venue: "",
+    address: "",
+    maps_url: "",
+  }));
+  c.love_story = { ...c.love_story, chapters: [] };
+  c.gifts = {
+    banks: [],
+    physical_kado: { enabled: false, name: "", address: "" },
+    personal_qris: { enabled: false, image_url: null },
+  };
+  return c;
+}
+
 export function parseInvitationContent(raw: unknown): InvitationContentJSON {
   const direct = invitationContentSchema.safeParse(raw);
   if (direct.success) {

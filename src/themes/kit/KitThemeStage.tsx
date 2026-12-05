@@ -7,7 +7,7 @@ import {
   formatCoupleNickTitle,
   formatIndonesianDateLong,
 } from "@/lib/format";
-import { extractYoutubeId } from "@/lib/validators";
+import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
@@ -1673,7 +1673,7 @@ export function KitThemeStage({
       )}
 
       {/* WEDDING GIFT */}
-      {content.sections.gift && (
+      {content.sections.gift && hasGiftContent(content) && (
         <section data-inv-sec="gift" className="relative z-10 px-6 py-12 text-center" style={{ backgroundColor: "var(--vk-bg-secondary)" }}>
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-4">
             {assets.giftIcon && (
@@ -1972,7 +1972,7 @@ export function KitThemeStage({
           { key: "mempelai", label: "Mempelai", show: content.sections.brideGroom },
           { key: "acara", label: "Acara", show: content.sections.events },
           { key: "galeri", label: "Galeri", show: content.sections.gallery },
-          { key: "gift", label: "Gift", show: content.sections.gift },
+          { key: "gift", label: "Gift", show: content.sections.gift && hasGiftContent(content) },
           { key: "rsvp", label: "RSVP", show: content.sections.rsvp },
         ]
           .filter((n) => n.show)

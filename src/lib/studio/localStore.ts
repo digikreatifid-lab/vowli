@@ -1,5 +1,10 @@
 import { DEFAULT_THEME_ID } from "@/lib/constants";
-import { createDefaultInvitationContent, parseInvitationContent, sanitizeSlug } from "@/lib/validators";
+import {
+  createDefaultInvitationContent,
+  createStarterInvitationContent,
+  parseInvitationContent,
+  sanitizeSlug,
+} from "@/lib/validators";
 import type {
   InvitationContentJSON,
   InvitationStatus,
@@ -217,10 +222,11 @@ export function createNewLocalInvitation(params?: {
   const id = `local-${Date.now()}`;
   const slug = sanitizeSlug(`${brideNick}-${groomNick}-${nextIndex}`) || `undangan-${nextIndex}`;
 
-  const content = createDefaultInvitationContent({ theme_id: themeId });
-  content.couple.bride.nick = brideNick;
-  content.couple.groom.nick = groomNick;
-  content.meta.og_title = `Undangan Pernikahan ${brideNick} & ${groomNick}`;
+  const content = createStarterInvitationContent({
+    theme_id: themeId,
+    bride_nick: brideNick,
+    groom_nick: groomNick,
+  });
 
   const created: StudioInvitationRecord = {
     id,
