@@ -283,6 +283,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      leads: {
+        Row: {
+          id: string;
+          name: string;
+          phone: string;
+          interest: string;
+          wedding_date: string | null;
+          message: string | null;
+          source: string;
+          utm: Json;
+          stage: string;
+          admin_note: string;
+          contact_count: number;
+          last_contact_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          phone: string;
+          interest?: string;
+          wedding_date?: string | null;
+          message?: string | null;
+          source?: string;
+          utm?: Json;
+          stage?: string;
+          admin_note?: string;
+          contact_count?: number;
+          last_contact_at?: string | null;
+        };
+        Update: {
+          name?: string;
+          phone?: string;
+          interest?: string;
+          wedding_date?: string | null;
+          message?: string | null;
+          utm?: Json;
+          stage?: string;
+          admin_note?: string;
+          contact_count?: number;
+          last_contact_at?: string | null;
+        };
+        Relationships: [];
+      };
       app_settings: {
         Row: {
           key: string;

@@ -33,3 +33,18 @@ describe("draf baru customer tanpa data contoh", () => {
     expect(hasGiftContent(filled)).toBe(true);
   });
 });
+
+import fs from "node:fs";
+import path from "node:path";
+
+describe("migration 37 leads", () => {
+  const sql = fs.readFileSync(
+    path.resolve(__dirname, "../supabase/migrations/20261205000037_leads_crm.sql"),
+    "utf8",
+  );
+  it("hanya service_role yang punya akses", () => {
+    expect(sql).toContain("enable row level security");
+    expect(sql).toContain("revoke all on public.leads from anon, authenticated");
+    expect(sql).toContain("unique index if not exists leads_phone_key");
+  });
+});
