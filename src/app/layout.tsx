@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   },
   description:
     "Pilih tema interaktif, isi data mempelai langsung dari HP, dan lihat pratinjaunya seketika. Coba gratis, bayar lewat QRIS saat siap aktif 1 tahun.",
+  other: {
+    "facebook-domain-verification": "dhikdrhvz2u4cwcz0suxbuio22ytti",
+  },
 };
 
 export default function RootLayout({
