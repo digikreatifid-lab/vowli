@@ -213,6 +213,12 @@ describe("Fase 3 — YouTube BGM 1px x 1px (iOS Safari) & Theme Registry 3 Tema"
       "balla-kencana",
       "pinto-aceh",
       "siger-tapis",
+      "monochrome-atelier",
+      "sable-and-sand",
+      "sage-and-shadow",
+      "slate-and-silver",
+      "mauve-noir",
+      "noir-and-petal",
     ]);
     expect(THEME_LIST.filter((t) => t.supports3d).length).toBeGreaterThanOrEqual(6);
   });

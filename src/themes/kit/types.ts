@@ -140,6 +140,8 @@ export interface KitLiving {
   coverTextTop?: number;
   /** Judul tetap di atas (coverTextTop), kartu tamu + tombol buka dipindah ke bagian bawah cover. */
   coverSplit?: boolean;
+  /** Warna tulisan sampul bila gambar cover gelap sedangkan seksi lain terang (heading/muted/accent). */
+  coverInk?: { heading: string; muted: string; accent: string };
   /** Gambar bingkai berukir untuk kutipan: teks diletakkan di dalam lubang ovalnya. */
   quoteFrame?: { src: string; window: KitArtWindow };
 }

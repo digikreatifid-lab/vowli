@@ -175,6 +175,41 @@ const DESKTOP_STAGE_STYLES: Readonly<
     border: "rgba(142, 62, 36, 0.24)",
     gradient:
       "linear-gradient(180deg, rgba(38,24,17,0) 0%, rgba(38,24,17,0.4) 56%, rgba(38,24,17,0.88) 100%)",
+  },  "monochrome-atelier": {
+    shellBg: "#E9E5DF",
+    border: "rgba(38,36,34,0.22)",
+    gradient:
+      "linear-gradient(180deg, rgba(38,36,34,0) 0%, rgba(38,36,34,0.4) 56%, rgba(38,36,34,0.88) 100%)",
+  },
+  "sable-and-sand": {
+    shellBg: "#EDE3D4",
+    border: "rgba(74,66,58,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(44,38,33,0) 0%, rgba(44,38,33,0.4) 56%, rgba(44,38,33,0.88) 100%)",
+  },
+  "sage-and-shadow": {
+    shellBg: "#E4E9E1",
+    border: "rgba(58,64,58,0.22)",
+    gradient:
+      "linear-gradient(180deg, rgba(47,52,47,0) 0%, rgba(47,52,47,0.4) 56%, rgba(47,52,47,0.88) 100%)",
+  },
+  "slate-and-silver": {
+    shellBg: "#E4E5E6",
+    border: "rgba(52,54,56,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(43,45,47,0) 0%, rgba(43,45,47,0.4) 56%, rgba(43,45,47,0.88) 100%)",
+  },
+  "mauve-noir": {
+    shellBg: "#E6D3D0",
+    border: "rgba(42,40,41,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(42,40,41,0) 0%, rgba(42,40,41,0.4) 56%, rgba(42,40,41,0.88) 100%)",
+  },
+  "noir-and-petal": {
+    shellBg: "#1E1E1E",
+    border: "rgba(232,207,194,0.25)",
+    gradient:
+      "linear-gradient(180deg, rgba(30,30,30,0) 0%, rgba(30,30,30,0.4) 56%, rgba(30,30,30,0.88) 100%)",
   },
 };
 

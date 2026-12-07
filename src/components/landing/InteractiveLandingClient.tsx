@@ -26,7 +26,7 @@ const GOLD_THEME_COUNT = THEME_LIST.filter((t) => t.minTier === "gold").length;
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
 const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis"]);
+const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis", "monochrome-atelier", "sable-and-sand", "sage-and-shadow", "slate-and-silver", "mauve-noir"]);
 
 const THEME_CARD_META: Readonly<
   Record<
@@ -318,6 +318,71 @@ const THEME_CARD_META: Readonly<
     dateLabel: "16 Desember 2028",
     venue: "Sesat Agung · Bandar Lampung",
     tagline: "Siger Emas & Kain Tapis",
+  },  "monochrome-atelier": {
+    pillBg: "#262422",
+    pillText: "#F4F2EF",
+    cardAccentBg: "#EAE7E2",
+    sceneBg: "/themes/monochrome-atelier/scene.webp",
+    archBorder: "4px double #8C857B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "12 Juni 2027",
+    venue: "Galeri Nasional · Jakarta",
+    tagline: "Monochrome & Olive Shadow",
+  },
+  "sable-and-sand": {
+    pillBg: "#4A423A",
+    pillText: "#F2EAE0",
+    cardAccentBg: "#E8DDCE",
+    sceneBg: "/themes/sable-and-sand/scene.webp",
+    archBorder: "4px double #9A8D7F",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "4 Agustus 2027",
+    venue: "Villa Pasir Putih · Ubud",
+    tagline: "Sable & Olive Shadow",
+  },
+  "sage-and-shadow": {
+    pillBg: "#4F5D4E",
+    pillText: "#F6F7F4",
+    cardAccentBg: "#E9EEE6",
+    sceneBg: "/themes/sage-and-shadow/scene.webp",
+    archBorder: "4px double #6B7A6A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "26 September 2027",
+    venue: "Taman Botani · Bogor",
+    tagline: "Sage Leaf & Quiet Arch",
+  },
+  "slate-and-silver": {
+    pillBg: "#343638",
+    pillText: "#F2F2F2",
+    cardAccentBg: "#E6E7E8",
+    sceneBg: "/themes/slate-and-silver/scene.webp",
+    archBorder: "4px double #7A7F85",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "18 Oktober 2027",
+    venue: "Ruang Seni Kota · Surabaya",
+    tagline: "Slate Palm & Silver Arch",
+  },
+  "mauve-noir": {
+    pillBg: "#A47775",
+    pillText: "#F5ECEB",
+    cardAccentBg: "#EADCDA",
+    sceneBg: "/themes/mauve-noir/scene.webp",
+    archBorder: "4px double #C49A96",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "14 November 2027",
+    venue: "Rumah Kaca · Bandung",
+    tagline: "Dusty Rose & Charcoal",
+  },
+  "noir-and-petal": {
+    pillBg: "#E8CFC2",
+    pillText: "#1E1E1E",
+    cardAccentBg: "#2A2A2A",
+    sceneBg: "/themes/noir-and-petal/scene.webp",
+    archBorder: "4px double #E8CFC2",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "31 Desember 2027",
+    venue: "The Ritz-Carlton · Jakarta",
+    tagline: "Noir Frame & Peach Rose",
   },
 };
 
@@ -408,10 +473,11 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
   },
 ];
 
-type ThemeFilter = "semua" | "terang" | "gelap" | "lite" | "pro" | "gold";
+type ThemeFilter = "semua" | "minimalis" | "terang" | "gelap" | "lite" | "pro" | "gold";
 
 const FILTERS: ReadonlyArray<{ id: ThemeFilter; label: string }> = [
   { id: "semua", label: "Semua" },
+  { id: "minimalis", label: "Minimalis" },
   { id: "terang", label: "Terang" },
   { id: "gelap", label: "Gelap" },
   { id: "lite", label: "Lite" },
@@ -477,6 +543,7 @@ export function InteractiveLandingClient({
     () =>
       THEME_LIST.filter((t) => {
         if (themeFilter === "semua") return true;
+        if (themeFilter === "minimalis") return t.category === "minimalis";
         if (themeFilter === "terang") return LIGHT_THEME_IDS.has(t.id);
         if (themeFilter === "gelap") return !LIGHT_THEME_IDS.has(t.id);
         return t.minTier === themeFilter;

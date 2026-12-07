@@ -44,6 +44,18 @@ import { BallaKencanaThemeRenderer } from "@/themes/balla-kencana/ThemeRenderer"
 import { BALLA_KENCANA_KIT } from "@/themes/balla-kencana/theme.config";
 import { PintoAcehThemeRenderer } from "@/themes/pinto-aceh/ThemeRenderer";
 import { PINTO_ACEH_KIT } from "@/themes/pinto-aceh/theme.config";
+import { MonochromeAtelierThemeRenderer } from "@/themes/monochrome-atelier/ThemeRenderer";
+import { MONOCHROME_ATELIER_KIT } from "@/themes/monochrome-atelier/theme.config";
+import { SableAndSandThemeRenderer } from "@/themes/sable-and-sand/ThemeRenderer";
+import { SABLE_AND_SAND_KIT } from "@/themes/sable-and-sand/theme.config";
+import { SageAndShadowThemeRenderer } from "@/themes/sage-and-shadow/ThemeRenderer";
+import { SAGE_AND_SHADOW_KIT } from "@/themes/sage-and-shadow/theme.config";
+import { SlateAndSilverThemeRenderer } from "@/themes/slate-and-silver/ThemeRenderer";
+import { SLATE_AND_SILVER_KIT } from "@/themes/slate-and-silver/theme.config";
+import { MauveNoirThemeRenderer } from "@/themes/mauve-noir/ThemeRenderer";
+import { MAUVE_NOIR_KIT } from "@/themes/mauve-noir/theme.config";
+import { NoirAndPetalThemeRenderer } from "@/themes/noir-and-petal/ThemeRenderer";
+import { NOIR_AND_PETAL_KIT } from "@/themes/noir-and-petal/theme.config";
 import { SigerTapisThemeRenderer } from "@/themes/siger-tapis/ThemeRenderer";
 import { SIGER_TAPIS_KIT } from "@/themes/siger-tapis/theme.config";
 import { SERAPHINE_KIT } from "@/themes/seraphine/theme.config";
@@ -447,6 +459,108 @@ export const THEME_REGISTRY: Readonly<Record<string, ThemeDefinition>> = {
     },
     desktopPanel: kitDesktopPanel(SIGER_TAPIS_KIT),
     Component: SigerTapisThemeRenderer,
+  },
+  "monochrome-atelier": {
+    id: "monochrome-atelier",
+    name: "Monochrome Atelier",
+    description:
+      "Minimalis monokrom: dinding taupe dengan bayangan daun, plakat oval putih, dan bunga mawar putih bergaya editorial.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#F4F2EF",
+      surface: "#FBFAF8",
+      accent: "#8C857B",
+      ink: "#262422",
+    },
+    desktopPanel: kitDesktopPanel(MONOCHROME_ATELIER_KIT),
+    Component: MonochromeAtelierThemeRenderer,
+  },
+  "sable-and-sand": {
+    id: "sable-and-sand",
+    name: "Sable & Sand",
+    description:
+      "Minimalis earth-tone hangat: dinding plester pasir, bayangan daun zaitun, dan kartu cokelat tua berbingkai garis tipis.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#F2EAE0",
+      surface: "#FAF5EC",
+      accent: "#595B4E",
+      ink: "#4A423A",
+    },
+    desktopPanel: kitDesktopPanel(SABLE_AND_SAND_KIT),
+    Component: SableAndSandThemeRenderer,
+  },
+  "sage-and-shadow": {
+    id: "sage-and-shadow",
+    name: "Sage & Shadow",
+    description:
+      "Minimalis botani sage: bayangan daun di dinding hijau lembut, kartu kubah putih, dan nuansa arsitektural yang tenang.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#F6F7F4",
+      surface: "#FCFDFB",
+      accent: "#6B7A6A",
+      ink: "#3A403A",
+    },
+    desktopPanel: kitDesktopPanel(SAGE_AND_SHADOW_KIT),
+    Component: SageAndShadowThemeRenderer,
+  },
+  "slate-and-silver": {
+    id: "slate-and-silver",
+    name: "Slate & Silver",
+    description:
+      "Minimalis monokrom dingin: dinding slate dengan bayangan daun palem dan kartu putih berlengkung seperempat busur.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#F2F2F2",
+      surface: "#FAFAFA",
+      accent: "#7A7F85",
+      ink: "#343638",
+    },
+    desktopPanel: kitDesktopPanel(SLATE_AND_SILVER_KIT),
+    Component: SlateAndSilverThemeRenderer,
+  },
+  "mauve-noir": {
+    id: "mauve-noir",
+    name: "Mauve Noir",
+    description:
+      "Minimalis editorial dusty-rose dan arang: sampul sakura buram, kartu putih berlengkung sudut, dan latar mauve hangat.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#F5ECEB",
+      surface: "#FBF5F4",
+      accent: "#C49A96",
+      ink: "#2A2829",
+    },
+    desktopPanel: kitDesktopPanel(MAUVE_NOIR_KIT),
+    Component: MauveNoirThemeRenderer,
+  },
+  "noir-and-petal": {
+    id: "noir-and-petal",
+    name: "Noir & Petal",
+    description:
+      "Minimalis gelap bergaya high-fashion: latar arang, bingkai garis perak tipis, dan mawar peach berkabut di sudut.",
+    minTier: "pro",
+    supports3d: true,
+    category: "minimalis",
+    palettePreview: {
+      bg: "#1E1E1E",
+      surface: "#262626",
+      accent: "#E8CFC2",
+      ink: "#F5F5F5",
+    },
+    desktopPanel: kitDesktopPanel(NOIR_AND_PETAL_KIT),
+    Component: NoirAndPetalThemeRenderer,
   },
 };
 

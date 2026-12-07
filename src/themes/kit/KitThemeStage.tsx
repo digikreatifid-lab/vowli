@@ -1044,7 +1044,17 @@ export function KitThemeStage({
     kit.coverStyle === "open" && assets.cover && living ? (
       <section
         className={`cover-stage relative ${coverMinHeightClass} w-full overflow-hidden`}
-        style={{ backgroundColor: "var(--vk-bg-secondary)", color: "var(--vk-heading)" }}
+        style={{
+          backgroundColor: "var(--vk-bg-secondary)",
+          color: living.coverInk ? living.coverInk.heading : "var(--vk-heading)",
+          ...(living.coverInk
+            ? ({
+                "--vk-heading": living.coverInk.heading,
+                "--vk-muted": living.coverInk.muted,
+                "--vk-accent": living.coverInk.accent,
+              } as CSSProperties)
+            : null),
+        }}
       >
         <div
           className="absolute left-1/2 top-1/2"
@@ -1080,7 +1090,7 @@ export function KitThemeStage({
           ))}
           <div
             className="absolute inset-x-0 flex flex-col items-center text-center"
-            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : "0 1px 12px rgba(255,255,255,0.75)" }}
+            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" || living.coverInk ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : "0 1px 12px rgba(255,255,255,0.75)" }}
           >
             <div data-vm="1" className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
               {content.cover.label_top || kit.scriptTitle}

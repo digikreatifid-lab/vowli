@@ -1315,11 +1315,20 @@ export function StudioBuilderClient({
                             }
                             className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           >
-                            {THEME_LIST.map((th) => (
-                              <option key={th.id} value={th.id}>
-                                {th.name} · {TIER_LABEL[th.minTier]}
-                              </option>
-                            ))}
+                            <optgroup label="Minimalis">
+                              {THEME_LIST.filter((th) => th.category === "minimalis").map((th) => (
+                                <option key={th.id} value={th.id}>
+                                  {th.name} · {TIER_LABEL[th.minTier]}
+                                </option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Koleksi lainnya">
+                              {THEME_LIST.filter((th) => th.category !== "minimalis").map((th) => (
+                                <option key={th.id} value={th.id}>
+                                  {th.name} · {TIER_LABEL[th.minTier]}
+                                </option>
+                              ))}
+                            </optgroup>
                           </select>
                         </div>
 
