@@ -6,6 +6,7 @@ import {
   buildGoogleCalendarUrl,
   formatCoupleNickTitle,
   formatIndonesianDateLong,
+  resolveInstagram,
 } from "@/lib/format";
 import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
@@ -1455,15 +1456,19 @@ export function KitThemeStage({
                       {entry.person.parents}
                     </p>
                   </div>
-                  {entry.person.ig && (
-                    <button
-                      type="button"
-                      onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)}
-                      className="vk-btn-secondary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide cursor-pointer"
-                    >
-                      Instagram · {entry.person.ig}
-                    </button>
-                  )}
+                  {entry.person.ig && (() => {
+                    const ig = resolveInstagram(entry.person.ig);
+                    const cls = "vk-btn-secondary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide cursor-pointer";
+                    return ig ? (
+                      <a href={ig.url} target="_blank" rel="noopener noreferrer" className={cls}>
+                        Instagram · @{ig.handle}
+                      </a>
+                    ) : (
+                      <button type="button" onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)} className={cls}>
+                        Instagram · {entry.person.ig}
+                      </button>
+                    );
+                  })()}
                 </div>
               ))}
             </div>

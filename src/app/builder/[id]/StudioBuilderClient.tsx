@@ -1895,7 +1895,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="@instagram"
+                            placeholder="Link Instagram, mis. instagram.com/namaanda"
                             className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <input
@@ -2005,7 +2005,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="@instagram"
+                            placeholder="Link Instagram, mis. instagram.com/namaanda"
                             className="rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <input

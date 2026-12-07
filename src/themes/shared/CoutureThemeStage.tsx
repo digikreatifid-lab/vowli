@@ -6,6 +6,7 @@ import {
   buildGoogleCalendarUrl,
   formatCoupleNickTitle,
   formatIndonesianDateLong,
+  resolveInstagram,
 } from "@/lib/format";
 import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
@@ -1366,29 +1367,27 @@ export function CoutureThemeStage({
                         </p>
                       </div>
 
-                      {entry.person.ig && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)
-                          }
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition cursor-pointer"
-                          style={
-                            isSeraphine
-                              ? {
-                                  backgroundColor: "#E4B9C9",
-                                  color: "#3F2B38",
-                                }
-                              : {
-                                  backgroundColor: "transparent",
-                                  border: "1px solid rgba(255, 254, 254, 0.65)",
-                                  color: "#FFFFFF",
-                                }
-                          }
-                        >
-                          <span>Instagram · {entry.person.ig}</span>
-                        </button>
-                      )}
+                      {entry.person.ig && (() => {
+                        const ig = resolveInstagram(entry.person.ig);
+                        const cls = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition cursor-pointer";
+                        const style: CSSProperties = isSeraphine
+                          ? { backgroundColor: "#E4B9C9", color: "#3F2B38" }
+                          : { backgroundColor: "transparent", border: "1px solid rgba(255, 254, 254, 0.65)", color: "#FFFFFF" };
+                        return ig ? (
+                          <a href={ig.url} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
+                            <span>Instagram · @{ig.handle}</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)}
+                            className={cls}
+                            style={style}
+                          >
+                            <span>Instagram · {entry.person.ig}</span>
+                          </button>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>

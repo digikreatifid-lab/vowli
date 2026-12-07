@@ -135,3 +135,23 @@ export function normalizeIndonesianPhone(raw: string): string | null {
   if (rest < 9 || rest > 13) return null;
   return d;
 }
+
+/**
+ * Mengubah isian Instagram (link, @username, atau username saja) menjadi tautan profil.
+ * Hanya menerima domain instagram.com; selain itu mengembalikan null.
+ */
+export function resolveInstagram(input: string): { url: string; handle: string } | null {
+  const raw = (input ?? "").trim();
+  if (!raw) return null;
+  let candidate = raw;
+  if (/^(https?:\/\/)?([a-z0-9-]+\.)*(instagram\.com|instagr\.am)(\/|$)/i.test(raw)) {
+    const path = raw.replace(/^(https?:\/\/)?([a-z0-9-]+\.)*(instagram\.com|instagr\.am)\/?/i, "");
+    candidate = path.split(/[/?#]/)[0] ?? "";
+  } else if (/[\/:]/.test(raw)) {
+    return null;
+  }
+  const handle = candidate.replace(/^@/, "").trim();
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return null;
+  if (["p", "reel", "reels", "stories", "explore", "accounts"].includes(handle.toLowerCase())) return null;
+  return { url: `https://www.instagram.com/${handle}/`, handle };
+}

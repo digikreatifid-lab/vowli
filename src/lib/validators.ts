@@ -198,7 +198,7 @@ export const couplePersonSchema = z.object({
   nick: z.string().min(1, "Nama panggilan mempelai wajib diisi.").max(50),
   full: z.string().min(1, "Nama lengkap mempelai wajib diisi.").max(120),
   parents: z.string().max(200),
-  ig: z.string().max(80),
+  ig: z.string().max(200),
   photo_url: mediaUrlSchema.nullable(),
 });
 
