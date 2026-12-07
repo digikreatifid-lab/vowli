@@ -12,6 +12,7 @@ import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
+import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 
 export type CoutureThemeVariant = "moon-navy" | "midnight-emerald" | "seraphine";
 
@@ -183,17 +184,6 @@ const STAR_NODES: ReadonlyArray<{ top: string; left: string; size: number; dur: 
   { top: "32%", left: "11%", size: 3, dur: "4.9s", delay: "2.3s" },
   { top: "29%", left: "89%", size: 4, dur: "3.9s", delay: "0.5s" },
 ];
-
-function computeCountdown(isoDate: string) {
-  const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
-  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff / 3_600_000) % 24),
-    minutes: Math.floor((diff / 60_000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
-}
 
 function CelestialMoonFiligreeSvg({ color = "#D7BB83" }: { color?: string }) {
   return (
@@ -623,7 +613,6 @@ export function CoutureThemeStage({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowPowerDevice, setIsLowPowerDevice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(() => computeCountdown(content.hero_date));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [giftDrawerOpen, setGiftDrawerOpen] = useState(mode === "builder");
   const [autoScrolling, setAutoScrolling] = useState(false);
@@ -656,14 +645,6 @@ export function CoutureThemeStage({
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
-
-  useEffect(() => {
-    setCountdown(computeCountdown(content.hero_date));
-    const id = window.setInterval(() => {
-      setCountdown(computeCountdown(content.hero_date));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [content.hero_date]);
 
   const motionActive = content.motion_enabled && !prefersReducedMotion;
   const allowTwinkle = motionActive && !isLowPowerDevice && !isSeraphine;
@@ -1425,33 +1406,12 @@ export function CoutureThemeStage({
                 </div>
 
                 {/* 4 Signature Countdown Tiles */}
-                <div className="grid grid-cols-4 gap-2.5 max-w-[330px] mx-auto tabular-nums">
-                  {[
-                    { label: "Hari", val: countdown.days },
-                    { label: "Jam", val: countdown.hours },
-                    { label: "Menit", val: countdown.minutes },
-                    { label: "Detik", val: countdown.seconds },
-                  ].map((unit) => (
-                    <div
-                      key={unit.label}
-                      className="rounded-xl py-3 px-1 shadow-md"
-                      style={{ backgroundColor: spec.countdownBoxBg }}
-                    >
-                      <div
-                        className="text-2xl font-bold leading-none"
-                        style={{ color: spec.countdownDigitColor }}
-                      >
-                        {String(unit.val).padStart(2, "0")}
-                      </div>
-                      <div
-                        className="text-[10px] font-semibold uppercase tracking-wider mt-1"
-                        style={{ color: spec.countdownLabelColor }}
-                      >
-                        {unit.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CountdownTiles
+                  heroDate={content.hero_date}
+                  tileStyle={{ backgroundColor: spec.countdownBoxBg }}
+                  digitStyle={{ color: spec.countdownDigitColor }}
+                  labelStyle={{ color: spec.countdownLabelColor }}
+                />
 
                 {/* Bespoke Stadium / Capsule / Toile Arch Event Cards */}
                 <div className="space-y-5 pt-2">

@@ -157,15 +157,15 @@ describe("Fase 3 — Payment Gate HTTP 403 & Rate Limit HTTP 429 pada /api/rsvp/
 });
 
 describe("Fase 3 — YouTube BGM 1px x 1px (iOS Safari) & Theme Registry 3 Tema", () => {
-  it("memastikan host YouTube BGM berukuran 1px x 1px opacity:0 tanpa display:none dan dipicu di klik Buka Undangan", () => {
+  it("memastikan host YouTube BGM kecil, hampir transparan, tetap di dalam layar, tanpa display:none dan dipicu di klik Buka Undangan", () => {
     const css = fs.readFileSync(
       path.resolve(process.cwd(), "src/app/globals.css"),
       "utf8",
     );
     const hostBlock = /\.vowli-yt-bgm-host\s*\{[\s\S]*?\}/.exec(css)?.[0] ?? "";
-    expect(hostBlock).toContain("width: 1px");
-    expect(hostBlock).toContain("height: 1px");
-    expect(hostBlock).toContain("opacity: 0");
+    expect(hostBlock).toContain("width: 160px");
+    expect(hostBlock).toContain("height: 90px");
+    expect(hostBlock).toContain("opacity: 0.01");
     expect(hostBlock).toContain("pointer-events: none");
     expect(hostBlock).not.toContain("display: none");
     expect(hostBlock).not.toContain("visibility: hidden");

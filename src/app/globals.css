@@ -195,9 +195,10 @@ body {
   position: fixed;
   left: 0;
   bottom: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  /* Cukup besar & berada di dalam layar agar browser tidak menahan (throttle) pemutar tersembunyi. */
+  width: 160px;
+  height: 90px;
+  opacity: 0.01;
   pointer-events: none;
   overflow: hidden;
   z-index: -1;

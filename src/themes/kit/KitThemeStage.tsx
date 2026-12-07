@@ -12,6 +12,7 @@ import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
+import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
 
 /**
@@ -77,17 +78,6 @@ function paletteToVars(p: ThemeKitPalette, backgroundAsset: string | null): CSSP
   };
   if (backgroundAsset) vars["--vk-bg-image"] = `url("${backgroundAsset}")`;
   return vars as CSSProperties;
-}
-
-function computeCountdown(isoDate: string) {
-  const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
-  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff / 3_600_000) % 24),
-    minutes: Math.floor((diff / 60_000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
 }
 
 const BAND_STYLE: CSSProperties = {
@@ -649,7 +639,6 @@ export function KitThemeStage({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowPowerDevice, setIsLowPowerDevice] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(() => computeCountdown(content.hero_date));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [giftOpen, setGiftOpen] = useState(mode === "builder");
   const [autoScrolling, setAutoScrolling] = useState(false);
@@ -682,12 +671,6 @@ export function KitThemeStage({
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
-
-  useEffect(() => {
-    setCountdown(computeCountdown(content.hero_date));
-    const id = window.setInterval(() => setCountdown(computeCountdown(content.hero_date)), 1000);
-    return () => window.clearInterval(id);
-  }, [content.hero_date]);
 
   const motionActive = content.motion_enabled && !prefersReducedMotion;
   const instantReveal = isBuilder || !motionActive;
@@ -1481,25 +1464,11 @@ export function KitThemeStage({
         <section data-inv-sec="acara" className="relative z-10 px-5 py-13 text-center overflow-hidden" style={BAND_STYLE}>
           <Reveal instant={instantReveal} className="max-w-[352px] mx-auto space-y-6">
             <SectionTitle script="Save The Date" sub={formatIndonesianDateLong(content.hero_date)} onBand />
-            <div className="grid grid-cols-4 gap-2.5 max-w-[330px] mx-auto tabular-nums">
-              {[
-                { label: "Hari", val: countdown.days },
-                { label: "Jam", val: countdown.hours },
-                { label: "Menit", val: countdown.minutes },
-                { label: "Detik", val: countdown.seconds },
-              ].map((unit) => (
-                <div
-                  key={unit.label}
-                  className="rounded-xl py-3 px-1 shadow-md"
-                  style={{ backgroundColor: "var(--vk-surface)", color: "var(--vk-heading)" }}
-                >
-                  <div className="text-2xl font-bold leading-none">{String(unit.val).padStart(2, "0")}</div>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider mt-1" style={{ color: "var(--vk-muted)" }}>
-                    {unit.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <CountdownTiles
+              heroDate={content.hero_date}
+              tileStyle={{ backgroundColor: "var(--vk-surface)", color: "var(--vk-heading)" }}
+              labelStyle={{ color: "var(--vk-muted)" }}
+            />
             <div className="space-y-5 pt-2">
               {activeEvents.map((ev) => (
                 <div
