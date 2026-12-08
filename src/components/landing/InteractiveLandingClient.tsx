@@ -743,12 +743,12 @@ export function InteractiveLandingClient({
           {featuredThemes.length > 0 && (
             <>
               <h3 className="mt-10 text-sm font-semibold text-vowli-gold-deep">Tema andalan</h3>
-              <div className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-1">
+              <div className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-2">
                 {featuredThemes.map((theme) => {
                 const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
                 const isLight = LIGHT_THEME_IDS.has(theme.id);
                 return (
-                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[78%] sm:w-auto">
+                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[74%] max-w-[320px] sm:max-w-none sm:w-auto">
                     <div
                       className="relative aspect-[4/5] rounded-card overflow-hidden border border-vowli-border"
                       style={{ backgroundColor: theme.palettePreview.bg, color: theme.palettePreview.ink }}
@@ -780,7 +780,7 @@ export function InteractiveLandingClient({
                       </span>
                       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 gap-3">
                         <div
-                          className="w-28 h-36 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
+                          className="w-24 h-32 sm:w-28 sm:h-36 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
                           style={{ border: meta.archBorder ?? "3px solid #D7BB83" }}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -792,13 +792,13 @@ export function InteractiveLandingClient({
                             className="w-full h-full object-cover rounded-t-full rounded-b-lg"
                           />
                         </div>
-                        <div className="font-editorial text-2xl font-semibold leading-tight">{coupleTitle}</div>
+                        <div className="font-editorial text-xl sm:text-2xl font-semibold leading-tight">{coupleTitle}</div>
                         <div className="text-xs font-medium opacity-85">{meta.dateLabel}</div>
                       </div>
                     </div>
 
                     <h3 className="text-base font-semibold mt-3">{theme.name}</h3>
-                    <p className="text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em]">{theme.description}</p>
+                    <p className="text-[13px] sm:text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em] leading-snug">{theme.description}</p>
                     <div className="grid grid-cols-2 gap-2 mt-3">
                       <Link
                         href={`/citra-dimas?theme=${encodeURIComponent(theme.id)}&to=Keluarga+Besar+Hendra`}
@@ -829,7 +829,7 @@ export function InteractiveLandingClient({
                 </h3>
                 <span className="text-xs text-vowli-muted hidden sm:inline">Ketuk tema untuk melihat preview</span>
               </div>
-              <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+              <div className="mt-3 grid grid-cols-2 min-[460px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
                 {otherThemes.map((theme, i) => {
                   const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
                   const hiddenOnMobile = !showAllThemes && i >= 6;
@@ -862,7 +862,7 @@ export function InteractiveLandingClient({
                         </span>
                       </Link>
                       <div className="mt-2 flex items-start justify-between gap-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
+                        <h4 className="text-[13px] sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
                       </div>
                       <Link
                         href={startHref(theme.id)}
@@ -1218,13 +1218,13 @@ function AskWhatsappButton() {
           setOpen(true);
           trackPixel("Contact", { content_name: "landing_whatsapp" });
         }}
-        className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 min-h-12 pl-3.5 pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95 cursor-pointer"
+        className="fixed right-4 bottom-5 z-40 inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:pl-3.5 sm:pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95 cursor-pointer"
         aria-label="Tanya admin Vowli lewat WhatsApp"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="w-5 h-5 fill-current">
           <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.28-.68-2.78-1.1-4.55-3.95-4.69-4.13-.14-.18-1.12-1.49-1.12-2.85 0-1.35.71-2.02.96-2.29.25-.27.55-.34.73-.34h.52c.17 0 .4-.06.62.48.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.12.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34Z" />
         </svg>
-        Tanya via WA
+        <span className="hidden sm:inline">Tanya via WA</span>
       </button>
 
       {open && (
