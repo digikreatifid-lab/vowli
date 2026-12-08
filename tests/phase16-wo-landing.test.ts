@@ -30,3 +30,17 @@ describe("Fase 16 — halaman landing WO", () => {
     expect(api).toContain("RESERVED_SLUGS");
   });
 });
+
+describe("Fase 16 — WO membantu mengedit undangan yang diserahkan", () => {
+  it("migration 40 hanya menambah policy update untuk brand_owner dan tidak memberi hak kolom baru", () => {
+    const sql = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20261208000040_wo_assist_edit.sql"), "utf8");
+    expect(sql).toContain("invitations_update_brand_owner");
+    expect(sql).not.toMatch(/grant\s/i);
+  });
+  it("hapus undangan tetap hanya untuk pemilik", () => {
+    const api = fs.readFileSync(path.join(process.cwd(), "src/app/api/invitations/[id]/route.ts"), "utf8");
+    const del = api.slice(api.indexOf("export async function DELETE"));
+    expect(del).toContain('.eq("owner_id", user.id)');
+    expect(del).not.toContain("brand_owner_id");
+  });
+});

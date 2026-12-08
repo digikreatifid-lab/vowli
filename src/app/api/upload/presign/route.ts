@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     .from("invitations")
     .select("id, owner_id, content_json, media_purged_at")
     .eq("id", req.invitation_id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .maybeSingle();
 
   if (invError || !invitation) {

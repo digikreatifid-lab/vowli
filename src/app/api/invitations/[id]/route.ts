@@ -68,7 +68,7 @@ export async function GET(
     .from("invitations")
     .select("*")
     .eq("id", id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .maybeSingle();
 
   if (error || !data) {
@@ -128,7 +128,7 @@ export async function PATCH(
     .from("invitations")
     .select("id, owner_id, slug, published_at, content_json, tier, status")
     .eq("id", id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .maybeSingle();
 
   if (fetchError || !existing) {
@@ -195,7 +195,7 @@ export async function PATCH(
       content_json: parsed.data.content_json,
     })
     .eq("id", existing.id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .select("id, slug, theme_id, status, updated_at")
     .single();
 

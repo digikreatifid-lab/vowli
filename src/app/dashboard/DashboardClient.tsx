@@ -479,7 +479,7 @@ export function DashboardClient({
             <div>
               <h2 id="serah-klien" className="text-lg font-bold tracking-tight">Diserahkan ke klien</h2>
               <p className="text-sm text-vowli-muted mt-0.5">
-                Hanya untuk dipantau. Klien yang mengedit dan mengelolanya sendiri.
+                Klien mengelola undangannya sendiri. Jika klien kesulitan, Anda bisa membantu mengeditnya lewat tombol Bantu edit.
               </p>
             </div>
             <ul className="rounded-card bg-white border border-vowli-line divide-y divide-vowli-line">
@@ -496,6 +496,12 @@ export function DashboardClient({
                         ? "Masa aktif berakhir"
                         : "Draf"}
                   </span>
+                  <Link
+                    href={`/builder/${encodeURIComponent(h.id)}`}
+                    className="h-9 inline-flex items-center px-4 rounded-pill border border-vowli-border bg-white text-sm font-semibold hover:border-vowli-ink transition-colors"
+                  >
+                    Bantu edit
+                  </Link>
                 </li>
               ))}
             </ul>

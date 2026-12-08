@@ -66,12 +66,14 @@ export default async function StudioBuilderPage({
     .from("invitations")
     .select("*")
     .eq("id", id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .maybeSingle();
 
   if (!invitation) {
     notFound();
   }
+  // WO penerbit yang membantu mengedit undangan klien (bukan pemiliknya).
+  const assistMode = invitation.owner_id !== user.id && invitation.brand_owner_id === user.id;
 
   const content = parseInvitationContent(invitation.content_json);
 
@@ -130,6 +132,7 @@ export default async function StudioBuilderPage({
       initialWoBrandName={reseller?.brand_name ?? ""}
       initialWoContact={reseller?.wa_number ?? ""}
       isReseller={Boolean(reseller)}
+      assistMode={assistMode}
       initialContent={content}
       initialGuests={mappedGuests}
       initialRsvps={mappedRsvps}

@@ -40,6 +40,7 @@ export function HandoverButton({
         "",
         `Alamat undangan: ${origin}/${result.slug}`,
         "Anda bisa mengedit, menyebar lewat WhatsApp, dan memantau RSVP langsung dari dashboard.",
+        "Jika Anda kesulitan, kami siap membantu mengeditkan undangan Anda.",
       ].join("\n")
     : "";
 
@@ -88,8 +89,8 @@ export function HandoverButton({
         <>
           <p className="text-sm font-semibold text-emerald-800">Undangan sudah diserahkan ke klien.</p>
           <p className="text-xs text-vowli-muted">
-            Undangan ini pindah ke akun klien dan hilang dari daftar edit Anda. Anda tetap bisa memantaunya
-            (hanya baca) di bagian &quot;Diserahkan ke klien&quot;.
+            Undangan ini pindah ke akun klien. Anda tetap bisa memantau dan membantu mengeditnya lewat tombol
+            &quot;Bantu edit&quot; di bagian &quot;Diserahkan ke klien&quot;.
           </p>
           <p className="text-xs text-vowli-muted">
             {result.password
@@ -117,7 +118,7 @@ export function HandoverButton({
       ) : (
         <>
           <p className="text-xs text-vowli-muted">
-            Klien akan mendapat akun sendiri. Setelah diserahkan, hanya klien yang bisa mengedit.
+            Klien akan mendapat akun sendiri. Setelah diserahkan, klien yang mengelola undangannya dan Anda tetap bisa membantu mengedit.
           </p>
           <input
             type="email"

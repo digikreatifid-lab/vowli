@@ -83,6 +83,8 @@ interface StudioBuilderClientProps {
   initialWoContact: string;
   /** true bila akun ini punya profil WO (kotak kuota WO hanya untuk mereka). */
   isReseller?: boolean;
+  /** WO penerbit yang membantu mengedit undangan yang sudah diserahkan ke kliennya. */
+  assistMode?: boolean;
   initialContent: InvitationContentJSON;
   initialGuests: StudioGuestItem[];
   initialRsvps: StudioRsvpItem[];
@@ -167,6 +169,7 @@ export function StudioBuilderClient({
   initialWoBrandName,
   initialWoContact,
   isReseller = false,
+  assistMode = false,
   initialContent,
   initialGuests,
   initialRsvps,
@@ -1125,6 +1128,14 @@ export function StudioBuilderClient({
               {autosaveError}
             </div>
           )}
+        </div>
+      )}
+
+      {assistMode && (
+        <div role="note" className="max-w-[1380px] w-full mx-auto px-4 pt-4">
+          <div className="p-3 rounded-control bg-vowli-gate-bg border border-vowli-gate-line text-xs text-vowli-ink font-medium">
+            Anda membantu mengedit undangan milik klien. Perubahan langsung tersimpan di undangan klien. Pengelolaan tamu dan buku tamu tetap dilakukan klien.
+          </div>
         </div>
       )}
 
