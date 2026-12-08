@@ -473,16 +473,14 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
   },
 ];
 
-type ThemeFilter = "semua" | "minimalis" | "terang" | "gelap" | "lite" | "pro" | "gold";
+type ThemeFilter = "semua" | "lite" | "pro" | "gold" | "minimalis";
 
 const FILTERS: ReadonlyArray<{ id: ThemeFilter; label: string }> = [
   { id: "semua", label: "Semua" },
-  { id: "minimalis", label: "Minimalis" },
-  { id: "terang", label: "Terang" },
-  { id: "gelap", label: "Gelap" },
   { id: "lite", label: "Lite" },
   { id: "pro", label: "Pro" },
-  { id: "gold", label: "Gold · Adat" },
+  { id: "gold", label: "Gold" },
+  { id: "minimalis", label: "Minimalist" },
 ];
 
 const BTN_PRIMARY =
@@ -544,8 +542,7 @@ export function InteractiveLandingClient({
       THEME_LIST.filter((t) => {
         if (themeFilter === "semua") return true;
         if (themeFilter === "minimalis") return t.category === "minimalis";
-        if (themeFilter === "terang") return LIGHT_THEME_IDS.has(t.id);
-        if (themeFilter === "gelap") return !LIGHT_THEME_IDS.has(t.id);
+        if (themeFilter === "pro") return t.minTier === "pro" && t.category !== "minimalis";
         return t.minTier === themeFilter;
       }),
     [themeFilter],
