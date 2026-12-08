@@ -33,7 +33,10 @@ export function HandoverButton({
         "",
         `Masuk: ${origin}/login`,
         `Email: ${result.email}`,
-        result.password ? `Password: ${result.password}` : "Password: sama dengan akun Vowli Anda yang sudah ada",
+        result.password
+          ? `Password: ${result.password}`
+          : `Password: gunakan password akun Vowli Anda. Jika lupa, atur ulang di ${origin}/lupa-password`,
+        ...(result.password ? ["(Disarankan mengganti password setelah masuk.)"] : []),
         "",
         `Alamat undangan: ${origin}/${result.slug}`,
         "Anda bisa mengedit, menyebar lewat WhatsApp, dan memantau RSVP langsung dari dashboard.",
@@ -88,7 +91,12 @@ export function HandoverButton({
             Undangan ini pindah ke akun klien dan hilang dari daftar edit Anda. Anda tetap bisa memantaunya
             (hanya baca) di bagian &quot;Diserahkan ke klien&quot;.
           </p>
-          <textarea readOnly value={message} rows={7} className={`${input} font-mono text-xs`} />
+          <p className="text-xs text-vowli-muted">
+            {result.password
+              ? "Akun klien baru dibuat otomatis dengan password acak. Password hanya tampil sekali ini, jadi salin pesannya sekarang."
+              : "Email ini sudah punya akun Vowli, jadi password lama tetap dipakai dan tidak bisa ditampilkan. Klien bisa mengatur ulang lewat tautan Lupa password di pesan."}
+          </p>
+          <textarea readOnly value={message} rows={9} className={`${input} font-mono text-xs`} />
           <div className="flex gap-2">
             <button
               type="button"
