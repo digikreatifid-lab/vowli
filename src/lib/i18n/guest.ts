@@ -1,19 +1,22 @@
+import { AR, AR_ORDINAL } from "@/lib/i18n/guest-ar";
+
 /**
  * Bahasa tampilan undangan untuk tamu. Teks isian pengantin (nama, alamat, kutipan) tidak
  * diterjemahkan; yang diterjemahkan hanya label tetap tema (tombol, judul seksi, form RSVP)
  * dan teks bawaan Vowli. Kunci kamus = teks bahasa Indonesia aslinya, jadi teks yang
  * belum punya terjemahan otomatis tampil apa adanya.
  */
-export type GuestLang = "id" | "en" | "ms";
+export type GuestLang = "id" | "en" | "ms" | "ar";
 
 export const GUEST_LANGS: ReadonlyArray<{ id: GuestLang; label: string }> = [
   { id: "id", label: "Bahasa Indonesia" },
   { id: "en", label: "English (UK)" },
   { id: "ms", label: "Bahasa Melayu (Malaysia)" },
+  { id: "ar", label: "العربية (UEA / Arab)" },
 ];
 
 export function parseGuestLang(v: unknown): GuestLang {
-  return v === "en" || v === "ms" ? v : "id";
+  return v === "en" || v === "ms" || v === "ar" ? v : "id";
 }
 
 type Entry = { en: string; ms: string };
@@ -63,6 +66,10 @@ const D: Readonly<Record<string, Entry>> = {
   "Doa restu Bapak/Ibu/Saudara/i sudah lebih dari cukup bagi kami. Bila ingin mengirim tanda kasih, silakan tekan tombol di bawah ini.": {
     en: "Your blessings are more than enough for us. Should you wish to send a gift, please tap the button below.",
     ms: "Doa restu anda sudah mencukupi bagi kami. Sekiranya ingin menghantar tanda kasih, sila tekan butang di bawah.",
+  },
+  "Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Apabila hendak mengirimkan tanda kasih, silakan tekan tombol di bawah ini:": {
+    en: "Your blessings are the most beautiful gift to us. Should you wish to send a gift, please tap the button below:",
+    ms: "Doa restu anda merupakan hadiah terindah bagi kami. Sekiranya ingin menghantar tanda kasih, sila tekan butang di bawah:",
   },
   "Tutup Amplop Digital": { en: "Close Digital Envelope", ms: "Tutup Sampul Digital" },
   "Kirim Tanda Kasih": { en: "Send a Gift", ms: "Hantar Tanda Kasih" },
@@ -144,7 +151,7 @@ const D: Readonly<Record<string, Entry>> = {
   },
 };
 
-const LOCALE: Record<GuestLang, string> = { id: "id-ID", en: "en-GB", ms: "ms-MY" };
+const LOCALE: Record<GuestLang, string> = { id: "id-ID", en: "en-GB", ms: "ms-MY", ar: "ar-AE-u-nu-latn" };
 
 export interface GuestI18n {
   lang: GuestLang;
@@ -159,7 +166,7 @@ export interface GuestI18n {
 
 export function createGuestI18n(lang: GuestLang): GuestI18n {
   const t = (text: string, vars?: Record<string, string>) => {
-    const hit = lang === "id" ? undefined : D[text]?.[lang];
+    const hit = lang === "id" ? undefined : lang === "ar" ? AR[text] : D[text]?.[lang];
     let out = hit ?? text;
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(v);
     return out;
@@ -188,9 +195,19 @@ export function createGuestI18n(lang: GuestLang): GuestI18n {
   };
   const tUser = (text: string) => {
     if (lang === "id" || !text) return text;
-    const direct = D[text]?.[lang];
+    const direct = lang === "ar" ? AR[text] : D[text]?.[lang];
     if (direct) return direct;
     // "Putri Pertama dari Bapak X & Ibu Y"
+    if (lang === "ar") {
+      const am = /^(Putra|Putri)\s+(\w+)\s+(?:dari\s+)?(.*)$/i.exec(text.trim());
+      const ao = am ? AR_ORDINAL[am[2]!.charAt(0).toUpperCase() + am[2]!.slice(1).toLowerCase()] : undefined;
+      if (am && ao) {
+        const son = am[1]!.toLowerCase() === "putra";
+        const parents = am[3]!.replace(/\bBapak\b/g, "السيد").replace(/\bIbu\b/g, "السيدة").replace(/\s*&\s*/g, " و");
+        return `${son ? "الابن" : "الابنة"} ${son ? ao.m : ao.f} لـ${parents}`;
+      }
+      return text.replace(/Selesai/g, AR["Selesai"]!);
+    }
     const m = /^(Putra|Putri)\s+(\w+)\s+(?:dari\s+)?(.*)$/i.exec(text.trim());
     if (m) {
       const son = m[1]!.toLowerCase() === "putra";
@@ -206,6 +223,6 @@ export function createGuestI18n(lang: GuestLang): GuestI18n {
     }
     return text.replace(/Selesai/g, D["Selesai"]![lang]);
   };
-  return { lang, dir: "ltr", t, fmtDate, tUser };
+  return { lang, dir: lang === "ar" ? "rtl" : "ltr", t, fmtDate, tUser };
 }
 

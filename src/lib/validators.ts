@@ -128,7 +128,7 @@ export const isoDateSchema = z
   .trim()
   .regex(ISO_DATE_REGEX, "Format tanggal wajib YYYY-MM-DD.");
 
-export const timezoneSchema = z.enum(["WIB", "WITA", "WIT"]);
+export const timezoneSchema = z.enum(["WIB", "WITA", "WIT", "MYT", "GMT", "BST", "GST"]);
 export const coupleOrderSchema = z.enum(["bride_first", "groom_first"]);
 export const religionCategorySchema = z.enum([
   "islam",
@@ -158,7 +158,7 @@ export const rsvpAttendanceSchema = z.enum(["Hadir", "Ragu", "Tidak Hadir"]);
 export const invitationMetaSchema = z.object({
   og_title: z.string().max(120, "Judul Open Graph maksimal 120 karakter."),
   og_description: z.string().max(240, "Deskripsi Open Graph maksimal 240 karakter."),
-  lang: z.enum(["id", "en", "ms"]).optional(),
+  lang: z.enum(["id", "en", "ms", "ar"]).optional(),
 });
 
 export const invitationBgmSchema = z.object({

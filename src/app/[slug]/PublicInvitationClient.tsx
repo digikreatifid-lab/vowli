@@ -263,6 +263,7 @@ export function PublicInvitationClient({
   return (
     <GuestLangProvider lang={lang}>
     <main
+      dir="ltr"
       className="min-h-screen flex justify-center lg:justify-between"
       style={{ backgroundColor: stageStyle.shellBg }}
     >
@@ -320,6 +321,7 @@ export function PublicInvitationClient({
 
       {/* Kolom Undangan Mobile-First (420px–430px) */}
       <div
+        dir={gi.dir}
         className="w-full max-w-[426px] min-h-screen shadow-[0_0_70px_rgba(0,0,0,0.38)]"
         style={{ backgroundColor: themeDef.palettePreview.bg }}
       >

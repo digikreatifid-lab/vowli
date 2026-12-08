@@ -9,7 +9,7 @@ export function GuestLangProvider({ lang, children }: { lang: GuestLang; childre
   const value = useMemo(() => createGuestI18n(lang), [lang]);
   return (
     <Ctx.Provider value={value}>
-      <div lang={lang === "id" ? "id" : lang === "ms" ? "ms-MY" : "en-GB"} dir={value.dir} className="contents">
+      <div lang={lang === "id" ? "id" : lang === "ms" ? "ms-MY" : lang === "ar" ? "ar-AE" : "en-GB"} dir={value.dir} className="contents">
         {children}
       </div>
     </Ctx.Provider>

@@ -4,8 +4,8 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { useGuest } from "@/lib/i18n/GuestLangProvider";
 
-function compute(isoDate: string) {
-  const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
+function compute(isoDate: string, utcOffset: string) {
+  const target = new Date(`${isoDate}T08:00:00${utcOffset}`).getTime();
   const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
   return {
     days: Math.floor(diff / 86_400_000),
@@ -21,22 +21,24 @@ function compute(isoDate: string) {
  */
 export function CountdownTiles({
   heroDate,
+  utcOffset = "+07:00",
   tileStyle,
   digitStyle,
   labelStyle,
 }: {
   heroDate: string;
+  utcOffset?: string;
   tileStyle: CSSProperties;
   digitStyle?: CSSProperties;
   labelStyle: CSSProperties;
 }) {
   const { t } = useGuest();
-  const [c, setC] = useState(() => compute(heroDate));
+  const [c, setC] = useState(() => compute(heroDate, utcOffset));
   useEffect(() => {
-    setC(compute(heroDate));
-    const id = window.setInterval(() => setC(compute(heroDate)), 1000);
+    setC(compute(heroDate, utcOffset));
+    const id = window.setInterval(() => setC(compute(heroDate, utcOffset)), 1000);
     return () => window.clearInterval(id);
-  }, [heroDate]);
+  }, [heroDate, utcOffset]);
 
   const units = [
     { label: t("Hari"), val: c.days },

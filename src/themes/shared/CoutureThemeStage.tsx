@@ -1,5 +1,6 @@
 "use client";
 
+import { TIMEZONE_OFFSETS } from "@/lib/constants";
 import { useGuest } from "@/lib/i18n/GuestLangProvider";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1411,6 +1412,7 @@ export function CoutureThemeStage({
                 {/* 4 Signature Countdown Tiles */}
                 <CountdownTiles
                   heroDate={content.hero_date}
+                  utcOffset={TIMEZONE_OFFSETS[content.timezone].utcOffset}
                   tileStyle={{ backgroundColor: spec.countdownBoxBg }}
                   digitStyle={{ color: spec.countdownDigitColor }}
                   labelStyle={{ color: spec.countdownLabelColor }}

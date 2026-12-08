@@ -9,11 +9,12 @@ import type { GuestLang } from "@/lib/i18n/guest";
  * membuatkan undangan lewat "Pesanan Cepat". Harga sengaja belum ditampilkan sampai pemilik
  * menetapkannya di MARKETS[...].prices.
  */
-type Market = "en" | "my";
+type Market = "en" | "my" | "ae";
 
 interface Copy {
   lang: GuestLang;
   htmlLang: string;
+  dir?: "rtl";
   tag: string;
   h1: string;
   sub: string;
@@ -117,6 +118,48 @@ const MARKETS: Readonly<Record<Market, { copy: Copy; waEnv: string; prices: Read
       footer: "Vowli · jemputan kahwin digital",
     },
   },
+  ae: {
+    waEnv: "NEXT_PUBLIC_WHATSAPP_AE",
+    prices: null,
+    copy: {
+      lang: "ar",
+      htmlLang: "ar-AE",
+      dir: "rtl",
+      tag: "دعوات زفاف رقمية",
+      h1: "دعوة زفاف أنيقة، جاهزة للمشاركة خلال يوم",
+      sub: "تصاميم راقية مع تأكيد الحضور وسجل الضيوف والعد التنازلي والموسيقى وظرف هدايا رقمي. كل شيء باللغة العربية، يجهّزه فريقنا لكم.",
+      ctaWa: "اطلب عبر واتساب",
+      ctaPreview: "شاهد دعوة حقيقية",
+      stepsTitle: "كيف تعمل الخدمة",
+      steps: [
+        { t: "اختاروا التصميم", d: "افتحوا أي تصميم أدناه وشاهدوه كما سيراه ضيوفكم." },
+        { t: "أرسلوا بياناتكم", d: "الأسماء والتاريخ والمكان والصور عبر واتساب، ونتولى الباقي." },
+        { t: "وافقوا وشاركوا", d: "نجهّز الدعوة وتراجعونها، ثم ترسلون رابطًا خاصًا لكل ضيف." },
+      ],
+      themesTitle: "اختاروا التصميم الذي يعجبكم",
+      themesSub: "كل تصميم يُعرض بالعربية، مع أسماء وتفاصيل يمكن تغييرها.",
+      preview: "معاينة",
+      featuresTitle: "كل ما يحتاجه ضيوفكم",
+      features: [
+        "رابط خاص لكل ضيف مع اسمه على الغلاف",
+        "تأكيد الحضور وسجل التهاني",
+        "عد تنازلي واتجاهات الخريطة والإضافة إلى التقويم",
+        "موسيقى خلفية من رابط يوتيوب",
+        "ظرف هدايا رقمي مع بيانات الحساب ورمز QR",
+        "صالحة لمدة 365 يومًا بعد التفعيل",
+      ],
+      pricingTitle: "الأسعار",
+      pricingBody: "تعتمد الباقات على التصميم والمزايا المختارة. راسلونا وسنرسل لكم الأسعار الحالية.",
+      faqTitle: "أسئلة شائعة",
+      faq: [
+        { q: "هل يقرأ ضيوفي الدعوة بالعربية؟", a: "نعم. الأزرار والعناوين ونموذج الحضور والتواريخ كلها بالعربية مع اتجاه من اليمين إلى اليسار. النصوص التي تكتبونها تبقى كما كتبتموها." },
+        { q: "كيف يتم الدفع؟", a: "نتفق معكم على طريقة الدفع عبر واتساب قبل البدء." },
+        { q: "كم تستغرق؟", a: "عادةً خلال يوم عمل بعد استلام بياناتكم وصوركم." },
+      ],
+      waMessage: "مرحبًا Vowli، أرغب في طلب دعوة زفاف باللغة العربية.",
+      footer: "Vowli · دعوات زفاف رقمية",
+    },
+  },
 };
 
 const THEMES = ["jardin-ivoire", "amethyst-dusk", "borealis-vow", "noir-and-petal", "sable-and-sand", "keraton-kencana"] as const;
@@ -126,10 +169,10 @@ export function MarketLanding({ market }: { market: Market }) {
   const c = cfg.copy;
   const wa = (process.env[cfg.waEnv] ?? "").replace(/[^0-9]/g, "") || getAdminWhatsappNumber();
   const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(c.waMessage)}` : null;
-  const previewHref = (id: string) => `/citra-dimas?theme=${encodeURIComponent(id)}&lang=${c.lang}&to=Mr+%26+Mrs+Smith`;
+  const previewHref = (id: string) => `/citra-dimas?theme=${encodeURIComponent(id)}&lang=${c.lang}&to=${c.lang === "ar" ? "%D8%A7%D9%84%D8%B6%D9%8A%D9%81+%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85" : "Mr+%26+Mrs+Smith"}`;
 
   return (
-    <div lang={c.htmlLang} className="min-h-screen bg-[#FAF8F4] text-vowli-ink">
+    <div lang={c.htmlLang} dir={c.dir} className="min-h-screen bg-[#FAF8F4] text-vowli-ink">
       <header className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
         <span className="font-editorial text-2xl font-semibold tracking-wide">Vowli</span>
         {waHref && (

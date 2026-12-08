@@ -1,5 +1,6 @@
 "use client";
 
+import { TIMEZONE_OFFSETS } from "@/lib/constants";
 import { useGuest } from "@/lib/i18n/GuestLangProvider";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1469,6 +1470,7 @@ export function KitThemeStage({
             <SectionTitle script="Save The Date" sub={fmtDate(content.hero_date)} onBand />
             <CountdownTiles
               heroDate={content.hero_date}
+                  utcOffset={TIMEZONE_OFFSETS[content.timezone].utcOffset}
               tileStyle={{ backgroundColor: "var(--vk-surface)", color: "var(--vk-heading)" }}
               labelStyle={{ color: "var(--vk-muted)" }}
             />

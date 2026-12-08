@@ -89,7 +89,7 @@ export function buildGoogleCalendarUrl(params: {
   const startHour = timeMatch ? Math.min(23, Math.max(0, Number(timeMatch[1]))) : 9;
   const startMin = timeMatch ? Math.min(59, Math.max(0, Number(timeMatch[2]))) : 0;
 
-  const offsetHours = params.timezone === "WITA" ? 8 : params.timezone === "WIT" ? 9 : 7;
+  const offsetHours = Number(TIMEZONE_OFFSETS[params.timezone].utcOffset.slice(0, 3));
   const year = Number(datePart.slice(0, 4)) || 2026;
   const month = Number(datePart.slice(4, 6)) || 12;
   const day = Number(datePart.slice(6, 8)) || 28;

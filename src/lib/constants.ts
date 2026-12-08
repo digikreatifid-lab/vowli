@@ -87,6 +87,10 @@ export const TIMEZONE_OFFSETS: Record<TimezoneCode, { label: string; utcOffset: 
   WIB: { label: "WIB (UTC+7)", utcOffset: "+07:00" },
   WITA: { label: "WITA (UTC+8)", utcOffset: "+08:00" },
   WIT: { label: "WIT (UTC+9)", utcOffset: "+09:00" },
+  MYT: { label: "MYT Malaysia (UTC+8)", utcOffset: "+08:00" },
+  GMT: { label: "GMT Inggris musim dingin (UTC+0)", utcOffset: "+00:00" },
+  BST: { label: "BST Inggris musim panas (UTC+1)", utcOffset: "+01:00" },
+  GST: { label: "GST UEA (UTC+4)", utcOffset: "+04:00" },
 };
 
 export const BGM_PRESETS: ReadonlyArray<{ id: BgmPresetId; label: string; path: string }> = [
