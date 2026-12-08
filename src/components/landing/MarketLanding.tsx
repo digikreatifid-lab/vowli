@@ -58,6 +58,13 @@ interface Copy {
   closeSub: string;
   stepsHeading: string;
   locale: string;
+  plans: {
+    once: string;
+    popular: string;
+    addons: string;
+    lite: { price: string; note: string; items: ReadonlyArray<string> };
+    pro: { price: string; note: string; items: ReadonlyArray<string> };
+  };
 }
 
 const COPY: Readonly<Record<Market, Copy>> = {
@@ -81,14 +88,14 @@ const COPY: Readonly<Record<Market, Copy>> = {
       featuresTitle: "Everything your guests need",
       features: [
         "Personal link for every guest, with their name on the cover",
-        "RSVP and guestbook with wishes",
+        "RSVP and guestbook with wishes (Pro and Minimalist themes)",
         "Countdown, map directions and add-to-calendar",
         "Background music from a YouTube link",
         "Digital gift envelope with bank details and QR",
         "Valid for 365 days after activation",
       ],
       pricingTitle: "Pricing",
-      pricingBody: "Packages depend on the theme and the features you choose. Message us and we will send the current prices.",
+      pricingBody: "Simple one-time prices in pounds. Minimalist themes are included in the Pro package.",
       faqTitle: "Questions",
       faq: [
         { q: "Can my guests read it in English?", a: "Yes. The labels, buttons, RSVP form and dates are in British English. Text you write yourself stays as you wrote it." },
@@ -107,6 +114,13 @@ const COPY: Readonly<Record<Market, Copy>> = {
       closeTitle: "See your names on the invitation today", closeSub: "Preview is free. Pay only when you love it.",
       stepsHeading: "Three steps from blank to shared",
       locale: "en-GB",
+      plans: {
+        once: "one-time · valid 365 days",
+        popular: "Most popular",
+        addons: "Optional extras: QR check-in tickets, 24-hour rush delivery, extra revisions. Ask us on WhatsApp.",
+        lite: { price: "£25", note: "Simple and tidy for sharing with family and friends.", items: ["Valid for 365 days", "4 Lite themes, with a small Vowli mark", "Up to 15 gallery photos", "Background music from a YouTube link", "WhatsApp message generator with a personal link per guest"] },
+        pro: { price: "£45", note: "Every Lite, Pro and Minimalist theme, with guestbook and RSVP.", items: ["All Lite, Pro and Minimalist themes, no Vowli mark", "Guestbook and RSVP with moderation and CSV export", "15 photos and YouTube video", "Background music from a YouTube link", "WhatsApp message generator with a personal link per guest"] },
+      },
   },
   my: {
       lang: "ms",
@@ -128,14 +142,14 @@ const COPY: Readonly<Record<Market, Copy>> = {
       featuresTitle: "Semua yang tetamu perlukan",
       features: [
         "Pautan peribadi untuk setiap tetamu, lengkap dengan nama pada kulit depan",
-        "RSVP dan buku tetamu dengan ucapan",
+        "RSVP dan buku tetamu dengan ucapan (pakej Pro dan tema Minimalis)",
         "Kiraan detik, arah peta dan simpan ke kalendar",
         "Muzik latar daripada pautan YouTube",
         "Sampul hadiah digital dengan butiran bank dan kod QR",
         "Sah selama 365 hari selepas pengaktifan",
       ],
       pricingTitle: "Harga",
-      pricingBody: "Pakej bergantung pada tema dan ciri yang dipilih. Hubungi kami dan kami akan hantar harga terkini.",
+      pricingBody: "Harga sekali bayar dalam Ringgit. Tema Minimalis termasuk dalam pakej Pro.",
       faqTitle: "Soalan lazim",
       faq: [
         { q: "Adakah tetamu boleh membacanya dalam Bahasa Melayu?", a: "Ya. Label, butang, borang RSVP dan tarikh dalam Bahasa Melayu. Teks yang anda taip sendiri kekal seperti yang ditulis." },
@@ -154,6 +168,13 @@ const COPY: Readonly<Record<Market, Copy>> = {
       closeTitle: "Lihat nama anda pada jemputan hari ini", closeSub: "Pratonton percuma. Bayar hanya jika anda berpuas hati.",
       stepsHeading: "Tiga langkah dari kosong hingga dikongsi",
       locale: "ms-MY",
+      plans: {
+        once: "sekali bayar · sah 365 hari",
+        popular: "Paling popular",
+        addons: "Tambahan pilihan: tiket daftar masuk QR, siap dalam 24 jam, semakan tambahan. Tanya kami di WhatsApp.",
+        lite: { price: "RM 49", note: "Ringkas dan kemas untuk dikongsi kepada keluarga dan rakan.", items: ["Sah selama 365 hari", "4 tema Lite, dengan tanda kecil Vowli", "Sehingga 15 gambar galeri", "Muzik latar daripada pautan YouTube", "Penjana mesej WhatsApp dengan pautan peribadi setiap tetamu"] },
+        pro: { price: "RM 89", note: "Semua tema Lite, Pro dan Minimalis, lengkap dengan buku tetamu dan RSVP.", items: ["Semua tema Lite, Pro dan Minimalis, tanpa tanda Vowli", "Buku tetamu dan RSVP dengan moderasi dan eksport CSV", "15 gambar dan video YouTube", "Muzik latar daripada pautan YouTube", "Penjana mesej WhatsApp dengan pautan peribadi setiap tetamu"] },
+      },
   },
   ae: {
       lang: "ar",
@@ -176,14 +197,14 @@ const COPY: Readonly<Record<Market, Copy>> = {
       featuresTitle: "كل ما يحتاجه ضيوفكم",
       features: [
         "رابط خاص لكل ضيف مع اسمه على الغلاف",
-        "تأكيد الحضور وسجل التهاني",
+        "تأكيد الحضور وسجل التهاني (باقة برو وتصاميم مينيمال)",
         "عد تنازلي واتجاهات الخريطة والإضافة إلى التقويم",
         "موسيقى خلفية من رابط يوتيوب",
         "ظرف هدايا رقمي مع بيانات الحساب ورمز QR",
         "صالحة لمدة 365 يومًا بعد التفعيل",
       ],
       pricingTitle: "الأسعار",
-      pricingBody: "تعتمد الباقات على التصميم والمزايا المختارة. راسلونا وسنرسل لكم الأسعار الحالية.",
+      pricingBody: "أسعار بسيطة بدفعة واحدة بالدرهم. تصاميم مينيمال مشمولة في باقة برو.",
       faqTitle: "أسئلة شائعة",
       faq: [
         { q: "هل يقرأ ضيوفي الدعوة بالعربية؟", a: "نعم. الأزرار والعناوين ونموذج الحضور والتواريخ كلها بالعربية مع اتجاه من اليمين إلى اليسار. النصوص التي تكتبونها تبقى كما كتبتموها." },
@@ -202,6 +223,13 @@ const COPY: Readonly<Record<Market, Copy>> = {
       closeTitle: "شاهدوا اسميكما على الدعوة اليوم", closeSub: "المعاينة مجانية. ولا تدفعون إلا إذا أعجبتكم.",
       stepsHeading: "ثلاث خطوات من البداية حتى المشاركة",
       locale: "ar-AE-u-nu-latn",
+      plans: {
+        once: "دفعة واحدة · صالحة 365 يومًا",
+        popular: "الأكثر طلبًا",
+        addons: "إضافات اختيارية: تذاكر دخول برمز QR، تسليم خلال 24 ساعة، تعديلات إضافية. اسألونا عبر واتساب.",
+        lite: { price: "AED 129", note: "بسيطة وأنيقة للمشاركة مع العائلة والأصدقاء.", items: ["صالحة لمدة 365 يومًا", "4 تصاميم لايت مع علامة Vowli صغيرة", "حتى 15 صورة في المعرض", "موسيقى خلفية من رابط يوتيوب", "مولّد رسائل واتساب مع رابط خاص لكل ضيف"] },
+        pro: { price: "AED 229", note: "جميع تصاميم لايت وبرو ومينيمال، مع سجل الضيوف وتأكيد الحضور.", items: ["جميع تصاميم لايت وبرو ومينيمال بدون علامة Vowli", "سجل الضيوف وتأكيد الحضور مع الإشراف وتصدير CSV", "15 صورة وفيديو يوتيوب", "موسيقى خلفية من رابط يوتيوب", "مولّد رسائل واتساب مع رابط خاص لكل ضيف"] },
+      },
   },
 };
 
@@ -538,13 +566,47 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
         </section>
 
         <section id="harga" className="max-w-5xl mx-auto px-5 py-16 sm:py-24 scroll-mt-20">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{c.pricingTitle}</h2>
-          <p className="text-vowli-muted mt-3 max-w-lg">{c.pricingBody}</p>
-          {waHref() && (
-            <a href={waHref()!} className={`${BTN_WA} mt-6`}>
-              {c.ctaWa}
-            </a>
-          )}
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-center">{c.pricingTitle}</h2>
+          <p className="text-vowli-muted mt-3 max-w-lg mx-auto text-center">{c.pricingBody}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10 items-stretch max-w-3xl mx-auto">
+            {(
+              [
+                { key: "Lite", plan: c.plans.lite, featured: false },
+                { key: "Pro", plan: c.plans.pro, featured: true },
+              ] as const
+            ).map(({ key, plan, featured }) => (
+              <div
+                key={key}
+                className={`relative flex flex-col rounded-card p-6 bg-white border ${featured ? "border-vowli-ink shadow-lg" : "border-vowli-border"}`}
+              >
+                {featured && (
+                  <span className="absolute -top-3 start-6 h-6 px-3 inline-flex items-center rounded-pill bg-vowli-ink text-white text-xs font-semibold">
+                    {c.plans.popular}
+                  </span>
+                )}
+                <h3 className="text-lg font-semibold">{key}</h3>
+                <div className="mt-3 flex items-baseline gap-2" dir="ltr" style={{ justifyContent: c.dir ? "flex-end" : "flex-start" }}>
+                  <span className="font-editorial text-5xl font-semibold vowli-num">{plan.price}</span>
+                </div>
+                <p className="text-xs text-vowli-muted mt-1">{c.plans.once}</p>
+                <p className="text-sm text-vowli-muted mt-3 leading-relaxed">{plan.note}</p>
+                <ul className="mt-5 space-y-2.5 text-sm flex-1">
+                  {plan.items.map((it) => (
+                    <li key={it} className="flex gap-2.5">
+                      <span aria-hidden="true" className="text-vowli-gold-deep font-bold">✓</span>
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
+                {waHref(key) && (
+                  <a href={waHref(key)!} className={`${BTN_WA} mt-6 w-full`}>
+                    {c.ctaWa}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-vowli-muted text-center mt-6 max-w-xl mx-auto">{c.plans.addons}</p>
         </section>
 
         <section id="faq" className="bg-white border-y border-vowli-border scroll-mt-20">

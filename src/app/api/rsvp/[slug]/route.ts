@@ -6,6 +6,7 @@ import { getClientIp } from "@/lib/http/clientIp";
 import { hitRateLimits } from "@/lib/http/rateLimit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
+import { tierHasRsvp } from "@/lib/tiers";
 import { rsvpSubmitSchema } from "@/lib/validators";
 
 const RSVP_MAX_PER_MINUTE = 5;
@@ -35,6 +36,13 @@ export async function GET(
           message: "Buku Tamu terkunci hingga undangan dibayar dan diaktifkan.",
         },
       },
+      { status: 403 },
+    );
+  }
+
+  if (!tierHasRsvp(invitation.tier)) {
+    return NextResponse.json(
+      { error: { code: "RSVP_TIER_LOCKED", message: "Buku Tamu hanya tersedia di paket Pro, Gold, dan Minimalist." } },
       { status: 403 },
     );
   }
@@ -116,6 +124,14 @@ export async function POST(
           message: "Buku Tamu terkunci hingga undangan dibayar dan diaktifkan.",
         },
       },
+      { status: 403 },
+    );
+  }
+
+  const { invitation: target } = await getPublicInvitationBySlug(normalizedSlug);
+  if (target && target.status === "active" && !tierHasRsvp(target.tier)) {
+    return NextResponse.json(
+      { error: { code: "RSVP_TIER_LOCKED", message: "Buku Tamu hanya tersedia di paket Pro, Gold, dan Minimalist." } },
       { status: 403 },
     );
   }

@@ -53,7 +53,7 @@ import {
   TURUT_MENGUNDANG_MAX_PER_SIDE,
 } from "@/lib/validators";
 import { getThemeDefinition, THEME_LIST } from "@/themes/registry";
-import { TIER_LABEL, tierAllows } from "@/lib/tiers";
+import { TIER_LABEL, tierAllows, tierHasRsvp } from "@/lib/tiers";
 import type {
   CoupleOrder,
   InvitationContentJSON,
@@ -922,6 +922,11 @@ export function StudioBuilderClient({
     showToast(`File rsvp-${slug}.csv berhasil diunduh`);
   }
 
+  // Paket Lite tidak punya Buku Tamu / RSVP: pratinjau menyembunyikan seksinya.
+  const previewContent = useMemo(
+    () => (tierHasRsvp(tier) ? content : { ...content, sections: { ...content.sections, rsvp: false } }),
+    [content, tier],
+  );
   const visibleRsvpsForPreview = useMemo(
     () =>
       rsvps
@@ -1653,6 +1658,7 @@ export function StudioBuilderClient({
                                 >
                               ).map((secKey) => {
                                 const checked = content.sections[secKey];
+                                const rsvpLocked = secKey === "rsvp" && !tierHasRsvp(tier);
                                 return (
                                   <label
                                     key={secKey}
@@ -1664,7 +1670,8 @@ export function StudioBuilderClient({
                                   >
                                     <input
                                       type="checkbox"
-                                      checked={checked}
+                                      checked={checked && !rsvpLocked}
+                                      disabled={rsvpLocked}
                                       onChange={(e) =>
                                         setContent((prev) => ({
                                           ...prev,
@@ -1678,6 +1685,7 @@ export function StudioBuilderClient({
                                     />
                                     <span className="font-medium text-vowli-ink truncate">
                                       {SECTION_LABELS[secKey]}
+                                      {rsvpLocked ? " (Pro)" : ""}
                                     </span>
                                   </label>
                                 );
@@ -3110,12 +3118,12 @@ export function StudioBuilderClient({
                               {
                                 id: "lite",
                                 title: `Lite · ${formatRupiah(prices.LITE_IDR)}`,
-                                sub: "Aktif 1 tahun · ada tanda kecil Vowli",
+                                sub: "Aktif 1 tahun · tanda kecil Vowli · tanpa Buku Tamu RSVP",
                               },
                               {
                                 id: "pro",
                                 title: `Pro · ${formatRupiah(prices.PRO_IDR)}`,
-                                sub: "Aktif 1 tahun · tanpa tanda Vowli",
+                                sub: "Aktif 1 tahun · tanpa tanda Vowli · ada Buku Tamu RSVP",
                               },
                               {
                                 id: "gold",
@@ -3479,7 +3487,15 @@ export function StudioBuilderClient({
                   {/* ==================== TAB 9: BUKU TAMU / RSVP ==================== */}
                   {showTab(9) && (
                     <div className="space-y-4">
-                      {status !== "active" ? (
+                      {!tierHasRsvp(tier) ? (
+                        <div className="rounded-card border border-vowli-gate-line bg-vowli-gate p-4 text-sm text-amber-950">
+                          <div className="font-bold">Buku Tamu dan RSVP tersedia di paket Pro, Gold, dan tema Minimalist</div>
+                          <p className="text-xs leading-relaxed mt-1.5">
+                            Paket Lite tidak menyertakan Buku Tamu. Pilih paket Pro di langkah Paket untuk membukanya, termasuk
+                            moderasi ucapan dan ekspor CSV.
+                          </p>
+                        </div>
+                      ) : status !== "active" ? (
                         <ActivationGate
                           title="Buku Tamu dan RSVP terbuka setelah undangan aktif"
                           body="Supaya undangan tidak dipakai sebelum pembayaran selesai, Buku Tamu, konfirmasi kehadiran, dan ekspor CSV dikunci selama Draft."
@@ -3674,7 +3690,7 @@ export function StudioBuilderClient({
                     <div className="h-full overflow-y-auto no-scrollbar">
                       <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
                       <SelectedThemeComponent
-                        content={content}
+                        content={previewContent}
                         guestName={guestToPreview}
                         mode={status === "active" ? "public" : "preview"}
                         rsvpEnabled={status === "active"}
@@ -3713,7 +3729,7 @@ export function StudioBuilderClient({
             <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white">
               <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
               <SelectedThemeComponent
-                content={content}
+                content={previewContent}
                 guestName={guestToPreview}
                 mode={status === "active" ? "public" : "preview"}
                 rsvpEnabled={status === "active"}

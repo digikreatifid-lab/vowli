@@ -14,6 +14,11 @@ export function tierAllows(tier: InvitationTier, minTier: InvitationTier): boole
   return TIER_RANK[tier] >= TIER_RANK[minTier];
 }
 
+/** Buku Tamu / RSVP hanya untuk paket Pro, Gold, dan tema Minimalist (semuanya minimal Pro). */
+export function tierHasRsvp(tier: InvitationTier): boolean {
+  return tierAllows(tier, "pro");
+}
+
 export function higherTier(a: InvitationTier, b: InvitationTier): InvitationTier {
   return TIER_RANK[a] >= TIER_RANK[b] ? a : b;
 }

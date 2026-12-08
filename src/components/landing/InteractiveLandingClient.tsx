@@ -434,7 +434,7 @@ const FEATURES: ReadonlyArray<{ title: string; body: string }> = [
   },
   {
     title: "Buku tamu dan RSVP",
-    body: "Ucapan dan jumlah hadir terkumpul di satu tempat, bisa dimoderasi dan diunduh sebagai CSV.",
+    body: "Ucapan dan jumlah hadir terkumpul di satu tempat, bisa dimoderasi dan diunduh sebagai CSV. Tersedia di paket Pro, Gold, dan tema Minimalist.",
   },
   {
     title: "Amplop digital",
@@ -980,7 +980,7 @@ export function InteractiveLandingClient({
                   "4 tema Lite, dengan penanda kecil Vowli",
                   "Maksimal 15 foto galeri",
                   "Musik dari tautan YouTube",
-                  "Generator pesan WhatsApp dan buku tamu RSVP",
+                  "Generator pesan WhatsApp",
                 ]}
                 cta="Coba Draf Lite Gratis"
                 href={startHref()}

@@ -35,3 +35,13 @@ describe("bahasa undangan tamu", () => {
     expect(TIMEZONE_OFFSETS.GST.utcOffset).toBe("+04:00");
   });
 });
+
+import { tierHasRsvp } from "@/lib/tiers";
+
+describe("Buku Tamu RSVP per paket", () => {
+  it("hanya Pro dan Gold yang punya RSVP", () => {
+    expect(tierHasRsvp("lite")).toBe(false);
+    expect(tierHasRsvp("pro")).toBe(true);
+    expect(tierHasRsvp("gold")).toBe(true);
+  });
+});

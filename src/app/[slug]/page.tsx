@@ -8,6 +8,7 @@ import {
   sanitizeGuestQueryParam,
 } from "@/lib/invitations/public";
 import { parseGuestLang } from "@/lib/i18n/guest";
+import { tierHasRsvp } from "@/lib/tiers";
 import type { ThemeFooterBrand } from "@/themes/types";
 
 interface PublicSlugPageProps {
@@ -97,14 +98,20 @@ export default async function PublicInvitationPage({
   const rawLang = Array.isArray(query.lang) ? query.lang[0] : query.lang;
   const lang = parseGuestLang(rawLang ?? invitation.content_json.meta.lang);
 
+  // Paket Lite tidak punya Buku Tamu / RSVP: seksinya disembunyikan di undangan.
+  const hasRsvp = tierHasRsvp(invitation.tier);
+  const content = hasRsvp
+    ? invitation.content_json
+    : { ...invitation.content_json, sections: { ...invitation.content_json.sections, rsvp: false } };
+
   return (
     <PublicInvitationClient
       lang={lang}
       slug={invitation.slug}
       themeId={effectiveThemeId}
-      content={invitation.content_json}
+      content={content}
       guestName={guestName}
-      rsvpEnabled={Boolean(invitation.content_json.sections.rsvp)}
+      rsvpEnabled={hasRsvp && Boolean(invitation.content_json.sections.rsvp)}
       hasQrCheckin={invitation.has_qr_checkin}
       guestQrToken={safeQrToken}
       initialRsvps={initialRsvps}
