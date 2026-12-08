@@ -2,7 +2,7 @@
 
 import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { EnvelopeShowcaseStage } from "@/components/landing/EnvelopeShowcaseStage";
 import { VowliLogo, VowliMark } from "@/components/brand/VowliLogo";
@@ -24,7 +24,17 @@ import { trackPixel } from "@/lib/analytics/metaPixel";
 const GOLD_THEME_COUNT = THEME_LIST.filter((t) => t.minTier === "gold").length;
 
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
-const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
+// 2 tema pilihan dari tiap kategori: Lite, Pro, Gold, Minimalist.
+const FEATURED_THEME_IDS: ReadonlyArray<string> = [
+  "jardin-ivoire",
+  "lumiere-royale",
+  "amethyst-dusk",
+  "borealis-vow",
+  "keraton-kencana",
+  "bundo-suntiang",
+  "noir-and-petal",
+  "sable-and-sand",
+];
 
 const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis", "monochrome-atelier", "sable-and-sand", "sage-and-shadow", "slate-and-silver", "mauve-noir"]);
 
@@ -554,6 +564,27 @@ export function InteractiveLandingClient({
       ),
     [visibleThemes],
   );
+  const featuredRef = useRef<HTMLDivElement | null>(null);
+  const featuredPaused = useRef(false);
+  const featuredCount = featuredThemes.length;
+  // Carousel tema andalan bergeser otomatis; berhenti saat disentuh/di-hover atau reduced-motion.
+  useEffect(() => {
+    const el = featuredRef.current;
+    if (!el || featuredCount < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (featuredPaused.current || document.hidden) return;
+      const cards = Array.from(el.children) as HTMLElement[];
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+        return;
+      }
+      const next = cards.find((c) => c.offsetLeft - el.offsetLeft > el.scrollLeft + 8);
+      if (next) el.scrollTo({ left: next.offsetLeft - el.offsetLeft, behavior: "smooth" });
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [featuredCount]);
   const otherThemes = useMemo(
     () => visibleThemes.filter((t) => !FEATURED_THEME_IDS.includes(t.id)),
     [visibleThemes],
@@ -740,12 +771,19 @@ export function InteractiveLandingClient({
           {featuredThemes.length > 0 && (
             <>
               <h3 className="mt-10 text-sm font-semibold text-vowli-gold-deep">Tema andalan</h3>
-              <div className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-2">
+              <div
+                ref={featuredRef}
+                onPointerEnter={() => (featuredPaused.current = true)}
+                onPointerLeave={() => (featuredPaused.current = false)}
+                onTouchStart={() => (featuredPaused.current = true)}
+                onTouchEnd={() => window.setTimeout(() => (featuredPaused.current = false), 6000)}
+                className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-2"
+              >
                 {featuredThemes.map((theme) => {
                 const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
                 const isLight = LIGHT_THEME_IDS.has(theme.id);
                 return (
-                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[74%] max-w-[320px] sm:max-w-none sm:w-auto">
+                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[74%] max-w-[320px] sm:max-w-none sm:w-[calc((100%-3rem)/3)]">
                     <div
                       className="relative aspect-[4/5] rounded-card overflow-hidden border border-vowli-border"
                       style={{ backgroundColor: theme.palettePreview.bg, color: theme.palettePreview.ink }}
