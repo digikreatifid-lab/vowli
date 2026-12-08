@@ -50,6 +50,7 @@ export const RESERVED_SLUGS = new Set<string>([
   "tema",
   "untuk-wo",
   "harga",
+  "w",
   "admin",
   "api",
   "auth",

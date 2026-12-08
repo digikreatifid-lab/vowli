@@ -15,6 +15,7 @@ import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable"
 import { formatIndonesianDateLong, formatRupiah } from "@/lib/format";
 import { compressImageToWebP } from "@/lib/media/compress";
 import type { PaymentMethodCode } from "@/types/invitation";
+import { WoLandingSettings, type WoLandingInitial, type WoThemeOption } from "@/app/reseller/WoLandingSettings";
 
 export interface QuotaLedgerViewItem {
   id: string;
@@ -35,6 +36,8 @@ interface ResellerClientProps {
   initialQuotaExpiresAt: string | null;
   initialLedgers: QuotaLedgerViewItem[];
   prices?: PriceTable;
+  initialLanding?: WoLandingInitial;
+  themeOptions?: ReadonlyArray<WoThemeOption>;
 }
 
 export function ResellerClient({
@@ -47,6 +50,8 @@ export function ResellerClient({
   initialQuotaExpiresAt,
   initialLedgers,
   prices = DEFAULT_PRICE_TABLE,
+  initialLanding = { enabled: false, slug: "", tagline: "", themes: [] },
+  themeOptions = [],
 }: ResellerClientProps) {
   const [brandName, setBrandName] = useState(initialBrandName || "Aurelia Wedding Planner");
   const [waNumber, setWaNumber] = useState(initialWaNumber || "@aurelia.wedding");
@@ -486,6 +491,14 @@ export function ResellerClient({
             </div>
           </div>
         </section>
+
+        <WoLandingSettings
+          mode={mode}
+          brandName={brandName}
+          initial={initialLanding}
+          themeOptions={themeOptions}
+          onNotice={showNotice}
+        />
 
         {/* Riwayat kuota */}
         <section aria-labelledby="blok-riwayat" className="space-y-4">

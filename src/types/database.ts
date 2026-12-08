@@ -58,6 +58,10 @@ export type Database = {
           wa_number: string | null;
           quota_balance: number;
           quota_expires_at: string | null;
+          landing_enabled: boolean;
+          landing_slug: string | null;
+          landing_tagline: string;
+          landing_themes: string[];
           created_at: string;
           updated_at: string;
         };
@@ -68,11 +72,19 @@ export type Database = {
           wa_number?: string | null;
           quota_balance?: number;
           quota_expires_at?: string | null;
+          landing_enabled?: boolean;
+          landing_slug?: string | null;
+          landing_tagline?: string;
+          landing_themes?: string[];
         };
         Update: {
           brand_name?: string;
           logo_url?: string | null;
           wa_number?: string | null;
+          landing_enabled?: boolean;
+          landing_slug?: string | null;
+          landing_tagline?: string;
+          landing_themes?: string[];
         };
         Relationships: [];
       };
