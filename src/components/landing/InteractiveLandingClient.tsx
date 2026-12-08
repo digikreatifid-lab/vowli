@@ -36,9 +36,9 @@ const FEATURED_THEME_IDS: ReadonlyArray<string> = [
   "sable-and-sand",
 ];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis", "monochrome-atelier", "sable-and-sand", "sage-and-shadow", "slate-and-silver", "mauve-noir"]);
+export const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis", "monochrome-atelier", "sable-and-sand", "sage-and-shadow", "slate-and-silver", "mauve-noir"]);
 
-const THEME_CARD_META: Readonly<
+export const THEME_CARD_META: Readonly<
   Record<
     string,
     {

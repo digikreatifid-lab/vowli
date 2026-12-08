@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAdminWhatsappNumber } from "@/lib/payments/mode";
 import { MarketLanding } from "@/components/landing/MarketLanding";
 
 export const metadata: Metadata = {
@@ -7,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <MarketLanding market="ae" />;
+  const whatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_AE ?? "").replace(/[^0-9]/g, "") || getAdminWhatsappNumber();
+  return <MarketLanding market="ae" whatsapp={whatsapp} />;
 }

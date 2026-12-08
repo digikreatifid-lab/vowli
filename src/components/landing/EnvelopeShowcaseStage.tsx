@@ -101,7 +101,16 @@ export interface EnvelopeShowcaseStageProps {
   brideName?: string;
   groomName?: string;
   slugPreview?: string;
+  /** Bahasa teks di dalam amplop. Kosong = Indonesia. */
+  lang?: "id" | "en" | "ms" | "ar";
 }
+
+const ENV_TEXT = {
+  id: { date: "{tx.date}", close: "Tutup amplop", open: "Buka amplop", closeAria: "Tutup amplop undangan", openAria: "Buka amplop undangan", tap: "{tx.tap}", group: "Warna kertas amplop", finishes: ["Gading", "Sage", "Mawar", "Tinta"] },
+  en: { date: "Sunday, 14 February 2027", close: "Close envelope", open: "Open envelope", closeAria: "Close the invitation envelope", openAria: "Open the invitation envelope", tap: "Tap the seal to open", group: "Envelope paper colour", finishes: ["Ivory", "Sage", "Rose", "Ink"] },
+  ms: { date: "Ahad, 14 Februari 2027", close: "Tutup sampul", open: "Buka sampul", closeAria: "Tutup sampul jemputan", openAria: "Buka sampul jemputan", tap: "Ketik meterai untuk membuka", group: "Warna kertas sampul", finishes: ["Gading", "Hijau", "Mawar", "Dakwat"] },
+  ar: { date: "الأحد، 14 فبراير 2027", close: "أغلق الظرف", open: "افتح الظرف", closeAria: "أغلق ظرف الدعوة", openAria: "افتح ظرف الدعوة", tap: "اضغط على الختم للفتح", group: "لون ورق الظرف", finishes: ["عاجي", "أخضر", "وردي", "حبري"] },
+} as const;
 
 const W = 80; // lebar amplop (cqw)
 const H = 56; // tinggi amplop (cqw)
@@ -115,7 +124,9 @@ function initial(name: string, fallback: string): string {
 export function EnvelopeShowcaseStage({
   brideName = "Citra",
   groomName = "Dimas",
+  lang = "id",
 }: EnvelopeShowcaseStageProps) {
+  const tx = ENV_TEXT[lang];
   const [finish, setFinish] = useState<PaperFinish>(FINISHES[0]!);
   const [isOpen, setIsOpen] = useState(false);
   const touched = useRef(false);
@@ -328,7 +339,7 @@ export function EnvelopeShowcaseStage({
             <button
               type="button"
               onClick={toggle}
-              aria-label={isOpen ? "Tutup amplop undangan" : "Buka amplop undangan"}
+              aria-label={isOpen ? tx.closeAria : tx.openAria}
               aria-pressed={isOpen}
               className={`absolute rounded-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vowli-gold ${isOpen ? "" : "vwl-seal-pulse"}`}
               style={{
@@ -374,8 +385,8 @@ export function EnvelopeShowcaseStage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Warna kertas amplop" className="inline-flex flex-wrap items-center gap-1 bg-white border border-vowli-line rounded-pill p-1">
-          {FINISHES.map((preset) => {
+        <div role="group" aria-label={tx.group} className="inline-flex flex-wrap items-center gap-1 bg-white border border-vowli-line rounded-pill p-1">
+          {FINISHES.map((preset, pi) => {
             const active = preset.id === finish.id;
             return (
               <button
@@ -391,7 +402,7 @@ export function EnvelopeShowcaseStage({
                   className="w-3 h-3 rounded-full border border-black/20"
                   style={{ background: `linear-gradient(135deg, ${preset.left} 50%, ${preset.seal} 50%)` }}
                 />
-                <span>{preset.label}</span>
+                <span>{tx.finishes[pi] ?? preset.label}</span>
               </button>
             );
           })}
@@ -402,7 +413,7 @@ export function EnvelopeShowcaseStage({
           onClick={toggle}
           className="h-10 px-5 rounded-pill bg-vowli-gold text-white text-xs font-bold hover:bg-[#a98649] transition-colors duration-150 cursor-pointer"
         >
-          {isOpen ? "Tutup amplop" : "Buka amplop"}
+          {isOpen ? tx.close : tx.open}
         </button>
       </div>
     </div>
