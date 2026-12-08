@@ -1122,6 +1122,18 @@ export function InteractiveLandingClient({
           <div className="col-span-2 md:col-span-1">
             <VowliLogo tone="dark" markSize={38} />
             <p className="text-white/70 mt-3 max-w-[16rem]">Undangan pernikahan digital yang Anda susun sendiri.</p>
+            <p className="mt-4 text-xs text-white/60">Language</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {[
+                { href: "/en", label: "English" },
+                { href: "/my", label: "Bahasa Melayu" },
+                { href: "/ae", label: "العربية" },
+              ].map((l) => (
+                <Link key={l.href} href={l.href} className="h-8 px-3 inline-flex items-center rounded-pill border border-white/25 text-xs font-semibold hover:bg-white/10">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
           </div>
           <FooterGroup
             title="Produk"
