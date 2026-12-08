@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
+import { useGuest } from "@/lib/i18n/GuestLangProvider";
 
 function compute(isoDate: string) {
   const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
@@ -29,6 +30,7 @@ export function CountdownTiles({
   digitStyle?: CSSProperties;
   labelStyle: CSSProperties;
 }) {
+  const { t } = useGuest();
   const [c, setC] = useState(() => compute(heroDate));
   useEffect(() => {
     setC(compute(heroDate));
@@ -37,10 +39,10 @@ export function CountdownTiles({
   }, [heroDate]);
 
   const units = [
-    { label: "Hari", val: c.days },
-    { label: "Jam", val: c.hours },
-    { label: "Menit", val: c.minutes },
-    { label: "Detik", val: c.seconds },
+    { label: t("Hari"), val: c.days },
+    { label: t("Jam"), val: c.hours },
+    { label: t("Menit"), val: c.minutes },
+    { label: t("Detik"), val: c.seconds },
   ];
   return (
     <div className="grid grid-cols-4 gap-2.5 max-w-[330px] mx-auto tabular-nums">

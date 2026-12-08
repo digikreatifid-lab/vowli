@@ -1,5 +1,7 @@
 "use client";
 
+import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
+import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { trackPixel } from "@/lib/analytics/metaPixel";
 import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { getAdminWhatsappNumber, isManualPaymentMode } from "@/lib/payments/mode";
@@ -1341,6 +1343,31 @@ export function StudioBuilderClient({
                               ))}
                             </optgroup>
                           </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
+                            Bahasa undangan
+                          </label>
+                          <select
+                            value={content.meta.lang ?? "id"}
+                            onChange={(e) =>
+                              setContent((prev) => ({
+                                ...prev,
+                                meta: { ...prev.meta, lang: parseGuestLang(e.target.value) },
+                              }))
+                            }
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
+                          >
+                            {GUEST_LANGS.map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.label}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-xs text-vowli-muted mt-1">
+                            Mengubah tulisan tetap di undangan (tombol, judul bagian, formulir RSVP, tanggal). Teks yang Anda ketik sendiri tidak diterjemahkan.
+                          </p>
                         </div>
 
                         <div>
@@ -3645,6 +3672,7 @@ export function StudioBuilderClient({
                 <div className="rounded-[2.5rem] p-2.5 bg-slate-900 shadow-xl border-4 border-slate-800">
                   <div className="relative rounded-[2rem] overflow-hidden h-[min(660px,calc(100dvh-170px))] lg:h-[660px] bg-white">
                     <div className="h-full overflow-y-auto no-scrollbar">
+                      <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
                       <SelectedThemeComponent
                         content={content}
                         guestName={guestToPreview}
@@ -3655,6 +3683,7 @@ export function StudioBuilderClient({
                         forceOpenCover={forceOpenCover}
                         onCoverOpen={() => setForceOpenCover(true)}
                       />
+                      </GuestLangProvider>
                     </div>
                   </div>
                 </div>
@@ -3682,6 +3711,7 @@ export function StudioBuilderClient({
             </div>
 
             <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white">
+              <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
               <SelectedThemeComponent
                 content={content}
                 guestName={guestToPreview}
@@ -3690,6 +3720,7 @@ export function StudioBuilderClient({
                 rsvps={visibleRsvpsForPreview}
                 footerBrand={footerBrandProp}
               />
+              </GuestLangProvider>
             </div>
           </div>
         )}

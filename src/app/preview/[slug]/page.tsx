@@ -1,3 +1,5 @@
+import { parseGuestLang } from "@/lib/i18n/guest";
+import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -79,6 +81,7 @@ export default async function PreviewInvitationPage({
       </div>
 
       <div className="relative w-full max-w-[430px] min-h-screen bg-white shadow-xl">
+        <GuestLangProvider lang={parseGuestLang(preview.content_json.meta.lang)}>
         <ThemeComponent
           content={preview.content_json}
           guestName={guestName}
@@ -87,6 +90,7 @@ export default async function PreviewInvitationPage({
           rsvps={[]}
           footerBrand={{ kind: "lite_vowli" }}
         />
+        </GuestLangProvider>
       </div>
     </main>
   );

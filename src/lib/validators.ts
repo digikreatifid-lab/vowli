@@ -158,6 +158,7 @@ export const rsvpAttendanceSchema = z.enum(["Hadir", "Ragu", "Tidak Hadir"]);
 export const invitationMetaSchema = z.object({
   og_title: z.string().max(120, "Judul Open Graph maksimal 120 karakter."),
   og_description: z.string().max(240, "Deskripsi Open Graph maksimal 240 karakter."),
+  lang: z.enum(["id", "en", "ms"]).optional(),
 });
 
 export const invitationBgmSchema = z.object({

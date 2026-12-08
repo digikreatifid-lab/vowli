@@ -7,6 +7,7 @@ import {
   getPublicInvitationBySlug,
   sanitizeGuestQueryParam,
 } from "@/lib/invitations/public";
+import { parseGuestLang } from "@/lib/i18n/guest";
 import type { ThemeFooterBrand } from "@/themes/types";
 
 interface PublicSlugPageProps {
@@ -15,6 +16,7 @@ interface PublicSlugPageProps {
     to?: string | string[];
     g?: string | string[];
     theme?: string | string[];
+    lang?: string | string[];
   }>;
 }
 
@@ -92,8 +94,12 @@ export default async function PublicInvitationPage({
   const effectiveThemeId =
     invitation.slug === "citra-dimas" && rawTheme ? rawTheme : invitation.theme_id;
 
+  const rawLang = Array.isArray(query.lang) ? query.lang[0] : query.lang;
+  const lang = parseGuestLang(rawLang ?? invitation.content_json.meta.lang);
+
   return (
     <PublicInvitationClient
+      lang={lang}
       slug={invitation.slug}
       themeId={effectiveThemeId}
       content={invitation.content_json}

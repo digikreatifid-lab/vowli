@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { GuestTicketPass } from "@/components/checkin/GuestTicketPass";
-import { formatCoupleNickTitle, formatIndonesianDateLong } from "@/lib/format";
+import { formatCoupleNickTitle } from "@/lib/format";
+import { createGuestI18n, type GuestLang } from "@/lib/i18n/guest";
+import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { getThemeDefinition } from "@/themes/registry";
 import type {
   ThemeFooterBrand,
@@ -12,6 +14,7 @@ import type {
 import type { InvitationContentJSON } from "@/types/invitation";
 
 interface PublicInvitationClientProps {
+  lang?: GuestLang;
   slug: string;
   themeId: string;
   content: InvitationContentJSON;
@@ -223,7 +226,9 @@ export function PublicInvitationClient({
   guestQrToken = null,
   initialRsvps,
   footerBrand,
+  lang = "id",
 }: PublicInvitationClientProps) {
+  const gi = createGuestI18n(lang);
   const [rsvps, setRsvps] = useState<ThemeRsvpEntry[]>(initialRsvps);
   const themeDef = getThemeDefinition(themeId);
   const ThemeComponent = themeDef.Component;
@@ -256,6 +261,7 @@ export function PublicInvitationClient({
   }
 
   return (
+    <GuestLangProvider lang={lang}>
     <main
       className="min-h-screen flex justify-center lg:justify-between"
       style={{ backgroundColor: stageStyle.shellBg }}
@@ -297,16 +303,16 @@ export function PublicInvitationClient({
             className="font-script text-3xl"
             style={{ color: themeDef.desktopPanel?.accent ?? "#F2DFB6" }}
           >
-            The Wedding of
+            {gi.t("The Wedding of")}
           </div>
           <div className="font-editorial text-6xl font-semibold tracking-wide leading-none">
             {coupleTitle}
           </div>
           <div className="text-xs tracking-[0.22em] uppercase text-white/85 pt-1">
-            {formatIndonesianDateLong(content.hero_date)}
+            {gi.fmtDate(content.hero_date)}
           </div>
           <div className="pt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 backdrop-blur-md border border-white/25 text-xs">
-            <span className="opacity-85">Kepada Yth.</span>
+            <span className="opacity-85">{gi.t("Kepada Yth.")}</span>
             <strong>{guestName}</strong>
           </div>
         </div>
@@ -328,5 +334,6 @@ export function PublicInvitationClient({
         />
       </div>
     </main>
+    </GuestLangProvider>
   );
 }

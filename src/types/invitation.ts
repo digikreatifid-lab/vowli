@@ -28,6 +28,8 @@ export type RsvpAttendance = "Hadir" | "Ragu" | "Tidak Hadir";
 export interface InvitationMeta {
   og_title: string;
   og_description: string;
+  /** Bahasa tampilan undangan untuk tamu. Kosong = Indonesia. */
+  lang?: "id" | "en" | "ms";
 }
 
 export interface InvitationBgm {
