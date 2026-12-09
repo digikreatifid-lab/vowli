@@ -310,6 +310,7 @@ export async function GET() {
       customer_name: r.customer_name,
       customer_wa: r.customer_wa,
       payState,
+      country: content.success ? (content.data.meta.country ?? "id") : "id",
       paidAmount: paid?.gross_amount ?? null,
       paidAt: paid?.paid_at ?? null,
     };

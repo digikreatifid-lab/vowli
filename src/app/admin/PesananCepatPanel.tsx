@@ -28,8 +28,73 @@ interface QuickOrder {
   customer_name: string | null;
   customer_wa: string | null;
   payState: PayState;
+  country?: "id" | "my" | "uk" | "us" | "ae";
   paidAmount: number | null;
   paidAt: string | null;
+}
+
+const CARD_COUNTRIES = [
+  { id: "my", label: "Malaysia (RM)" },
+  { id: "uk", label: "UK (£)" },
+  { id: "us", label: "Amerika ($)" },
+  { id: "ae", label: "UEA (AED)" },
+] as const;
+
+/** Tautan bayar kartu (Stripe) untuk pelanggan luar negeri; dikirim lewat WhatsApp. */
+function CardLinkBox({ order }: { order: QuickOrder }) {
+  const initialCountry = order.country && order.country !== "id" ? order.country : "my";
+  const [country, setCountry] = useState<"my" | "uk" | "us" | "ae">(initialCountry);
+  const [item, setItem] = useState<"lite" | "pro">(order.tier === "lite" ? "lite" : "pro");
+  const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState<{ url: string; display: string } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const sel = "h-9 rounded-control border border-vowli-line bg-white px-2 text-xs";
+
+  async function make() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/admin/stripe-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invitation_id: order.id, item_type: item, country }),
+      });
+      const j = (await res.json().catch(() => ({}))) as { url?: string; display?: string; error?: { message?: string } };
+      if (!res.ok || !j.url) setErr(j.error?.message ?? "Gagal membuat tautan.");
+      else setLink({ url: j.url, display: j.display ?? "" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const msg = link
+    ? `Hello ${order.customer_name || ""}, your Vowli invitation ${order.title} is ready. Please pay ${link.display} securely by card here (valid 23 hours): ${link.url}\nYour invitation will be activated automatically after payment. Thank you!`
+    : "";
+
+  return (
+    <div className="basis-full mt-1 rounded-control bg-vowli-canvas border border-vowli-line p-2.5 flex flex-wrap items-center gap-2">
+      <span className="text-xs font-semibold">Tautan bayar kartu</span>
+      <select className={sel} value={country} onChange={(e) => setCountry(e.target.value as typeof country)}>
+        {CARD_COUNTRIES.map((c) => (<option key={c.id} value={c.id}>{c.label}</option>))}
+      </select>
+      <select className={sel} value={item} onChange={(e) => setItem(e.target.value as "lite" | "pro")}>
+        <option value="lite">Lite</option>
+        <option value="pro">Pro</option>
+      </select>
+      <button type="button" disabled={busy} onClick={() => void make()} className="min-h-9 px-3 rounded-control bg-vowli-ink text-white text-xs font-semibold disabled:opacity-50 cursor-pointer">
+        {busy ? "Membuat..." : link ? "Buat ulang" : "Buat tautan"}
+      </button>
+      {link && (
+        <>
+          <button type="button" onClick={() => void navigator.clipboard?.writeText(link.url)} className="min-h-9 px-3 rounded-control border border-vowli-line text-xs font-semibold cursor-pointer">Salin</button>
+          {order.customer_wa && (
+            <a href={waLink(order.customer_wa, msg)} target="_blank" rel="noopener noreferrer" className="min-h-9 px-3 inline-flex items-center rounded-control bg-[#25D366] text-white text-xs font-semibold">Kirim via WA ({link.display})</a>
+          )}
+        </>
+      )}
+      {err && <span className="text-xs text-vowli-err">{err}</span>}
+    </div>
+  );
 }
 
 const PAY_LABEL: Record<PayState, string> = {
@@ -493,6 +558,7 @@ export function PesananCepatPanel() {
                     </a>
                   )}
                 </div>
+                {o.payState !== "paid" && <CardLinkBox order={o} />}
               </li>
             );
           })}
