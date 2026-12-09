@@ -200,6 +200,8 @@ export function StudioBuilderClient({
   const [slug, setSlug] = useState<string>(initialSlug);
   const [previewToken, setPreviewToken] = useState<string>(initialPreviewToken);
   const [tier, setTier] = useState<InvitationTier>(initialTier);
+  // Fitur (Buku Tamu/RSVP) mengikuti paket yang SUDAH dibayar; memilih paket lebih tinggi untuk upgrade belum membukanya.
+  const gateTier: InvitationTier = initialStatus === "active" || initialStatus === "expired" ? initialTier : tier;
   const [status, setStatus] = useState<InvitationStatus>(initialStatus);
   const [publishedAt, setPublishedAt] = useState<string | null>(
     initialPublishedAt,
@@ -961,7 +963,7 @@ export function StudioBuilderClient({
 
   // Paket Lite tidak punya Buku Tamu / RSVP: pratinjau menyembunyikan seksinya.
   const previewContent = useMemo(
-    () => (tierHasRsvp(tier) ? content : { ...content, sections: { ...content.sections, rsvp: false } }),
+    () => (tierHasRsvp(gateTier) ? content : { ...content, sections: { ...content.sections, rsvp: false } }),
     [content, tier],
   );
   const visibleRsvpsForPreview = useMemo(
@@ -1726,7 +1728,7 @@ export function StudioBuilderClient({
                                 >
                               ).map((secKey) => {
                                 const checked = content.sections[secKey];
-                                const rsvpLocked = secKey === "rsvp" && !tierHasRsvp(tier);
+                                const rsvpLocked = secKey === "rsvp" && !tierHasRsvp(gateTier);
                                 return (
                                   <label
                                     key={secKey}
@@ -3626,7 +3628,7 @@ export function StudioBuilderClient({
                   {/* ==================== TAB 9: BUKU TAMU / RSVP ==================== */}
                   {showTab(9) && (
                     <div className="space-y-4">
-                      {!tierHasRsvp(tier) ? (
+                      {!tierHasRsvp(gateTier) ? (
                         <div className="rounded-card border border-vowli-gate-line bg-vowli-gate p-4 text-sm text-amber-950">
                           <div className="font-bold">{bt("Buku Tamu dan RSVP tersedia di paket Pro, Gold, dan tema Minimalist")}</div>
                           <p className="text-xs leading-relaxed mt-1.5">
