@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialProofToast } from "@/components/landing/SocialProofToast";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VowliLogo, VowliMark } from "@/components/brand/VowliLogo";
@@ -322,6 +323,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
 
   return (
     <div lang={c.htmlLang} dir={c.dir} className="vowli-ui min-h-screen flex flex-col bg-vowli-ivory text-vowli-ink selection:bg-vowli-gold/30">
+      <SocialProofToast lang={c.lang} />
       <header className="sticky top-0 z-50 bg-vowli-ivory/92 backdrop-blur border-b border-vowli-border">
         <div className="max-w-6xl mx-auto h-16 px-5 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Vowli" className="shrink-0" dir="ltr">
@@ -652,7 +654,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-e</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-f</p>
         </div>
       </footer>
     </div>

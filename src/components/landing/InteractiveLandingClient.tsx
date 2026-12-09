@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialProofToast } from "@/components/landing/SocialProofToast";
 import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -596,6 +597,7 @@ export function InteractiveLandingClient({
 
   return (
     <div className="vowli-ui min-h-screen flex flex-col bg-vowli-ivory text-vowli-ink selection:bg-vowli-gold/30">
+      <SocialProofToast lang="id" />
       {/* ===== Navbar: 1 baris, tenang ===== */}
       <header className="sticky top-0 z-50 bg-vowli-ivory/92 backdrop-blur border-b border-vowli-border">
         <div className="max-w-6xl mx-auto h-16 px-5 flex items-center justify-between gap-4">
