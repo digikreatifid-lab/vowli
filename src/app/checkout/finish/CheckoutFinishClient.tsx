@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatRupiah } from "@/lib/format";
+import { formatIntlAmount, type IntlCurrency } from "@/lib/payments/intlPrices";
+
+function amountLabel(tx: { gross_amount: number; currency?: string }): string {
+  const c = (tx.currency ?? "IDR").toLowerCase();
+  return c === "idr" ? formatRupiah(tx.gross_amount) : formatIntlAmount(tx.gross_amount, c as IntlCurrency);
+}
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import { trackPixelOnce } from "@/lib/analytics/metaPixel";
 
@@ -96,7 +102,7 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
               Pembayaran Terverifikasi
             </span>
             <h1 className="text-xl font-bold text-slate-900">
-              Paket Aktif · {formatRupiah(tx.gross_amount)}
+              Paket Aktif · {amountLabel(tx)}
             </h1>
             <p className="text-xs text-slate-600 leading-relaxed">
               Undangan atau saldo kuota WO Anda telah diaktifkan secara otomatis. Generator Pesan
@@ -136,7 +142,7 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
                   : "Menunggu Pembayaran"}
             </span>
             <h1 className="text-lg font-bold text-slate-900">
-              {tx ? `Total Tagihan ${formatRupiah(tx.gross_amount)}` : "Menunggu Penyelesaian QRIS"}
+              {tx ? `Total Tagihan ${amountLabel(tx)}` : "Menunggu Penyelesaian QRIS"}
             </h1>
             <p className="text-xs text-slate-600 leading-relaxed">
               {isManualPaymentMode()
