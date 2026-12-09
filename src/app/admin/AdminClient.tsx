@@ -59,6 +59,8 @@ export interface AdminTransactionItem {
   status: string;
   paid_at: string | null;
   created_at: string;
+  /** Terisi untuk pembayaran luar negeri (Stripe), mis. "$29"; kosong = rupiah. */
+  amount_label?: string;
 }
 
 export interface AdminWebhookLogItem {
@@ -625,7 +627,7 @@ export function AdminClient({
                         <td className="py-3 pr-3 uppercase">{tx.item_type}</td>
                         <td className="py-3 pr-3 uppercase">{tx.payment_method}</td>
                         <td className="py-3 pr-3 font-semibold text-right">
-                          {formatRupiah(tx.gross_amount)}
+                          {tx.amount_label ?? formatRupiah(tx.gross_amount)}
                         </td>
                         <td className="py-3 pr-3">
                           <span
@@ -648,7 +650,7 @@ export function AdminClient({
                         </td>
                         <td className="py-3 pr-3 text-vowli-muted">{tx.created_at.slice(0, 16)}</td>
                         <td className="py-3 text-right">
-                          {(tx.status === "pending" || tx.status === "expired") && (
+                          {(tx.status === "pending" || tx.status === "expired") && !tx.amount_label && (
                             <button
                               type="button"
                               disabled={confirmingRef === tx.gateway_ref}

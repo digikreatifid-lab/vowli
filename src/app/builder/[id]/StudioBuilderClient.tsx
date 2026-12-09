@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
 import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
@@ -486,6 +487,15 @@ export function StudioBuilderClient({
     ];
   }, [content, status]);
 
+  // Pelanggan luar negeri membayar kartu (Stripe) dalam mata uang setempat.
+  const buyerCountry = content.meta.country ?? "id";
+  const intlCountry = isIntlCountry(buyerCountry) ? buyerCountry : null;
+  const intlLabelFor = (t: InvitationTier): string => {
+    if (!intlCountry) return "";
+    const q = intlPriceFor(intlCountry, t === "lite" ? "lite" : "pro");
+    return q ? formatIntlAmount(q.minor, q.currency) : "";
+  };
+
   // Kalkulasi pratinjau harga di Tab 8
   const estimatedCheckoutIdr = useMemo(() => {
     const isRenew = status === "active" || status === "expired";
@@ -695,8 +705,8 @@ export function StudioBuilderClient({
       }
 
       trackPixel("InitiateCheckout", {
-        value: estimatedCheckoutIdr,
-        currency: "IDR",
+        value: intlCountry ? (intlPriceFor(intlCountry, itemType === "lite" ? "lite" : "pro")?.minor ?? 0) / 100 : estimatedCheckoutIdr,
+        currency: intlCountry ? (intlPriceFor(intlCountry, "pro")?.currency ?? "usd").toUpperCase() : "IDR",
         content_name: itemType,
       });
 
@@ -3176,12 +3186,12 @@ export function StudioBuilderClient({
                             [
                               {
                                 id: "lite",
-                                title: `Lite · ${formatRupiah(prices.LITE_IDR)}`,
+                                title: `Lite · ${intlCountry ? intlLabelFor("lite") : formatRupiah(prices.LITE_IDR)}`,
                                 sub: "Aktif 1 tahun · tanda kecil Vowli · tanpa Buku Tamu RSVP",
                               },
                               {
                                 id: "pro",
-                                title: `Pro · ${formatRupiah(prices.PRO_IDR)}`,
+                                title: `Pro · ${intlCountry ? intlLabelFor("pro") : formatRupiah(prices.PRO_IDR)}`,
                                 sub: "Aktif 1 tahun · tanpa tanda Vowli · ada Buku Tamu RSVP",
                               },
                               {
@@ -3190,7 +3200,9 @@ export function StudioBuilderClient({
                                 sub: "Semua fitur Pro + tema adat Nusantara",
                               },
                             ] as const
-                          ).map((opt) => (
+                          )
+                            .filter((opt) => !(intlCountry && opt.id === "gold"))
+                            .map((opt) => (
                             <button
                               key={opt.id}
                               type="button"
@@ -3296,6 +3308,12 @@ export function StudioBuilderClient({
                           )}
                         </div>
 
+                        {intlCountry && (
+                          <p className="p-3 rounded-control bg-vowli-canvas border border-vowli-line text-xs text-vowli-ink">
+                            Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) lewat Stripe, dalam mata uang negara Anda.
+                          </p>
+                        )}
+                        {!intlCountry && (
                         <div className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1 w-full">
                           <button
                             type="button"
@@ -3323,6 +3341,7 @@ export function StudioBuilderClient({
                             </button>
                           )}
                         </div>
+                        )}
 
                         <div className="p-3.5 rounded-card bg-vowli-ink text-white flex items-center justify-between gap-3">
                           <div>
@@ -3332,7 +3351,7 @@ export function StudioBuilderClient({
                                 : `Total Aktivasi 1 Tahun (${paymentMethod.toUpperCase()})`}
                             </div>
                             <div className="text-base font-bold tabular-nums">
-                              {formatRupiah(estimatedCheckoutIdr)}
+                              {intlCountry ? intlLabelFor(tier) : formatRupiah(estimatedCheckoutIdr)}
                             </div>
                             {expiresAt && status === "active" && (
                               <div className="text-xs text-emerald-300 mt-0.5">
@@ -3845,7 +3864,7 @@ export function StudioBuilderClient({
                   <span className="font-semibold">Draf gratis.</span>{" "}
                   <span className="hidden sm:inline">Siap disebar? </span>
                   Aktifkan {TIER_LABEL[tier]}{" "}
-                  <strong className="tabular-nums">{formatRupiah(estimatedCheckoutIdr)}</strong>
+                  <strong className="tabular-nums">{intlCountry ? intlLabelFor(tier) : formatRupiah(estimatedCheckoutIdr)}</strong>
                   <span className="hidden sm:inline"> · aktif 1 tahun</span>
                 </div>
                 <button

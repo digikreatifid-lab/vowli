@@ -121,7 +121,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
     db
       .from("transactions")
-      .select("id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at")
+      .select("id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at, gateway_provider, addons_json")
       .order("created_at", { ascending: false })
       .limit(100),
     db.from("invitations").select("status"),
@@ -139,8 +139,15 @@ export default async function AdminPage() {
     db.from("app_settings").select("value").eq("key", "pricing").maybeSingle(),
   ]);
 
-  const allTx = txRows ?? [];
-  const paidTx = allTx.filter((t) => t.status === "paid");
+  const allTx = (txRows ?? []).map(({ gateway_provider, addons_json, ...t }) => {
+    const addons = (addons_json ?? {}) as Record<string, unknown>;
+    return {
+      ...t,
+      amount_label:
+        gateway_provider === "stripe" && typeof addons.display === "string" ? addons.display : undefined,
+    };
+  });
+  const paidTx = allTx.filter((t) => t.status === "paid" && !t.amount_label);
   const totalGmvIdr = paidTx.reduce((sum, t) => sum + t.gross_amount, 0);
   const allInv = invRows ?? [];
   const activeInvitationsCount = allInv.filter((i) => i.status === "active").length;

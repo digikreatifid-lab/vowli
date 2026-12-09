@@ -13,6 +13,7 @@ interface CheckoutFinishClientProps {
 interface PolledTransaction {
   id: string;
   gateway_ref: string;
+  currency?: string;
   item_type: string;
   invitation_id: string | null;
   gross_amount: number;
@@ -26,8 +27,8 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
   useEffect(() => {
     if (tx?.status === "paid") {
       trackPixelOnce("Purchase", tx.gateway_ref, {
-        value: tx.gross_amount,
-        currency: "IDR",
+        value: tx.currency && tx.currency !== "IDR" ? tx.gross_amount / 100 : tx.gross_amount,
+        currency: tx.currency ?? "IDR",
         content_name: tx.item_type,
       });
     }

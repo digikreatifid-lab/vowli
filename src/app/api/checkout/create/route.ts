@@ -8,6 +8,8 @@ import {
   validateInvitationPublishReadiness,
 } from "@/lib/payments/pricing";
 import { higherTier, parseTier } from "@/lib/tiers";
+import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
+import { createStripeCheckoutSession, isStripeConfigured } from "@/lib/payments/stripe";
 import type { InvitationTier } from "@/types/invitation";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { guardVoucherAttempt } from "@/lib/payments/voucherGuard";
@@ -112,6 +114,8 @@ export async function POST(request: Request) {
   let existingTier: InvitationTier | undefined;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
+  let invCountry: "id" | "my" | "uk" | "us" | "ae" | undefined;
+  let invActiveTier: InvitationTier | null = null;
 
   if (req.invitation_id) {
     const { data: inv } = await supabase
@@ -178,9 +182,102 @@ export async function POST(request: Request) {
       }
     }
 
+    invCountry = content.meta.country;
+    invActiveTier = inv.status === "active" ? parseTier(inv.tier) : null;
     existingTier = inv.tier;
     alreadyHasQrCheckin = inv.has_qr_checkin;
     isWhitelabelInvitation = inv.is_whitelabel;
+  }
+
+  // Pelanggan luar negeri (Malaysia, UK, Amerika, UEA): bayar kartu lewat Stripe dalam mata uang setempat.
+  if (isIntlCountry(invCountry)) {
+    const price = intlPriceFor(invCountry, req.item_type, { activeTier: invActiveTier });
+    if (!price || !req.invitation_id) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "INTL_ITEM_UNSUPPORTED",
+            message: "Paket ini belum tersedia untuk pembayaran luar negeri. Hubungi kami lewat WhatsApp.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    if (!isStripeConfigured()) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "STRIPE_NOT_CONFIGURED",
+            message: "Pembayaran kartu belum aktif di server. Hubungi admin lewat WhatsApp.",
+          },
+        },
+        { status: 503 },
+      );
+    }
+
+    const stripeRef = generateGatewayReference();
+    const stripeBase = process.env.NEXT_PUBLIC_APP_URL || getPublicOrigin(request);
+    const tierName = req.item_type === "pro" ? "Pro" : "Lite";
+    let session;
+    try {
+      session = await createStripeCheckoutSession({
+        gatewayRef: stripeRef,
+        currency: price.currency,
+        amountMinor: price.minor,
+        productName: `Vowli ${tierName} - digital wedding invitation (1 year)`,
+        customerEmail: user.email || "",
+        successUrl: `${stripeBase}/checkout/finish?ref=${encodeURIComponent(stripeRef)}`,
+        cancelUrl: `${stripeBase}/builder/${encodeURIComponent(req.invitation_id)}?tab=8`,
+        locale: invCountry === "my" ? "ms" : invCountry === "ae" ? "ar" : "en",
+      });
+    } catch {
+      return NextResponse.json(
+        { error: { code: "GATEWAY_ERROR", message: "Gagal menghubungi Stripe. Coba lagi sebentar lagi." } },
+        { status: 502 },
+      );
+    }
+
+    const { data: stripeRow, error: stripeInsertError } = await admin
+      .from("transactions")
+      .insert({
+        user_id: user.id,
+        invitation_id: req.invitation_id,
+        item_type: req.item_type,
+        payment_method: "qris",
+        voucher_code: null,
+        addons_json: { currency: price.currency, stripe_session: session.id, display: formatIntlAmount(price.minor, price.currency) },
+        base_amount: price.minor,
+        discount_amount: 0,
+        admin_fee: 0,
+        gross_amount: price.minor,
+        gateway_provider: "stripe",
+        gateway_ref: stripeRef,
+        snap_token: null,
+        payment_url: session.url,
+        status: "pending",
+        expires_at: new Date(Date.now() + 23 * 3_600_000).toISOString(),
+      })
+      .select("id, gateway_ref, gross_amount")
+      .single();
+    if (stripeInsertError || !stripeRow) {
+      return NextResponse.json(
+        { error: { code: "DB_INSERT_FAILED", message: "Gagal mencatat invoice transaksi." } },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json(
+      {
+        transactionId: stripeRow.id,
+        gatewayRef: stripeRow.gateway_ref,
+        grossAmount: stripeRow.gross_amount,
+        currency: price.currency,
+        paymentMethod: "card",
+        snapToken: null,
+        paymentUrl: session.url,
+        reused: false,
+      },
+      { status: 201 },
+    );
   }
 
   let voucherRow = null;
