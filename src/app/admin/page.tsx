@@ -121,7 +121,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
     db
       .from("transactions")
-      .select("id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at, gateway_provider, addons_json")
+      .select("id, user_id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at, gateway_provider, addons_json")
       .order("created_at", { ascending: false })
       .limit(100),
     db.from("invitations").select("status"),
@@ -139,12 +139,28 @@ export default async function AdminPage() {
     db.from("app_settings").select("value").eq("key", "pricing").maybeSingle(),
   ]);
 
-  const allTx = (txRows ?? []).map(({ gateway_provider, addons_json, ...t }) => {
+  // Email pembeli untuk daftar invoice (mudah dicocokkan dan dihubungi, termasuk pelanggan luar negeri).
+  const txUserIds = [...new Set((txRows ?? []).map((t) => t.user_id).filter(Boolean))];
+  const { data: txProfiles } = txUserIds.length
+    ? await db.from("profiles").select("id, email, name").in("id", txUserIds)
+    : { data: [] as Array<{ id: string; email: string | null; name: string }> };
+  const profileById = new Map((txProfiles ?? []).map((p) => [p.id, p]));
+  const CURRENCY_COUNTRY: Record<string, string> = { myr: "MY", sgd: "SG", gbp: "GB", usd: "US", aed: "AE" };
+
+  const allTx = (txRows ?? []).map(({ gateway_provider, addons_json, user_id, ...t }) => {
     const addons = (addons_json ?? {}) as Record<string, unknown>;
+    const isStripe = gateway_provider === "stripe";
+    const currency = isStripe && typeof addons.currency === "string" ? addons.currency.toLowerCase() : "idr";
+    const prof = user_id ? profileById.get(user_id) : undefined;
     return {
       ...t,
-      amount_label:
-        gateway_provider === "stripe" && typeof addons.display === "string" ? addons.display : undefined,
+      amount_label: isStripe && typeof addons.display === "string" ? addons.display : undefined,
+      // payment_method bernilai "qris" hanya sebagai isian bawaan untuk Stripe, jadi tampilkan metode yang benar.
+      method_label: isStripe ? `Kartu · Stripe (${currency.toUpperCase()})` : undefined,
+      origin: (isStripe ? "stripe" : "local") as "stripe" | "local",
+      country: isStripe ? (CURRENCY_COUNTRY[currency] ?? "") : "ID",
+      customer_email: prof?.email ?? null,
+      customer_name: prof?.name ?? null,
     };
   });
   const paidTx = allTx.filter((t) => t.status === "paid" && !t.amount_label);
