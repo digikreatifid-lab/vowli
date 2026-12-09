@@ -111,6 +111,7 @@ interface AdminClientProps {
   mode: "cloud" | "local";
   stats: {
     totalGmvIdr: number;
+    revenueByCurrency?: Array<{ currency: string; total: number; count: number }>;
     paidTransactionsCount: number;
     activeInvitationsCount: number;
     draftInvitationsCount: number;
@@ -538,6 +539,18 @@ export function AdminClient({
                   {formatRupiah(stats.totalGmvIdr)}
                 </div>
               </div>
+              {(stats.revenueByCurrency ?? []).filter((r) => r.currency !== "IDR").map((r) => {
+                const sym: Record<string, string> = { MYR: "RM", SGD: "S$", GBP: "£", USD: "$", AED: "AED " };
+                return (
+                  <div key={r.currency} className="bg-white border border-vowli-line rounded-card p-5 space-y-1">
+                    <div className="text-xs text-vowli-muted">Pendapatan {r.currency} (Stripe)</div>
+                    <div className="vowli-num text-xl font-bold text-vowli-ink">
+                      {(sym[r.currency] ?? r.currency + " ") + (r.total / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-[11px] text-vowli-muted">{r.count} transaksi lunas</div>
+                  </div>
+                );
+              })}
               {[
                 { label: "Transaksi lunas", v: stats.paidTransactionsCount, tone: "text-vowli-ok" },
                 { label: "Undangan aktif (1 tahun)", v: stats.activeInvitationsCount, tone: "text-vowli-ink" },

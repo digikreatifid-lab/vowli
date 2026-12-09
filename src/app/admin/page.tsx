@@ -165,6 +165,17 @@ export default async function AdminPage() {
   });
   const paidTx = allTx.filter((t) => t.status === "paid" && !t.amount_label);
   const totalGmvIdr = paidTx.reduce((sum, t) => sum + t.gross_amount, 0);
+  // Pendapatan per mata uang: IDR dari transaksi lokal, mata uang lain dari Stripe.
+  const revMap = new Map<string, { currency: string; total: number; count: number }>();
+  for (const t of allTx) {
+    if (t.status !== "paid") continue;
+    const cur = t.origin === "stripe" ? (t.method_label?.match(/\(([A-Z]{3})\)/)?.[1] ?? "?") : "IDR";
+    const cur0 = revMap.get(cur) ?? { currency: cur, total: 0, count: 0 };
+    cur0.total += t.gross_amount;
+    cur0.count += 1;
+    revMap.set(cur, cur0);
+  }
+  const revenueByCurrency = [...revMap.values()].sort((a, b) => (a.currency === "IDR" ? -1 : b.currency === "IDR" ? 1 : a.currency.localeCompare(b.currency)));
   const allInv = invRows ?? [];
   const activeInvitationsCount = allInv.filter((i) => i.status === "active").length;
   const draftInvitationsCount = allInv.filter((i) => i.status === "draft").length;
@@ -176,6 +187,7 @@ export default async function AdminPage() {
       mode="cloud"
       stats={{
         totalGmvIdr,
+        revenueByCurrency,
         paidTransactionsCount: paidTx.length,
         activeInvitationsCount,
         draftInvitationsCount,

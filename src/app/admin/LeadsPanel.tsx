@@ -1,5 +1,6 @@
 "use client";
 
+import { countryFromPhone, COUNTRY_CHIP, type PhoneCountry } from "@/lib/phoneCountry";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Stage = "new" | "contacted" | "interested" | "trial" | "waiting_payment" | "won" | "lost";
@@ -63,6 +64,7 @@ export function LeadsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Stage | "all">("all");
   const [query, setQuery] = useState("");
+  const [cFilter, setCFilter] = useState<PhoneCountry | "all">("all");
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", interest: "pengantin", message: "" });
   const [formError, setFormError] = useState<string | null>(null);
@@ -130,10 +132,11 @@ export function LeadsPanel() {
     const q = query.trim().toLowerCase();
     return leads.filter((l) => {
       if (filter !== "all" && l.stage !== filter) return false;
+      if (cFilter !== "all" && countryFromPhone(l.phone) !== cFilter) return false;
       if (!q) return true;
       return l.name.toLowerCase().includes(q) || l.phone.includes(q.replace(/[^0-9]/g, "") || "\u0000") || (l.message ?? "").toLowerCase().includes(q);
     });
-  }, [leads, filter, query]);
+  }, [leads, filter, query, cFilter]);
 
   const waiting = leads.filter((l) => l.stage === "new").length;
   const won = counts.get("won") ?? 0;
@@ -207,6 +210,15 @@ export function LeadsPanel() {
         ))}
       </div>
 
+      <div className="flex flex-wrap gap-1.5 items-center">
+        <span className="text-[11px] text-slate-500">Negara:</span>
+        {(["all", "id", "my", "sg"] as const).map((c) => (
+          <button key={c} type="button" onClick={() => setCFilter(c)} className={`px-3 py-1 rounded-full border text-xs font-semibold cursor-pointer ${cFilter === c ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-200"}`}>
+            {c === "all" ? "Semua" : COUNTRY_CHIP[c]}
+          </button>
+        ))}
+      </div>
+
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama, nomor, atau pesan" className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm" />
 
       {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
@@ -229,7 +241,7 @@ export function LeadsPanel() {
                 <div>
                   <div className="text-sm font-bold text-slate-900">{l.name}</div>
                   <div className="text-xs text-slate-600">
-                    {l.phone} · {INTEREST_LABEL[l.interest] ?? l.interest}
+                    {l.phone} · {COUNTRY_CHIP[countryFromPhone(l.phone)]} · {INTEREST_LABEL[l.interest] ?? l.interest}
                     {l.wedding_date ? ` · acara ${l.wedding_date}` : ""}
                   </div>
                   <div className="text-[11px] text-slate-500">

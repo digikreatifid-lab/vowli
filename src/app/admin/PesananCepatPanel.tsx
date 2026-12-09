@@ -1,5 +1,6 @@
 "use client";
 
+import { countryFromPhone, COUNTRY_CHIP, type PhoneCountry } from "@/lib/phoneCountry";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { compressImageToWebP } from "@/lib/media/compress";
 
@@ -174,6 +175,7 @@ export function PesananCepatPanel() {
   const [ordersError, setOrdersError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | PayState>("all");
   const [query, setQuery] = useState("");
+  const [cFilter, setCFilter] = useState<PhoneCountry | "all">("all");
 
   const loadOrders = useCallback(async () => {
     try {
@@ -204,12 +206,13 @@ export function PesananCepatPanel() {
     const q = query.trim().toLowerCase();
     return (orders ?? []).filter((o) => {
       if (filter !== "all" && o.payState !== filter) return false;
+      if (cFilter !== "all" && (o.country ?? countryFromPhone(o.customer_wa)) !== cFilter) return false;
       if (!q) return true;
       return [o.title, o.customer_email, o.customer_name, o.customer_wa, o.slug]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
-  }, [orders, filter, query]);
+  }, [orders, filter, query, cFilter]);
 
   const ready = email.trim() !== "" && json.trim() !== "" && !busy;
 
@@ -493,6 +496,22 @@ export function PesananCepatPanel() {
               }`}
             >
               {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5 items-center">
+          <span className="text-[11px] text-vowli-muted">Negara:</span>
+          {(["all", "id", "my", "sg"] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={cFilter === c}
+              onClick={() => setCFilter(c)}
+              className={`min-h-9 px-3 rounded-pill text-xs cursor-pointer ${
+                cFilter === c ? "bg-vowli-ink text-white font-semibold" : "bg-vowli-canvas text-vowli-muted font-medium"
+              }`}
+            >
+              {c === "all" ? "Semua" : COUNTRY_CHIP[c]}
             </button>
           ))}
         </div>
