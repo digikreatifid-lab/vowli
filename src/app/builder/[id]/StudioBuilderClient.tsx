@@ -2764,7 +2764,7 @@ export function StudioBuilderClient({
                             Amplop Digital &amp; Alamat Kado
                           </h2>
                           <p className="text-xs text-vowli-muted">
-                            Rekening bank / e-wallet dan alamat kirim kado.
+                            {COUNTRY_PROFILES[content.meta.country ?? "id"].giftHint}
                           </p>
                         </div>
                         <button
@@ -2777,7 +2777,7 @@ export function StudioBuilderClient({
                                 banks: [
                                   ...prev.gifts.banks,
                                   {
-                                    bank: "MANDIRI",
+                                    bank: COUNTRY_PROFILES[content.meta.country ?? "id"].defaultBank,
                                     holder: prev.couple.bride.full,
                                     number: "0000000000",
                                   },
@@ -2942,7 +2942,8 @@ export function StudioBuilderClient({
                         </div>
                       </div>
 
-                      {/* QRIS Pribadi */}
+                      {/* QRIS Pribadi (khusus Indonesia) */}
+                      {(content.meta.country ?? "id") === "id" && (
                       <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-vowli-ink">
@@ -3016,6 +3017,7 @@ export function StudioBuilderClient({
                           className="block w-full text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                         />
                       </div>
+                      )}
                     </div>
                   )}
 

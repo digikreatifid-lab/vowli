@@ -83,3 +83,13 @@ describe("profil negara", () => {
     expect(back.meta.lang).toBe("id");
   });
 });
+
+describe("profil negara: seksi", () => {
+  it("UK menyembunyikan hadiah bila kosong, tetap tampil bila sudah diisi", () => {
+    const empty = applyCountryProfile(createStarterInvitationContent({}), "uk");
+    expect(empty.sections.gift).toBe(false);
+    const filled = createStarterInvitationContent({});
+    filled.gifts.banks = [{ bank: "BARCLAYS", holder: "A", number: "1" }];
+    expect(applyCountryProfile(filled, "uk").sections.gift).toBe(true);
+  });
+});

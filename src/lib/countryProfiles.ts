@@ -22,6 +22,8 @@ export interface CountryProfile {
   parentsPlaceholder: { bride: string; groom: string };
   /** Teks bagian hadiah. */
   giftHint: string;
+  /** Nama bank contoh saat menambah rekening. */
+  defaultBank: string;
 }
 
 export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
@@ -45,6 +47,7 @@ export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
       groom: "Putra Pertama dari Bapak ... & Ibu ...",
     },
     giftHint: "Rekening bank, QRIS pribadi, atau alamat kado fisik.",
+    defaultBank: "MANDIRI",
   },
   my: {
     code: "my",
@@ -66,6 +69,7 @@ export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
       groom: "Anak sulung kepada Encik ... & Puan ...",
     },
     giftHint: "Nombor akaun bank, DuitNow, atau alamat hadiah.",
+    defaultBank: "MAYBANK",
   },
   uk: {
     code: "uk",
@@ -86,6 +90,7 @@ export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
       groom: "Son of Mr ... & Mrs ...",
     },
     giftHint: "Gift list link, bank details, or a note about gifts.",
+    defaultBank: "BARCLAYS",
   },
   ae: {
     code: "ae",
@@ -105,6 +110,7 @@ export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
       groom: "ابن السيد ... والسيدة ...",
     },
     giftHint: "رابط قائمة الهدايا أو بيانات الحساب.",
+    defaultBank: "EMIRATES NBD",
   },
 };
 
@@ -153,9 +159,19 @@ export function applyCountryProfile(
     ...COUNTRY_LIST.flatMap((x) => [x.eventTitles.akad, x.eventTitles.resepsi, x.eventTitles.ngunduh]),
   ]);
 
+  const giftReady =
+    content.gifts.banks.length > 0 ||
+    (content.gifts.personal_qris.enabled && Boolean(content.gifts.personal_qris.image_url)) ||
+    (content.gifts.physical_kado.enabled && Boolean(content.gifts.physical_kado.address.trim()));
+
   const next: InvitationContentJSON = {
     ...content,
     timezone: p.timezone,
+    // Seksi hadiah mengikuti kebiasaan negara, kecuali pelanggan sudah mengisi data hadiah.
+    sections: {
+      ...content.sections,
+      gift: giftReady ? content.sections.gift : (p.sections.gift ?? content.sections.gift),
+    },
     meta: {
       ...content.meta,
       country,
