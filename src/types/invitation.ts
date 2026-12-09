@@ -64,6 +64,8 @@ export interface InvitationQuote {
   text: string;
   ref: string;
   photo_url: string | null;
+  /** Bentuk foto di bagian kutipan. Kosong = landscape. */
+  photo_shape?: "landscape" | "portrait";
 }
 
 export interface CouplePerson {

@@ -45,3 +45,13 @@ describe("Buku Tamu RSVP per paket", () => {
     expect(tierHasRsvp("gold")).toBe(true);
   });
 });
+
+import { parseInvitationContent, createDefaultInvitationContent } from "@/lib/validators";
+
+describe("bentuk foto kutipan", () => {
+  it("menyimpan portrait dan tetap valid tanpa nilai", () => {
+    const c = createDefaultInvitationContent();
+    expect(parseInvitationContent({ ...c, quote: { ...c.quote, photo_shape: "portrait" } }).quote.photo_shape).toBe("portrait");
+    expect(parseInvitationContent(c).quote.photo_shape).toBeUndefined();
+  });
+});

@@ -1247,7 +1247,11 @@ export function CoutureThemeStage({
                     <CoutureMediaSlot
                       src={content.quote.photo_url}
                       label="Foto Kutipan"
-                      className="w-full h-40 rounded-2xl"
+                      className={
+                        content.quote.photo_shape === "portrait"
+                          ? "block w-[70%] mx-auto aspect-[3/4] rounded-2xl"
+                          : "w-full h-40 rounded-2xl"
+                      }
                     />
                   )}
                   <p

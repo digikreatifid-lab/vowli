@@ -193,6 +193,7 @@ export const invitationQuoteSchema = z.object({
   text: z.string().max(1000),
   ref: z.string().max(120),
   photo_url: mediaUrlSchema.nullable(),
+  photo_shape: z.enum(["landscape", "portrait"]).optional(),
 });
 
 export const couplePersonSchema = z.object({

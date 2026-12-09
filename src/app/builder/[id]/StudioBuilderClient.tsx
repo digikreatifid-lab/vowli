@@ -1843,6 +1843,40 @@ export function StudioBuilderClient({
                             }
                             className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
+                          <div className="mt-2.5">
+                            <div className="text-xs font-semibold text-vowli-ink mb-1">Bentuk foto</div>
+                            <div role="group" aria-label="Bentuk foto header ayat" className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1">
+                              {(
+                                [
+                                  { id: "landscape", label: "Landscape (lebar)" },
+                                  { id: "portrait", label: "Portrait (tegak)" },
+                                ] as const
+                              ).map((opt) => {
+                                const active = (content.quote.photo_shape ?? "landscape") === opt.id;
+                                return (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() =>
+                                      setContent((prev) => ({
+                                        ...prev,
+                                        quote: { ...prev.quote, photo_shape: opt.id },
+                                      }))
+                                    }
+                                    className={`px-3 min-h-9 rounded-field text-xs font-semibold cursor-pointer ${
+                                      active ? "bg-white shadow-sm text-vowli-ink" : "text-vowli-muted"
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="text-xs text-vowli-muted mt-1">
+                              Pilih sesuai foto Anda. Foto dipotong otomatis agar rapi, jadi pilih bentuk yang paling cocok.
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>

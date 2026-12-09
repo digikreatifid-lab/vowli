@@ -1378,7 +1378,11 @@ export function KitThemeStage({
                 <MediaSlot
                   src={content.quote.photo_url}
                   label="Foto Kutipan"
-                  className="w-full aspect-[2.5/1] rounded-2xl"
+                  className={
+                    content.quote.photo_shape === "portrait"
+                      ? "block w-[70%] mx-auto aspect-[3/4] rounded-2xl"
+                      : "w-full aspect-[2.5/1] rounded-2xl"
+                  }
                 />
               )}
               <h2 className="font-script text-[2.5rem] leading-none pt-2" style={{ color: "var(--vk-text)" }}>
