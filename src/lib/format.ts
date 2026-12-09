@@ -32,7 +32,7 @@ export function formatCoupleNickTitle(
 /**
  * Format tanggal panjang Bahasa Indonesia (contoh: "2026-12-28" -> "Senin, 28 Desember 2026").
  */
-export function formatIndonesianDateLong(isoDate: string): string {
+export function formatIndonesianDateLong(isoDate: string, locale: string = "id-ID"): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
   if (!match) return isoDate;
   const year = Number(match[1]);
@@ -41,7 +41,7 @@ export function formatIndonesianDateLong(isoDate: string): string {
   const utcNoon = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
   if (Number.isNaN(utcNoon.getTime())) return isoDate;
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -61,6 +61,8 @@ export function buildWhatsAppBroadcastMessage(params: {
   baseUrl: string;
   slug: string;
   qrToken?: string | null;
+  /** Lokal tanggal pesan: id-ID (bawaan), ms-MY, atau en-GB. */
+  dateLocale?: string;
 }): string {
   const trimmedBase = params.baseUrl.replace(/\/+$/, "");
   const url = new URL(`${trimmedBase}/${encodeURIComponent(params.slug)}`);
@@ -72,7 +74,7 @@ export function buildWhatsAppBroadcastMessage(params: {
   return params.templateBody
     .replace(/\{\{nama_tamu\}\}/g, params.guestName.trim())
     .replace(/\{\{pasangan\}\}/g, params.coupleTitle)
-    .replace(/\{\{tanggal\}\}/g, formatIndonesianDateLong(params.heroDateIso))
+    .replace(/\{\{tanggal\}\}/g, formatIndonesianDateLong(params.heroDateIso, params.dateLocale))
     .replace(/\{\{link\}\}/g, url.toString());
 }
 

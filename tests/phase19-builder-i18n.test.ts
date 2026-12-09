@@ -136,3 +136,21 @@ describe("kutipan per negara", () => {
     expect(swapQuoteForCountry(custom, "my").text).toBe("Teks sendiri");
   });
 });
+
+import { waPresetsFor, swapWaTemplateForCountry } from "@/lib/waPresets";
+
+describe("pesan WhatsApp per negara", () => {
+  it("template bawaan berganti per negara, buatan sendiri tidak", () => {
+    const base = createStarterInvitationContent({ theme_id: "moon-navy", bride_nick: "A", groom_nick: "B" });
+    expect(applyCountryProfile(base, "my").wa_template.body).toBe(waPresetsFor("my").islami);
+    expect(applyCountryProfile(base, "sg").wa_template.body).toBe(waPresetsFor("sg").islami);
+    expect(swapWaTemplateForCountry({ preset: "islami" as const, body: "Pesan saya" }, "my").body).toBe("Pesan saya");
+  });
+  it("semua template memuat token wajib", () => {
+    for (const c of ["id", "my", "sg"]) {
+      for (const body of Object.values(waPresetsFor(c))) {
+        for (const t of ["{{nama_tamu}}", "{{pasangan}}", "{{tanggal}}", "{{link}}"]) expect(body).toContain(t);
+      }
+    }
+  });
+});

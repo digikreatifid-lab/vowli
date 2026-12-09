@@ -3,6 +3,7 @@
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
 import { isActiveMarket } from "@/lib/markets";
 import { dietaryEnabled } from "@/lib/rsvp/dietary";
+import { waPresetLabelsFor, waPresetsFor } from "@/lib/waPresets";
 import { quoteBankFor, religionLabelsFor } from "@/lib/quoteBank";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
@@ -26,8 +27,6 @@ import {
   RELIGION_LABELS,
   SECTION_LABELS,
   TIMEZONE_OFFSETS,
-  WA_PRESET_LABELS,
-  WA_PRESETS,
 } from "@/lib/constants";
 import {
   buildWhatsAppBroadcastMessage,
@@ -836,6 +835,7 @@ export function StudioBuilderClient({
       baseUrl: "https://vowli.art",
       slug,
       qrToken: guest.qr_token ?? null,
+      dateLocale: content.meta.country === "my" ? "ms-MY" : content.meta.country === "sg" ? "en-GB" : "id-ID",
     });
 
     if (navigator.clipboard?.writeText) {
@@ -3063,7 +3063,7 @@ export function StudioBuilderClient({
                           </div>
 
                           <div className="flex flex-wrap gap-1.5">
-                            {(Object.keys(WA_PRESETS) as WaPresetId[]).map(
+                            {(Object.keys(waPresetsFor(content.meta.country)) as WaPresetId[]).map(
                               (presetKey) => (
                                 <button
                                   key={presetKey}
@@ -3073,7 +3073,7 @@ export function StudioBuilderClient({
                                       ...prev,
                                       wa_template: {
                                         preset: presetKey,
-                                        body: WA_PRESETS[presetKey],
+                                        body: waPresetsFor(content.meta.country)[presetKey],
                                       },
                                     }))
                                   }
@@ -3083,7 +3083,7 @@ export function StudioBuilderClient({
                                       : "font-medium bg-vowli-line/70 text-vowli-ink hover:bg-vowli-line"
                                   }`}
                                 >
-                                  {WA_PRESET_LABELS[presetKey]}
+                                  {waPresetLabelsFor(content.meta.country)[presetKey]}
                                 </button>
                               ),
                             )}

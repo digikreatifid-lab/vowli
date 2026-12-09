@@ -1,3 +1,4 @@
+import { swapWaTemplateForCountry } from "@/lib/waPresets";
 import { swapQuoteForCountry } from "@/lib/quoteBank";
 import type { InvitationContentJSON, TimezoneCode } from "@/types/invitation";
 
@@ -230,6 +231,7 @@ export function applyCountryProfile(
       button_text: swap(content.cover.button_text, knownDefaults((x) => x.coverButton), p.coverButton),
     },
     quote: swapQuoteForCountry(content.quote, country),
+    wa_template: swapWaTemplateForCountry(content.wa_template, country),
     closing: {
       ...content.closing,
       text: swap(content.closing.text, knownDefaults((x) => x.closing), p.closing),
