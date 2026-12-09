@@ -34,6 +34,10 @@ export async function createStripeCheckoutSession(
   form.set("line_items[0][price_data][currency]", input.currency);
   form.set("line_items[0][price_data][unit_amount]", String(input.amountMinor));
   form.set("line_items[0][price_data][product_data][name]", input.productName);
+  // Barang digital. Kode pajak dan perilaku pajak diperlukan bila Stripe Tax aktif di akun;
+  // harga yang ditampilkan di Vowli adalah harga akhir (inclusive).
+  form.set("line_items[0][price_data][product_data][tax_code]", "txcd_10000000");
+  form.set("line_items[0][price_data][tax_behavior]", "inclusive");
   form.set("metadata[gateway_ref]", input.gatewayRef);
   form.set("payment_intent_data[metadata][gateway_ref]", input.gatewayRef);
   if (input.locale) form.set("locale", input.locale);
