@@ -4,6 +4,7 @@ import { MulaiClient } from "@/app/mulai/MulaiClient";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { THEME_REGISTRY } from "@/themes/registry";
+import { parseCountry } from "@/lib/countryProfiles";
 
 export const metadata: Metadata = {
   title: "Mulai Buat Undangan",
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default async function MulaiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string }>;
+  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string; country?: string }>;
 }) {
   const params = await searchParams;
   const cleanNick = (v?: string) =>
@@ -26,7 +27,10 @@ export default async function MulaiPage({
   const groomNick = cleanNick(params.p);
   const theme = params.theme && THEME_REGISTRY[params.theme] ? params.theme : undefined;
   const voucher = params.voucher?.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40) || undefined;
+  const parsedCountry = params.country ? parseCountry(params.country) : undefined;
+  const country = parsedCountry && parsedCountry !== "id" ? parsedCountry : undefined;
   const qs = new URLSearchParams();
+  if (country) qs.set("country", country);
   if (theme) qs.set("theme", theme);
   if (voucher) qs.set("voucher", voucher);
   if (brideNick && groomNick) {
@@ -36,7 +40,7 @@ export default async function MulaiPage({
   const self = `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
 
   if (!isSupabaseConfigured()) {
-    return <MulaiClient mode="local" theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
+    return <MulaiClient mode="local" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
   }
 
   const supabase = await createSupabaseServerClient();
@@ -47,14 +51,18 @@ export default async function MulaiPage({
     redirect(`/register?next=${encodeURIComponent(self)}`);
   }
 
-  const { data: draft } = await supabase
+  const { data: draftRows } = await supabase
     .from("invitations")
-    .select("id")
+    .select("id, content_json")
     .eq("owner_id", user.id)
     .eq("status", "draft")
     .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(country ? 10 : 1);
+  const drafts = (draftRows ?? []) as Array<{ id: string; content_json?: { meta?: { country?: string } } }>;
+  // Pintu negara hanya memakai ulang draf negara yang sama.
+  const draft = country
+    ? drafts.find((d) => d.content_json?.meta?.country === country)
+    : drafts[0];
 
   const builderQs = new URLSearchParams();
   if (theme) builderQs.set("theme", theme);
@@ -65,5 +73,5 @@ export default async function MulaiPage({
     redirect(`/builder/${encodeURIComponent(draft.id)}${suffix}`);
   }
 
-  return <MulaiClient mode="cloud" theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={suffix} />;
+  return <MulaiClient mode="cloud" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={suffix} />;
 }

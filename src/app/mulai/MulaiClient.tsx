@@ -11,12 +11,14 @@ export function MulaiClient({
   suffix,
   brideNick,
   groomNick,
+  country,
 }: {
   mode: "cloud" | "local";
   theme?: string;
   suffix: string;
   brideNick?: string;
   groomNick?: string;
+  country?: "id" | "my" | "uk" | "us" | "ae";
 }) {
   const router = useRouter();
   const started = useRef(false);
@@ -27,7 +29,7 @@ export function MulaiClient({
     started.current = true;
     const themeQs = suffix;
     if (mode === "local") {
-      const created = createNewLocalInvitation({ brideNick, groomNick, themeId: theme });
+      const created = createNewLocalInvitation({ brideNick, groomNick, themeId: theme, country });
       router.replace(`/builder/${encodeURIComponent(created.id)}${themeQs}`);
       return;
     }
@@ -40,6 +42,7 @@ export function MulaiClient({
             bride_nick: brideNick || "Wulan",
             groom_nick: groomNick || "Brian",
             ...(theme ? { theme_id: theme } : {}),
+            ...(country ? { country } : {}),
           }),
         });
         const json = (await res.json().catch(() => ({}))) as { invitation?: { id: string } };
@@ -52,7 +55,7 @@ export function MulaiClient({
         setFailed(true);
       }
     })();
-  }, [mode, theme, suffix, router, brideNick, groomNick]);
+  }, [mode, theme, suffix, router, brideNick, groomNick, country]);
 
   return (
     <main className="vowli-ui flex-1 min-h-[70vh] grid place-items-center px-4 bg-vowli-canvas text-vowli-ink">

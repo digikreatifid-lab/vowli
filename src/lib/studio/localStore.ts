@@ -213,6 +213,7 @@ export function createNewLocalInvitation(params?: {
   brideNick?: string;
   groomNick?: string;
   themeId?: string;
+  country?: "id" | "my" | "uk" | "us" | "ae";
 }): StudioInvitationRecord {
   const list = loadLocalInvitations();
   const nextIndex = list.length + 1;
@@ -226,6 +227,7 @@ export function createNewLocalInvitation(params?: {
     theme_id: themeId,
     bride_nick: brideNick,
     groom_nick: groomNick,
+    country: params?.country,
   });
 
   const created: StudioInvitationRecord = {
