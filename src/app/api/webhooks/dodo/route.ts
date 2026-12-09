@@ -91,6 +91,11 @@ export async function POST(request: Request) {
       await log(ref, true, type, "unknown_reference", summary);
       return NextResponse.json({ received: true });
     }
+    // Harga ditetapkan produk di dashboard Dodo. Selisih nominal hanya dicatat (pajak/kurs bisa membuatnya
+    // berbeda secara sah), supaya salah harga produk terlihat di log webhook admin.
+    const summaryObj = summary as Record<string, Json>;
+    summaryObj.expected_amount = tx.gross_amount;
+    summaryObj.amount_matches = d.total_amount == null ? null : d.total_amount === tx.gross_amount;
     const { data, error } = await admin.rpc("process_paid_transaction", {
       p_gateway_ref: ref,
       p_gross_amount: tx.gross_amount,
