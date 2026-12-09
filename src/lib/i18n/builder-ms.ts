@@ -287,4 +287,8 @@ export const BUILDER_MS: Record<string, string> = {
   'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'Mesej tidak mengandungi {{nama_tamu}} atau {{link}}, jadi nama tetamu dan pautan jemputan tidak akan diisi. Pilih semula gaya sapaan untuk memulihkannya.',
   "Terkunci": 'Dikunci',
   'Negara mengikuti situs tempat Anda mendaftar dan tidak bisa diganti, karena harga dan mata uang paket berbeda di tiap negara.': 'Negara mengikut laman web tempat anda mendaftar dan tidak boleh ditukar, kerana harga dan mata wang pakej berbeza di setiap negara.',
+  "Paket Lite": 'Pakej Lite',
+  "Paket Pro": 'Pakej Pro',
+  "Paket Gold": 'Pakej Gold',
+  "Minimalis": 'Minimalis',
 };

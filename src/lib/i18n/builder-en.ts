@@ -287,4 +287,8 @@ export const BUILDER_EN: Record<string, string> = {
   'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'The message is missing {{nama_tamu}} or {{link}}, so the guest name and invitation link will not be filled in. Tap a greeting style again to restore it.',
   "Terkunci": 'Locked',
   'Negara mengikuti situs tempat Anda mendaftar dan tidak bisa diganti, karena harga dan mata uang paket berbeda di tiap negara.': 'Your country follows the site you signed up on and cannot be changed, because package prices and currencies differ in each country.',
+  "Paket Lite": 'Lite plan',
+  "Paket Pro": 'Pro plan',
+  "Paket Gold": 'Gold plan',
+  "Minimalis": 'Minimalist',
 };

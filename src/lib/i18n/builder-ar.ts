@@ -287,4 +287,8 @@ export const BUILDER_AR: Record<string, string> = {
   'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'الرسالة لا تتضمن {{nama_tamu}} أو {{link}}، لذلك لن يتم إدراج اسم الضيف ورابط الدعوة. اختر أسلوب التحية مرة أخرى لاستعادتها.',
   "Terkunci": 'مقفل',
   'Negara mengikuti situs tempat Anda mendaftar dan tidak bisa diganti, karena harga dan mata uang paket berbeda di tiap negara.': 'تتبع الدولة الموقع الذي سجّلت فيه ولا يمكن تغييرها، لأن أسعار الباقات وعملاتها تختلف من دولة إلى أخرى.',
+  "Paket Lite": 'باقة Lite',
+  "Paket Pro": 'باقة Pro',
+  "Paket Gold": 'باقة Gold',
+  "Minimalis": 'بسيط',
 };

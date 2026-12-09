@@ -1360,20 +1360,23 @@ export function StudioBuilderClient({
                             }
                             className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           >
-                            <optgroup label="Minimalis">
-                              {THEME_LIST.filter((th) => th.category === "minimalis" && themeAllowed(th)).map((th) => (
-                                <option key={th.id} value={th.id}>
-                                  {th.name} · {TIER_LABEL[th.minTier]}
-                                </option>
-                              ))}
-                            </optgroup>
-                            <optgroup label={bt("Koleksi lainnya")}>
-                              {THEME_LIST.filter((th) => th.category !== "minimalis" && themeAllowed(th)).map((th) => (
-                                <option key={th.id} value={th.id}>
-                                  {th.name} · {TIER_LABEL[th.minTier]}
-                                </option>
-                              ))}
-                            </optgroup>
+                            {(["lite", "pro", "gold"] as const).map((tier) => {
+                              const list = THEME_LIST.filter((th) => th.minTier === tier && themeAllowed(th)).sort(
+                                (a, b) =>
+                                  Number(a.category === "minimalis") - Number(b.category === "minimalis"),
+                              );
+                              if (list.length === 0) return null;
+                              return (
+                                <optgroup key={tier} label={bt(`Paket ${TIER_LABEL[tier]}`)}>
+                                  {list.map((th) => (
+                                    <option key={th.id} value={th.id}>
+                                      {th.name}
+                                      {th.category === "minimalis" ? ` · ${bt("Minimalis")}` : ""}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              );
+                            })}
                           </select>
                         </div>
 
