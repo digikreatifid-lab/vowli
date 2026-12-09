@@ -154,3 +154,11 @@ describe("pesan WhatsApp per negara", () => {
     }
   });
 });
+
+describe("ganti kategori kutipan", () => {
+  it("kutipan bawaan pindah ke kategori baru di bank negara", () => {
+    const base = createStarterInvitationContent({ theme_id: "moon-navy", bride_nick: "A", groom_nick: "B", country: "sg" });
+    const q = swapQuoteForCountry({ ...base.quote, religion: "kristen" as const }, "sg");
+    expect(q.text).toBe(quoteBankFor("sg").kristen[0]?.text);
+  });
+});

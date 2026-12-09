@@ -3,8 +3,8 @@
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
 import { isActiveMarket } from "@/lib/markets";
 import { dietaryEnabled } from "@/lib/rsvp/dietary";
-import { waPresetLabelsFor, waPresetsFor } from "@/lib/waPresets";
-import { quoteBankFor, religionLabelsFor } from "@/lib/quoteBank";
+import { swapWaTemplateForCountry, waPresetLabelsFor, waPresetsFor } from "@/lib/waPresets";
+import { quoteBankFor, religionLabelsFor, swapQuoteForCountry } from "@/lib/quoteBank";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
@@ -206,11 +206,21 @@ export function StudioBuilderClient({
     initialPublishedAt,
   );
   const [expiresAt, setExpiresAt] = useState<string | null>(initialExpiresAt);
-  const [content, setContent] = useState<InvitationContentJSON>(() =>
-    requestedThemeOverride
+  const [content, setContent] = useState<InvitationContentJSON>(() => {
+    const base = requestedThemeOverride
       ? { ...initialContent, theme_id: requestedThemeOverride }
-      : initialContent,
-  );
+      : initialContent;
+    // Draf lama (dibuat sebelum kutipan/pesan per negara ada) masih berisi teks bawaan Indonesia: sesuaikan.
+    const cc = base.meta.country;
+    if (cc && cc !== "id") {
+      return {
+        ...base,
+        quote: swapQuoteForCountry(base.quote, cc),
+        wa_template: swapWaTemplateForCountry(base.wa_template, cc),
+      };
+    }
+    return base;
+  });
   setBuilderLang(builderLangFor(content.meta.country));
 
   const [guests, setGuests] = useState<StudioGuestItem[]>(initialGuests);
@@ -1774,7 +1784,8 @@ export function StudioBuilderClient({
                               onClick={() =>
                                 setContent((prev) => ({
                                   ...prev,
-                                  quote: { ...prev.quote, religion: rel },
+                                  // Kutipan bawaan ikut pindah ke kategori baru; teks yang sudah disunting tetap.
+                                  quote: swapQuoteForCountry({ ...prev.quote, religion: rel }, prev.meta.country),
                                 }))
                               }
                               className={`px-3 py-1.5 rounded-field text-xs transition cursor-pointer ${
