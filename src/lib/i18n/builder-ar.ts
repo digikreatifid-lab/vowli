@@ -291,4 +291,10 @@ export const BUILDER_AR: Record<string, string> = {
   "Paket Pro": 'باقة Pro',
   "Paket Gold": 'باقة Gold',
   "Minimalis": 'بسيط',
+  'Paket Anda sekarang': 'باقتك الحالية',
+  'Upgrade ke': 'الترقية إلى',
+  'Bayar selisihnya saja. Masa aktif undangan tidak berubah.': 'ادفع الفرق فقط. مدة صلاحية الدعوة لا تتغير.',
+  'Upgrade ke {tier} ({method})': 'الترقية إلى {tier} ({method})',
+  'Bayar selisih': 'ادفع الفرق',
+  'Perpanjangan masa aktif dilayani lewat WhatsApp kami. Anda tetap bisa upgrade paket di atas dengan membayar selisihnya.': 'يتم تجديد مدة الصلاحية عبر واتساب الخاص بنا. ما زال بإمكانك ترقية باقتك أعلاه بدفع الفرق فقط.',
 };

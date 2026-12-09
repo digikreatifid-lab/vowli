@@ -191,6 +191,18 @@ export async function POST(request: Request) {
 
   // Pelanggan luar negeri (Malaysia, UK, Amerika, UEA): bayar kartu lewat Dodo dalam mata uang setempat.
   if (isIntlCountry(invCountry)) {
+    if (invActiveTier && (req.item_type === "lite" || (req.item_type === "pro" && invActiveTier !== "lite"))) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "ALREADY_ON_PLAN",
+            message: "Undangan ini sudah memakai paket tersebut. Gunakan Perpanjang atau Upgrade.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    const intlUpgrade = invActiveTier === "lite" && req.item_type === "pro";
     const price = intlPriceFor(invCountry, req.item_type, { activeTier: invActiveTier });
     if (!price || !req.invitation_id) {
       return NextResponse.json(
@@ -250,7 +262,12 @@ export async function POST(request: Request) {
         item_type: req.item_type,
         payment_method: "qris",
         voucher_code: null,
-        addons_json: { currency: price.currency, dodo_session: session.id, display: formatIntlAmount(price.minor, price.currency) },
+        addons_json: {
+          currency: price.currency,
+          dodo_session: session.id,
+          display: formatIntlAmount(price.minor, price.currency),
+          ...(intlUpgrade ? { upgrade: true, from_tier: "lite" } : {}),
+        },
         base_amount: price.minor,
         discount_amount: 0,
         admin_fee: 0,
@@ -306,6 +323,7 @@ export async function POST(request: Request) {
     addQrCheckin: req.add_qr_checkin,
     alreadyHasQrCheckin,
     existingInvitationTier: existingTier,
+    invitationActive: invActiveTier !== null,
     isWhitelabelInvitation,
     voucher: voucherRow,
     prices: (await getPricingSettings()).prices,
@@ -339,6 +357,7 @@ export async function POST(request: Request) {
     .order("created_at", { ascending: false })
     .limit(1);
 
+  if (quote.isUpgrade) pendingQuery = pendingQuery.contains("addons_json", { upgrade: true });
   if (req.invitation_id) {
     pendingQuery = pendingQuery.eq("invitation_id", req.invitation_id);
   } else {
@@ -424,9 +443,11 @@ export async function POST(request: Request) {
       item_type: req.item_type,
       payment_method: req.payment_method,
       voucher_code: quote.appliedVoucherCode,
-      addons_json: manualMode
-        ? { qr_checkin: quote.addonQrAmount > 0, unique_code: uniqueCode }
-        : { qr_checkin: quote.addonQrAmount > 0 },
+      addons_json: {
+        qr_checkin: quote.addonQrAmount > 0,
+        ...(manualMode ? { unique_code: uniqueCode } : {}),
+        ...(quote.isUpgrade ? { upgrade: true, from_tier: existingTier ?? null } : {}),
+      },
       base_amount: quote.baseAmount + quote.addonQrAmount,
       discount_amount: quote.discountAmount,
       admin_fee: quote.adminFee,

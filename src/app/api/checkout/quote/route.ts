@@ -123,6 +123,7 @@ export async function POST(request: Request) {
   }
 
   let existingTier: InvitationTier | undefined;
+  let invitationActive = false;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
   let liteTierIssues: string[] = [];
@@ -131,7 +132,7 @@ export async function POST(request: Request) {
   if (req.invitation_id) {
     const { data: inv } = await supabase
       .from("invitations")
-      .select("id, tier, has_qr_checkin, is_whitelabel, content_json")
+      .select("id, tier, status, has_qr_checkin, is_whitelabel, content_json")
       .eq("id", req.invitation_id)
       .eq("owner_id", user.id)
       .maybeSingle();
@@ -144,6 +145,7 @@ export async function POST(request: Request) {
     }
 
     existingTier = inv.tier;
+    invitationActive = inv.status === "active";
     alreadyHasQrCheckin = inv.has_qr_checkin;
     isWhitelabelInvitation = inv.is_whitelabel;
 
@@ -162,6 +164,7 @@ export async function POST(request: Request) {
     addQrCheckin: req.add_qr_checkin,
     alreadyHasQrCheckin,
     existingInvitationTier: existingTier,
+    invitationActive,
     isWhitelabelInvitation,
     voucher: voucherRow,
     prices: (await getPricingSettings()).prices,

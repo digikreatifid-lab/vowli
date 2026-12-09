@@ -1,7 +1,7 @@
 import { PRICING } from "@/lib/constants";
 import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable";
 import { getThemeDefinition } from "@/themes/registry";
-import { TIER_LABEL, tierAllows } from "@/lib/tiers";
+import { TIER_LABEL, TIER_RANK, tierAllows } from "@/lib/tiers";
 import type {
   InvitationContentJSON,
   InvitationTier,
@@ -39,6 +39,8 @@ export interface CheckoutQuoteResult {
   appliedVoucherCode: string | null;
   voucherRejectionReason: string | null;
   itemDetails: CheckoutLineItem[];
+  /** True bila ini upgrade paket pada undangan aktif: hanya selisih harga, masa aktif tidak bertambah. */
+  isUpgrade: boolean;
 }
 
 export interface ComputeQuoteInput {
@@ -47,6 +49,8 @@ export interface ComputeQuoteInput {
   addQrCheckin?: boolean;
   alreadyHasQrCheckin?: boolean;
   existingInvitationTier?: InvitationTier;
+  /** Undangan sedang aktif: membeli paket yang lebih tinggi berarti upgrade (bayar selisih). */
+  invitationActive?: boolean;
   isWhitelabelInvitation?: boolean;
   voucher?: VoucherRecordForPricing | null;
   /** Harga aktif dari /admin → Harga. Kosong = harga bawaan. */
@@ -63,6 +67,15 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
   const P = input.prices ?? DEFAULT_PRICE_TABLE;
   let baseAmount = 0;
   let primaryLabel = "";
+
+  const buyingTier =
+    input.itemType === "lite" || input.itemType === "pro" || input.itemType === "gold" ? input.itemType : null;
+  const isUpgrade = Boolean(
+    buyingTier &&
+      input.invitationActive &&
+      input.existingInvitationTier &&
+      TIER_RANK[buyingTier] > TIER_RANK[input.existingInvitationTier],
+  );
 
   switch (input.itemType) {
     case "lite":
@@ -98,7 +111,14 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
       break;
   }
 
+  if (isUpgrade && buyingTier && input.existingInvitationTier) {
+    const priceOf = (t: InvitationTier) => (t === "lite" ? P.LITE_IDR : t === "pro" ? P.PRO_IDR : P.GOLD_IDR);
+    baseAmount = Math.max(0, priceOf(buyingTier) - priceOf(input.existingInvitationTier));
+    primaryLabel = `Upgrade ke Paket ${TIER_LABEL[buyingTier]} (selisih harga, masa aktif tetap)`;
+  }
+
   const canAttachQrAddon =
+    !isUpgrade &&
     (input.itemType === "lite" || input.itemType === "pro" || input.itemType === "gold") &&
     Boolean(input.addQrCheckin) &&
     !input.alreadyHasQrCheckin;
@@ -115,7 +135,9 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
     const isExhausted = v.max_uses !== null && v.used_count >= v.max_uses;
     const isApplicable = v.applicable_items.includes(input.itemType);
 
-    if (!v.is_active) {
+    if (isUpgrade) {
+      voucherRejectionReason = "Kode promo tidak berlaku untuk upgrade paket.";
+    } else if (!v.is_active) {
       voucherRejectionReason = "Kode promo sudah tidak aktif.";
     } else if (isExpired) {
       voucherRejectionReason = "Masa berlaku kode promo telah berakhir.";
@@ -195,6 +217,7 @@ export function computeCheckoutQuote(input: ComputeQuoteInput): CheckoutQuoteRes
     appliedVoucherCode,
     voucherRejectionReason,
     itemDetails,
+    isUpgrade,
   };
 }
 

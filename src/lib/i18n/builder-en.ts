@@ -291,4 +291,10 @@ export const BUILDER_EN: Record<string, string> = {
   "Paket Pro": 'Pro plan',
   "Paket Gold": 'Gold plan',
   "Minimalis": 'Minimalist',
+  'Paket Anda sekarang': 'Your current plan',
+  'Upgrade ke': 'Upgrade to',
+  'Bayar selisihnya saja. Masa aktif undangan tidak berubah.': 'Pay only the difference. Your invitation validity does not change.',
+  'Upgrade ke {tier} ({method})': 'Upgrade to {tier} ({method})',
+  'Bayar selisih': 'Pay the difference',
+  'Perpanjangan masa aktif dilayani lewat WhatsApp kami. Anda tetap bisa upgrade paket di atas dengan membayar selisihnya.': 'Validity renewals are handled through our WhatsApp. You can still upgrade your plan above by paying only the difference.',
 };

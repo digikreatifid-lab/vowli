@@ -56,7 +56,7 @@ import {
   TURUT_MENGUNDANG_MAX_PER_SIDE,
 } from "@/lib/validators";
 import { getThemeDefinition, THEME_LIST } from "@/themes/registry";
-import { TIER_LABEL, tierAllows, tierHasRsvp } from "@/lib/tiers";
+import { TIER_LABEL, TIER_RANK, tierAllows, tierHasRsvp } from "@/lib/tiers";
 import type {
   CoupleOrder,
   InvitationContentJSON,
@@ -505,16 +505,23 @@ export function StudioBuilderClient({
   // Tema Gold (adat Indonesia) tidak dijual ke luar negeri; tema terpilih tetap tampil.
   const themeAllowed = (th: { id: string; minTier: string }) =>
     !intlCountry || th.minTier !== "gold" || th.id === content.theme_id;
-  const intlLabelFor = (t: InvitationTier): string => {
+  // Upgrade = undangan aktif dan paket yang dipilih lebih tinggi dari paket sekarang: cukup bayar selisih.
+  const isUpgrade = status === "active" && TIER_RANK[tier] > TIER_RANK[initialTier];
+  const intlLabelFor = (t: InvitationTier, forUpgrade = false): string => {
     if (!intlCountry) return "";
-    const q = intlPriceFor(intlCountry, t === "lite" ? "lite" : "pro");
+    const q = intlPriceFor(intlCountry, t === "lite" ? "lite" : "pro", {
+      activeTier: forUpgrade ? initialTier : null,
+    });
     return q ? formatIntlAmount(q.minor, q.currency) : "";
   };
+  const tierPriceIdr = (t: InvitationTier) => (t === "lite" ? prices.LITE_IDR : t === "gold" ? prices.GOLD_IDR : prices.PRO_IDR);
 
   // Kalkulasi pratinjau harga di Tab 8
   const estimatedCheckoutIdr = useMemo(() => {
-    const isRenew = status === "active" || status === "expired";
-    const base = isRenew
+    const isRenew = (status === "active" || status === "expired") && !isUpgrade;
+    const base = isUpgrade
+      ? Math.max(0, tierPriceIdr(tier) - tierPriceIdr(initialTier))
+      : isRenew
       ? tier === "lite"
         ? prices.RENEW_LITE_IDR
         : prices.RENEW_PRO_IDR
@@ -523,8 +530,8 @@ export function StudioBuilderClient({
         : tier === "gold"
           ? prices.GOLD_IDR
           : prices.PRO_IDR;
-    const bump = !isRenew && selectedBumpQr ? prices.ORDER_BUMP_QR_IDR : 0;
-    const discount = voucherApplied ? voucherDiscount : 0;
+    const bump = !isRenew && !isUpgrade && selectedBumpQr ? prices.ORDER_BUMP_QR_IDR : 0;
+    const discount = voucherApplied && !isUpgrade ? voucherDiscount : 0;
     const vaFee = paymentMethod === "va" ? PRICING.VA_ADMIN_FEE_IDR : 0;
     return Math.max(
       PRICING.MIN_GROSS_AMOUNT_IDR,
@@ -536,6 +543,8 @@ export function StudioBuilderClient({
     selectedBumpQr,
     status,
     tier,
+    isUpgrade,
+    initialTier,
     voucherApplied,
     voucherDiscount,
   ]);
@@ -565,7 +574,7 @@ export function StudioBuilderClient({
       showToast(bt("Ketik kode promo dulu."));
       return;
     }
-    const isRenew = status === "active" || status === "expired";
+    const isRenew = (status === "active" || status === "expired") && !isUpgrade;
     const itemType = isRenew ? "renew_1y" : tier;
 
     if (mode === "local") {
@@ -590,7 +599,7 @@ export function StudioBuilderClient({
           item_type: itemType,
           invitation_id: invitationId,
           payment_method: paymentMethod,
-          add_qr_checkin: !isRenew && !intlCountry && selectedBumpQr,
+          add_qr_checkin: !isRenew && !isUpgrade && !intlCountry && selectedBumpQr,
           voucher_code: code,
         }),
       });
@@ -656,7 +665,7 @@ export function StudioBuilderClient({
   async function handleStartCheckout() {
     setCheckoutBusy(true);
     try {
-      const isRenew = status === "active" || status === "expired";
+      const isRenew = (status === "active" || status === "expired") && !isUpgrade;
       const itemType = isRenew ? "renew_1y" : tier;
 
       if (mode === "local") {
@@ -702,7 +711,7 @@ export function StudioBuilderClient({
           item_type: itemType,
           invitation_id: invitationId,
           payment_method: paymentMethod,
-          add_qr_checkin: !isRenew && !intlCountry && selectedBumpQr,
+          add_qr_checkin: !isRenew && !isUpgrade && !intlCountry && selectedBumpQr,
           voucher_code: voucherApplied
             ? voucherInput.trim().toUpperCase()
             : undefined,
@@ -3231,7 +3240,15 @@ export function StudioBuilderClient({
                             ] as const
                           )
                             .filter((opt) => !(intlCountry && opt.id === "gold"))
-                            .map((opt) => (
+                            // Undangan aktif hanya bisa naik paket, bukan turun.
+                            .filter((opt) => status !== "active" || TIER_RANK[opt.id] >= TIER_RANK[initialTier])
+                            .map((opt) => {
+                              const upgradeHere = status === "active" && TIER_RANK[opt.id] > TIER_RANK[initialTier];
+                              const currentHere = status === "active" && opt.id === initialTier;
+                              const upgradePrice = intlCountry
+                                ? intlLabelFor(opt.id, true)
+                                : formatRupiah(Math.max(0, tierPriceIdr(opt.id) - tierPriceIdr(initialTier)));
+                              return (
                             <button
                               key={opt.id}
                               type="button"
@@ -3249,13 +3266,14 @@ export function StudioBuilderClient({
                               }`}
                             >
                               <div className="text-xs font-bold text-vowli-ink">
-                                {opt.title}
+                                {currentHere ? `${TIER_LABEL[opt.id]} · ${bt("Paket Anda sekarang")}` : upgradeHere ? `${bt("Upgrade ke")} ${TIER_LABEL[opt.id]} · +${upgradePrice}` : opt.title}
                               </div>
                               <div className="text-xs text-vowli-muted mt-0.5">
-                                {opt.sub}
+                                {upgradeHere ? bt("Bayar selisihnya saja. Masa aktif undangan tidak berubah.") : opt.sub}
                               </div>
                             </button>
-                          ))}
+                              );
+                            })}
                         </div>
                         {selectedTheme.minTier !== "lite" && status === "draft" && (
                           <p className="text-xs text-vowli-muted leading-relaxed">
@@ -3267,7 +3285,7 @@ export function StudioBuilderClient({
                           </p>
                         )}
 
-                        {!intlCountry && (
+                        {!intlCountry && !isUpgrade && (
                         <>
                         <label className="flex items-center gap-2.5 p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs cursor-pointer">
                           <input
@@ -3380,15 +3398,22 @@ export function StudioBuilderClient({
                         </div>
                         )}
 
+                        {intlCountry && status === "active" && !isUpgrade ? (
+                          <p className="p-3.5 rounded-card bg-vowli-canvas border border-vowli-line text-xs text-vowli-ink leading-relaxed">
+                            {bt("Perpanjangan masa aktif dilayani lewat WhatsApp kami. Anda tetap bisa upgrade paket di atas dengan membayar selisihnya.")}
+                          </p>
+                        ) : (
                         <div className="p-3.5 rounded-card bg-vowli-ink text-white flex items-center justify-between gap-3">
                           <div>
                             <div className="text-xs text-vowli-line">
-                              {status === "active" || status === "expired"
+                              {isUpgrade
+                                ? bt("Upgrade ke {tier} ({method})", { tier: TIER_LABEL[tier], method: intlCountry ? bt("KARTU") : paymentMethod.toUpperCase() })
+                                : status === "active" || status === "expired"
                                 ? bt("Perpanjangan +1 Tahun ({method})", { method: intlCountry ? bt("KARTU") : paymentMethod.toUpperCase() })
                                 : bt("Total Aktivasi 1 Tahun ({method})", { method: intlCountry ? bt("KARTU") : paymentMethod.toUpperCase() })}
                             </div>
                             <div className="text-base font-bold tabular-nums">
-                              {intlCountry ? intlLabelFor(tier) : formatRupiah(estimatedCheckoutIdr)}
+                              {intlCountry ? intlLabelFor(tier, isUpgrade) : formatRupiah(estimatedCheckoutIdr)}
                             </div>
                             {expiresAt && status === "active" && (
                               <div className="text-xs text-emerald-300 mt-0.5">
@@ -3404,11 +3429,14 @@ export function StudioBuilderClient({
                           >
                             {checkoutBusy
                               ? bt("Memproses...")
-                              : status === "active" || status === "expired"
+                              : isUpgrade
+                                ? bt("Bayar selisih")
+                                : status === "active" || status === "expired"
                                 ? bt("Perpanjang +1 Thn")
                                 : intlCountry ? bt("Bayar dengan kartu") : bt("Bayar {method}", { method: paymentMethod.toUpperCase() })}
                           </button>
                         </div>
+                        )}
 
                         {status === "draft" && (isReseller || mode === "local") && (
                           <div className="p-3.5 rounded-card bg-emerald-950 text-white flex items-center justify-between gap-3">

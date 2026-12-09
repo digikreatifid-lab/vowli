@@ -291,4 +291,10 @@ export const BUILDER_MS: Record<string, string> = {
   "Paket Pro": 'Pakej Pro',
   "Paket Gold": 'Pakej Gold',
   "Minimalis": 'Minimalis',
+  'Paket Anda sekarang': 'Pakej anda sekarang',
+  'Upgrade ke': 'Naik taraf ke',
+  'Bayar selisihnya saja. Masa aktif undangan tidak berubah.': 'Bayar bezanya sahaja. Tempoh aktif jemputan tidak berubah.',
+  'Upgrade ke {tier} ({method})': 'Naik taraf ke {tier} ({method})',
+  'Bayar selisih': 'Bayar beza',
+  'Perpanjangan masa aktif dilayani lewat WhatsApp kami. Anda tetap bisa upgrade paket di atas dengan membayar selisihnya.': 'Pembaharuan tempoh aktif dilayan melalui WhatsApp kami. Anda masih boleh naik taraf pakej di atas dengan membayar bezanya sahaja.',
 };
