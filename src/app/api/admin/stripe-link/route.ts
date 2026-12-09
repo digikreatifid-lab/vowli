@@ -5,8 +5,7 @@ import { getPublicOrigin } from "@/lib/http/publicOrigin";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
 import { generateGatewayReference } from "@/lib/payments/signature";
-import { createDodoCheckoutSession, dodoProductId, intlGateway, isDodoConfigured } from "@/lib/payments/dodo";
-import { createStripeCheckoutSession, isStripeConfigured } from "@/lib/payments/stripe";
+import { createDodoCheckoutSession, dodoProductId, isDodoConfigured } from "@/lib/payments/dodo";
 import { parseTier } from "@/lib/tiers";
 import { parseInvitationContent } from "@/lib/validators";
 
@@ -17,7 +16,7 @@ const schema = z.object({
 });
 
 /**
- * Admin membuat tautan bayar kartu (Stripe) untuk pesanan luar negeri yang masuk lewat WhatsApp.
+ * Admin membuat tautan bayar kartu (Dodo) untuk pesanan luar negeri yang masuk lewat WhatsApp.
  * Tautan dikirim ke pelanggan; setelah dibayar, webhook mengaktifkan undangan otomatis.
  * Tautan berlaku 23 jam; buat ulang bila kedaluwarsa.
  */
@@ -29,10 +28,9 @@ export async function POST(request: Request) {
       { status: admin.reason === "unauthenticated" ? 401 : 403 },
     );
   }
-  const useDodo = intlGateway() === "dodo";
-  if (useDodo ? !isDodoConfigured() : !isStripeConfigured()) {
+  if (!isDodoConfigured()) {
     return NextResponse.json(
-      { error: { code: "STRIPE_NOT_CONFIGURED", message: useDodo ? "DODO_PAYMENTS_API_KEY belum diisi di server." : "STRIPE_SECRET_KEY belum diisi di server." } },
+      { error: { code: "GATEWAY_NOT_CONFIGURED", message: "DODO_PAYMENTS_API_KEY belum diisi di server." } },
       { status: 503 },
     );
   }
@@ -82,30 +80,18 @@ export async function POST(request: Request) {
   const base = process.env.NEXT_PUBLIC_APP_URL || getPublicOrigin(request);
   let session;
   try {
-    if (useDodo) {
-      const productId = dodoProductId(country, req.item_type === "pro" ? "pro" : "lite", req.item_type === "pro" && activeTier === "lite");
-      if (!productId) throw new Error("DODO_API_ERROR:ID produk Dodo untuk paket/negara ini belum diisi di env");
-      session = await createDodoCheckoutSession({
-        gatewayRef: ref,
-        productId,
-        customerEmail: email,
-        returnUrl: `${base}/checkout/finish?ref=${encodeURIComponent(ref)}&c=${country}`,
-      });
-    } else
-    session = await createStripeCheckoutSession({
+    const productId = dodoProductId(country, req.item_type === "pro" ? "pro" : "lite", req.item_type === "pro" && activeTier === "lite");
+    if (!productId) throw new Error("DODO_API_ERROR:ID produk Dodo untuk paket/negara ini belum diisi di env");
+    session = await createDodoCheckoutSession({
       gatewayRef: ref,
-      currency: price.currency,
-      amountMinor: price.minor,
-      productName: `Vowli ${req.item_type === "pro" ? "Pro" : "Lite"} - digital wedding invitation (1 year)`,
+      productId,
       customerEmail: email,
-      successUrl: `${base}/checkout/finish?ref=${encodeURIComponent(ref)}&c=${country}`,
-      cancelUrl: `${base}/`,
-      locale: country === "my" ? "ms" : country === "ae" ? "ar" : "en",
+      returnUrl: `${base}/checkout/finish?ref=${encodeURIComponent(ref)}&c=${country}`,
     });
   } catch (e) {
-    const detail = e instanceof Error ? e.message.replace(/^(STRIPE|DODO)_(API|NETWORK)_ERROR:/, "") : "";
+    const detail = e instanceof Error ? e.message.replace(/^DODO_(API|NETWORK)_ERROR:/, "") : "";
     return NextResponse.json(
-      { error: { code: "GATEWAY_ERROR", message: `Gagal menghubungi ${useDodo ? "Dodo Payments" : "Stripe"}${detail ? `: ${detail}` : ""}`.slice(0, 220) } },
+      { error: { code: "GATEWAY_ERROR", message: `Gagal menghubungi Dodo Payments${detail ? `: ${detail}` : ""}`.slice(0, 220) } },
       { status: 502 },
     );
   }
@@ -117,12 +103,12 @@ export async function POST(request: Request) {
     item_type: req.item_type,
     payment_method: "qris",
     voucher_code: null,
-    addons_json: { currency: price.currency, [useDodo ? "dodo_session" : "stripe_session"]: session.id, display, by_admin: true },
+    addons_json: { currency: price.currency, dodo_session: session.id, display, by_admin: true },
     base_amount: price.minor,
     discount_amount: 0,
     admin_fee: 0,
     gross_amount: price.minor,
-    gateway_provider: useDodo ? "dodo" : "stripe",
+    gateway_provider: "dodo",
     gateway_ref: ref,
     snap_token: null,
     payment_url: session.url,

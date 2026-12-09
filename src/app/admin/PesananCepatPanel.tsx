@@ -39,7 +39,7 @@ const CARD_COUNTRIES = [
   { id: "sg", label: "Singapura (S$)" },
 ] as const;
 
-/** Tautan bayar kartu (Stripe) untuk pelanggan luar negeri; dikirim lewat WhatsApp. */
+/** Tautan bayar kartu (Dodo) untuk pelanggan luar negeri; dikirim lewat WhatsApp. */
 function CardLinkBox({ order }: { order: QuickOrder }) {
   const initialCountry = order.country && order.country !== "id" ? order.country : "my";
   const [country, setCountry] = useState<"my" | "uk" | "us" | "ae" | "sg">(initialCountry);

@@ -9,8 +9,7 @@ import {
 } from "@/lib/payments/pricing";
 import { higherTier, parseTier } from "@/lib/tiers";
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
-import { createDodoCheckoutSession, dodoProductId, intlGateway, isDodoConfigured } from "@/lib/payments/dodo";
-import { createStripeCheckoutSession, isStripeConfigured } from "@/lib/payments/stripe";
+import { createDodoCheckoutSession, dodoProductId, isDodoConfigured } from "@/lib/payments/dodo";
 import type { InvitationTier } from "@/types/invitation";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { guardVoucherAttempt } from "@/lib/payments/voucherGuard";
@@ -190,7 +189,7 @@ export async function POST(request: Request) {
     isWhitelabelInvitation = inv.is_whitelabel;
   }
 
-  // Pelanggan luar negeri (Malaysia, UK, Amerika, UEA): bayar kartu lewat Stripe dalam mata uang setempat.
+  // Pelanggan luar negeri (Malaysia, UK, Amerika, UEA): bayar kartu lewat Dodo dalam mata uang setempat.
   if (isIntlCountry(invCountry)) {
     const price = intlPriceFor(invCountry, req.item_type, { activeTier: invActiveTier });
     if (!price || !req.invitation_id) {
@@ -204,12 +203,11 @@ export async function POST(request: Request) {
         { status: 422 },
       );
     }
-    const useDodo = intlGateway() === "dodo";
-    if (useDodo ? !isDodoConfigured() : !isStripeConfigured()) {
+    if (!isDodoConfigured()) {
       return NextResponse.json(
         {
           error: {
-            code: "STRIPE_NOT_CONFIGURED",
+            code: "GATEWAY_NOT_CONFIGURED",
             message: "Pembayaran kartu belum aktif di server. Hubungi admin lewat WhatsApp.",
           },
         },
@@ -217,46 +215,34 @@ export async function POST(request: Request) {
       );
     }
 
-    const stripeRef = generateGatewayReference();
-    const stripeBase = process.env.NEXT_PUBLIC_APP_URL || getPublicOrigin(request);
+    const payRef = generateGatewayReference();
+    const payBase = process.env.NEXT_PUBLIC_APP_URL || getPublicOrigin(request);
     const tierName = req.item_type === "pro" ? "Pro" : "Lite";
     let session;
     try {
-      if (useDodo) {
-        const productId = dodoProductId(invCountry, req.item_type === "pro" ? "pro" : "lite", req.item_type === "pro" && invActiveTier === "lite");
-        if (!productId) throw new Error("DODO_API_ERROR:ID produk Dodo untuk paket/negara ini belum diisi di env");
-        session = await createDodoCheckoutSession({
-          gatewayRef: stripeRef,
-          productId,
-          customerEmail: user.email || "",
-          returnUrl: `${stripeBase}/checkout/finish?ref=${encodeURIComponent(stripeRef)}&c=${invCountry ?? ""}`,
-        });
-      } else
-      session = await createStripeCheckoutSession({
-        gatewayRef: stripeRef,
-        currency: price.currency,
-        amountMinor: price.minor,
-        productName: `Vowli ${tierName} - digital wedding invitation (1 year)`,
+      const productId = dodoProductId(invCountry, req.item_type === "pro" ? "pro" : "lite", req.item_type === "pro" && invActiveTier === "lite");
+      if (!productId) throw new Error("DODO_API_ERROR:ID produk Dodo untuk paket/negara ini belum diisi di env");
+      session = await createDodoCheckoutSession({
+        gatewayRef: payRef,
+        productId,
         customerEmail: user.email || "",
-        successUrl: `${stripeBase}/checkout/finish?ref=${encodeURIComponent(stripeRef)}&c=${invCountry ?? ""}`,
-        cancelUrl: `${stripeBase}/builder/${encodeURIComponent(req.invitation_id)}?tab=8`,
-        locale: invCountry === "my" ? "ms" : invCountry === "ae" ? "ar" : "en",
+        returnUrl: `${payBase}/checkout/finish?ref=${encodeURIComponent(payRef)}&c=${invCountry ?? ""}`,
       });
     } catch (e) {
-      // Pesan Stripe (mis. "Invalid API Key provided") aman ditampilkan: tidak memuat kunci lengkap.
-      const detail = e instanceof Error ? e.message.replace(/^(STRIPE|DODO)_(API|NETWORK)_ERROR:/, "").replace(/(sk|rk|pk)_(test|live)_[A-Za-z0-9]+/g, "$1_$2_***") : "";
+      // Pesan Dodo (mis. "Invalid API Key provided") aman ditampilkan: tidak memuat kunci lengkap.
+      const detail = e instanceof Error ? e.message.replace(/^DODO_(API|NETWORK)_ERROR:/, "") : "";
       return NextResponse.json(
         {
           error: {
             code: "GATEWAY_ERROR",
-            message: `Gagal menghubungi ${useDodo ? "Dodo Payments" : "Stripe"}${detail ? `: ${detail}` : ""}`.slice(0, 220),
+            message: `Gagal menghubungi Dodo Payments${detail ? `: ${detail}` : ""}`.slice(0, 220),
           },
         },
         { status: 502 },
       );
     }
 
-    const { data: stripeRow, error: stripeInsertError } = await admin
+    const { data: payRow, error: payInsertError } = await admin
       .from("transactions")
       .insert({
         user_id: user.id,
@@ -264,13 +250,13 @@ export async function POST(request: Request) {
         item_type: req.item_type,
         payment_method: "qris",
         voucher_code: null,
-        addons_json: { currency: price.currency, [useDodo ? "dodo_session" : "stripe_session"]: session.id, display: formatIntlAmount(price.minor, price.currency) },
+        addons_json: { currency: price.currency, dodo_session: session.id, display: formatIntlAmount(price.minor, price.currency) },
         base_amount: price.minor,
         discount_amount: 0,
         admin_fee: 0,
         gross_amount: price.minor,
-        gateway_provider: useDodo ? "dodo" : "stripe",
-        gateway_ref: stripeRef,
+        gateway_provider: "dodo",
+        gateway_ref: payRef,
         snap_token: null,
         payment_url: session.url,
         status: "pending",
@@ -278,7 +264,7 @@ export async function POST(request: Request) {
       })
       .select("id, gateway_ref, gross_amount")
       .single();
-    if (stripeInsertError || !stripeRow) {
+    if (payInsertError || !payRow) {
       return NextResponse.json(
         { error: { code: "DB_INSERT_FAILED", message: "Gagal mencatat invoice transaksi." } },
         { status: 500 },
@@ -286,9 +272,9 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(
       {
-        transactionId: stripeRow.id,
-        gatewayRef: stripeRow.gateway_ref,
-        grossAmount: stripeRow.gross_amount,
+        transactionId: payRow.id,
+        gatewayRef: payRow.gateway_ref,
+        grossAmount: payRow.gross_amount,
         currency: price.currency,
         paymentMethod: "card",
         snapToken: null,

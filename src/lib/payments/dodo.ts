@@ -9,11 +9,6 @@ export function isDodoConfigured(): boolean {
   return (process.env.DODO_PAYMENTS_API_KEY ?? "").trim().length > 10;
 }
 
-/** Gerbang kartu luar negeri yang dipakai. Bawaan: stripe. Set INTL_GATEWAY=dodo untuk beralih. */
-export function intlGateway(): "stripe" | "dodo" {
-  return (process.env.INTL_GATEWAY ?? "").trim().toLowerCase() === "dodo" ? "dodo" : "stripe";
-}
-
 export function dodoBaseUrl(): string {
   const key = (process.env.DODO_PAYMENTS_API_KEY ?? "").trim();
   const mode = (process.env.DODO_PAYMENTS_ENV ?? "").trim().toLowerCase();

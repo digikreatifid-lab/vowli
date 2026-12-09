@@ -173,7 +173,7 @@ export const BUILDER_EN: Record<string, string> = {
   "Masukkan kode voucher": "Enter voucher code",
   "Terpakai ✓": "Applied ✓",
   "Voucher {code} diterapkan: hemat {amount}": "Voucher {code} applied: you save {amount}",
-  "Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) lewat Stripe, dalam mata uang negara Anda.": "Pay by card (Visa, Mastercard, Apple Pay and more) securely through Stripe, in your local currency.",
+  "Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) dengan aman, dalam mata uang negara Anda.": "Pay by card (Visa, Mastercard, Apple Pay and more) securely, in your local currency.",
   "Bayar pakai QRIS · tanpa biaya admin": "Pay with QRIS · no admin fee",
   "Virtual Account (+": "Virtual Account (+",
   "Perpanjangan +1 Tahun ({method})": "1-year renewal ({method})",

@@ -491,7 +491,7 @@ export function StudioBuilderClient({
     ];
   }, [content, status]);
 
-  // Pelanggan luar negeri membayar kartu (Stripe) dalam mata uang setempat.
+  // Pelanggan luar negeri membayar kartu dalam mata uang setempat.
   const buyerCountry = content.meta.country ?? "id";
   const intlCountry = isIntlCountry(buyerCountry) ? buyerCountry : null;
   // Tema Gold (adat Indonesia) tidak dijual ke luar negeri; tema terpilih tetap tampil.
@@ -3329,7 +3329,7 @@ export function StudioBuilderClient({
 
                         {intlCountry && (
                           <p className="p-3 rounded-control bg-vowli-canvas border border-vowli-line text-xs text-vowli-ink">
-                            {bt("Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) lewat Stripe, dalam mata uang negara Anda.")}
+                            {bt("Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) dengan aman, dalam mata uang negara Anda.")}
                           </p>
                         )}
                         {!intlCountry && (

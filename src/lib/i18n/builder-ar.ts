@@ -173,7 +173,7 @@ export const BUILDER_AR: Record<string, string> = {
   "Masukkan kode voucher": "أدخل رمز القسيمة",
   "Terpakai ✓": "تم التطبيق ✓",
   "Voucher {code} diterapkan: hemat {amount}": "تم تطبيق القسيمة {code}: وفّرت {amount}",
-  "Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) lewat Stripe, dalam mata uang negara Anda.": "ادفع بالبطاقة (Visa وMastercard وApple Pay وغيرها) بأمان عبر Stripe وبعملة بلدك.",
+  "Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) dengan aman, dalam mata uang negara Anda.": "ادفع بالبطاقة (Visa وMastercard وApple Pay وغيرها) بأمان وبعملة بلدك.",
   "Bayar pakai QRIS · tanpa biaya admin": "ادفع عبر QRIS · بدون رسوم إدارية",
   "Virtual Account (+": "حساب افتراضي (+",
   "Perpanjangan +1 Tahun ({method})": "تجديد لمدة سنة ({method})",

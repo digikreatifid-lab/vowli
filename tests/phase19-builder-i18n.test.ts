@@ -38,7 +38,6 @@ describe("builder i18n", () => {
 });
 
 import { buildDietaryValue, dietaryEnabled } from "@/lib/rsvp/dietary";
-import { stripeLocalMethods } from "@/lib/payments/stripe";
 import { intlPriceFor } from "@/lib/payments/intlPrices";
 import { createStarterInvitationContent } from "@/lib/validators";
 
@@ -51,15 +50,6 @@ describe("MY/SG tambahan", () => {
     expect(dietaryEnabled(my)).toBe(true);
     const id = createStarterInvitationContent({ theme_id: "moon-navy", bride_nick: "A", groom_nick: "B" });
     expect(dietaryEnabled(id)).toBe(false);
-  });
-  it("metode bayar lokal hanya bila env on", () => {
-    delete process.env.STRIPE_LOCAL_METHODS;
-    expect(stripeLocalMethods("myr")).toBeNull();
-    process.env.STRIPE_LOCAL_METHODS = "on";
-    expect(stripeLocalMethods("myr")).toEqual(["card", "fpx", "grabpay"]);
-    expect(stripeLocalMethods("sgd")).toEqual(["card", "paynow", "grabpay"]);
-    expect(stripeLocalMethods("usd")).toEqual(["card"]);
-    delete process.env.STRIPE_LOCAL_METHODS;
   });
   it("harga SG", () => {
     expect(intlPriceFor("sg", "pro")).toEqual({ currency: "sgd", minor: 2700 });
