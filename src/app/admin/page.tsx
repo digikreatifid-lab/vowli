@@ -149,14 +149,14 @@ export default async function AdminPage() {
 
   const allTx = (txRows ?? []).map(({ gateway_provider, addons_json, user_id, ...t }) => {
     const addons = (addons_json ?? {}) as Record<string, unknown>;
-    const isStripe = gateway_provider === "stripe";
+    const isStripe = gateway_provider === "stripe" || gateway_provider === "dodo";
     const currency = isStripe && typeof addons.currency === "string" ? addons.currency.toLowerCase() : "idr";
     const prof = user_id ? profileById.get(user_id) : undefined;
     return {
       ...t,
       amount_label: isStripe && typeof addons.display === "string" ? addons.display : undefined,
       // payment_method bernilai "qris" hanya sebagai isian bawaan untuk Stripe, jadi tampilkan metode yang benar.
-      method_label: isStripe ? `Kartu · Stripe (${currency.toUpperCase()})` : undefined,
+      method_label: isStripe ? `Kartu · ${gateway_provider === "dodo" ? "Dodo" : "Stripe"} (${currency.toUpperCase()})` : undefined,
       origin: (isStripe ? "stripe" : "local") as "stripe" | "local",
       country: isStripe ? (CURRENCY_COUNTRY[currency] ?? "") : "ID",
       customer_email: prof?.email ?? null,

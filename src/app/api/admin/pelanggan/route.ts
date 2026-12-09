@@ -81,7 +81,7 @@ export async function GET() {
       .in("user_id", ids);
     for (const t of txs ?? []) {
       if (t.status === "pending") pendingOwners.add(t.user_id);
-      else if (t.gateway_provider === "stripe") {
+      else if ((t.gateway_provider === "stripe" || t.gateway_provider === "dodo")) {
         // Nominal Stripe dalam sen/penny, jadi tidak dijumlahkan dengan rupiah.
         const d = (t.addons_json as Record<string, unknown> | null)?.display;
         if (typeof d === "string") paidForeign.set(t.user_id, [...(paidForeign.get(t.user_id) ?? []), d]);

@@ -543,7 +543,7 @@ export function AdminClient({
                 const sym: Record<string, string> = { MYR: "RM", SGD: "S$", GBP: "£", USD: "$", AED: "AED " };
                 return (
                   <div key={r.currency} className="bg-white border border-vowli-line rounded-card p-5 space-y-1">
-                    <div className="text-xs text-vowli-muted">Pendapatan {r.currency} (Stripe)</div>
+                    <div className="text-xs text-vowli-muted">Pendapatan {r.currency} (kartu)</div>
                     <div className="vowli-num text-xl font-bold text-vowli-ink">
                       {(sym[r.currency] ?? r.currency + " ") + (r.total / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
@@ -628,7 +628,7 @@ export function AdminClient({
                 [
                   { id: "all", label: "Semua negara" },
                   { id: "local", label: "Indonesia (QRIS)" },
-                  { id: "stripe", label: "Luar negeri (kartu · Stripe)" },
+                  { id: "stripe", label: "Luar negeri (kartu)" },
                 ] as const
               ).map((f) => (
                 <button
