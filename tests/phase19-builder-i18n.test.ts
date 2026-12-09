@@ -162,3 +162,10 @@ describe("ganti kategori kutipan", () => {
     expect(q.text).toBe(quoteBankFor("sg").kristen[0]?.text);
   });
 });
+
+describe("kunci negara", () => {
+  it("kamus builder punya teks kunci negara", async () => {
+    const { BUILDER_MS } = await import("@/lib/i18n/builder-ms");
+    expect(BUILDER_MS["Terkunci"]).toBeTruthy();
+  });
+});

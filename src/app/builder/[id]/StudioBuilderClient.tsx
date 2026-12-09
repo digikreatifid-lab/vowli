@@ -1,12 +1,11 @@
 "use client";
 
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
-import { isActiveMarket } from "@/lib/markets";
 import { dietaryEnabled } from "@/lib/rsvp/dietary";
 import { swapWaTemplateForCountry, waPresetLabelsFor, waPresetsFor } from "@/lib/waPresets";
 import { quoteBankFor, religionLabelsFor, swapQuoteForCountry } from "@/lib/quoteBank";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
-import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
+import { COUNTRY_PROFILES } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
 import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { trackPixel } from "@/lib/analytics/metaPixel";
@@ -1382,21 +1381,15 @@ export function StudioBuilderClient({
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             {bt("Negara / adat undangan")}
                           </label>
-                          <select
-                            value={content.meta.country ?? "id"}
-                            onChange={(e) =>
-                              setContent((prev) => applyCountryProfile(prev, parseCountry(e.target.value)))
-                            }
-                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
+                          <div
+                            className="w-full rounded-control border border-vowli-line bg-vowli-line/40 min-h-11 px-3 py-2 text-sm text-vowli-ink flex items-center justify-between gap-2"
+                            aria-readonly="true"
                           >
-                            {COUNTRY_LIST.filter((c) => isActiveMarket(c.code) || c.code === content.meta.country).map((c) => (
-                              <option key={c.code} value={c.code}>
-                                {c.label}
-                              </option>
-                            ))}
-                          </select>
+                            <span>{COUNTRY_PROFILES[content.meta.country ?? "id"].label}</span>
+                            <span className="text-[11px] font-semibold text-vowli-muted">{bt("Terkunci")}</span>
+                          </div>
                           <p className="text-xs text-vowli-muted mt-1">
-                            {bt("Menyesuaikan bahasa, zona waktu, nama acara, tombol, dan teks penutup bawaan dengan negara tujuan. Teks yang sudah Anda ketik sendiri tidak ditimpa.")}
+                            {bt("Negara mengikuti situs tempat Anda mendaftar dan tidak bisa diganti, karena harga dan mata uang paket berbeda di tiap negara.")}
                           </p>
                         </div>
 

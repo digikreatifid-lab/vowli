@@ -139,6 +139,11 @@ export async function PATCH(
   }
 
   const currentContent = parseInvitationContent(existing.content_json);
+  // Negara terkunci sesuai web tempat undangan dibuat (harga dan mata uang berbeda tiap negara).
+  parsed.data.content_json = {
+    ...parsed.data.content_json,
+    meta: { ...parsed.data.content_json.meta, country: currentContent.meta.country },
+  };
   const lockCheck = validateInvitationUpdateLocks({
     publishedAt: existing.published_at,
     currentSlug: existing.slug,
