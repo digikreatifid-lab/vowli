@@ -106,7 +106,7 @@ export interface EnvelopeShowcaseStageProps {
 }
 
 const ENV_TEXT = {
-  id: { date: "{tx.date}", close: "Tutup amplop", open: "Buka amplop", closeAria: "Tutup amplop undangan", openAria: "Buka amplop undangan", tap: "{tx.tap}", group: "Warna kertas amplop", finishes: ["Gading", "Sage", "Mawar", "Tinta"] },
+  id: { date: "Minggu, 14 Februari 2027", close: "Tutup amplop", open: "Buka amplop", closeAria: "Tutup amplop undangan", openAria: "Buka amplop undangan", tap: "Ketuk segel untuk membuka", group: "Warna kertas amplop", finishes: ["Gading", "Sage", "Mawar", "Tinta"] },
   en: { date: "Sunday, 14 February 2027", close: "Close envelope", open: "Open envelope", closeAria: "Close the invitation envelope", openAria: "Open the invitation envelope", tap: "Tap the seal to open", group: "Envelope paper colour", finishes: ["Ivory", "Sage", "Rose", "Ink"] },
   ms: { date: "Ahad, 14 Februari 2027", close: "Tutup sampul", open: "Buka sampul", closeAria: "Tutup sampul jemputan", openAria: "Buka sampul jemputan", tap: "Ketik meterai untuk membuka", group: "Warna kertas sampul", finishes: ["Gading", "Hijau", "Mawar", "Dakwat"] },
   ar: { date: "الأحد، 14 فبراير 2027", close: "أغلق الظرف", open: "افتح الظرف", closeAria: "أغلق ظرف الدعوة", openAria: "افتح ظرف الدعوة", tap: "اضغط على الختم للفتح", group: "لون ورق الظرف", finishes: ["عاجي", "أخضر", "وردي", "حبري"] },
@@ -279,7 +279,7 @@ export function EnvelopeShowcaseStage({
                     {bride} <span className="font-script not-italic" style={{ color: finish.seal, fontSize: "1.18em" }}>&amp;</span> {groom}
                   </div>
                   <div className="font-editorial" style={{ fontSize: "3.3cqw", marginTop: "2.2cqw", letterSpacing: "0.04em", color: "#5B5148" }}>
-                    Minggu, 14 Februari 2027
+                    {tx.date}
                   </div>
                 </div>
               </div>
@@ -380,7 +380,7 @@ export function EnvelopeShowcaseStage({
             pointerEvents: "none",
           }}
         >
-          Ketuk segel untuk membuka
+          {tx.tap}
         </div>
       </div>
 
