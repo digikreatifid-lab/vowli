@@ -575,7 +575,7 @@ export function StudioBuilderClient({
           item_type: itemType,
           invitation_id: invitationId,
           payment_method: paymentMethod,
-          add_qr_checkin: !isRenew && selectedBumpQr,
+          add_qr_checkin: !isRenew && !intlCountry && selectedBumpQr,
           voucher_code: code,
         }),
       });
@@ -687,7 +687,7 @@ export function StudioBuilderClient({
           item_type: itemType,
           invitation_id: invitationId,
           payment_method: paymentMethod,
-          add_qr_checkin: !isRenew && selectedBumpQr,
+          add_qr_checkin: !isRenew && !intlCountry && selectedBumpQr,
           voucher_code: voucherApplied
             ? voucherInput.trim().toUpperCase()
             : undefined,
@@ -3233,10 +3233,12 @@ export function StudioBuilderClient({
                             Tema <strong className="text-vowli-ink">{selectedTheme.name}</strong> termasuk
                             paket {TIER_LABEL[selectedTheme.minTier]}, jadi paket di bawahnya tidak bisa
                             dipilih. Ingin lebih hemat? Ganti ke tema Lite di langkah 1 (mulai{" "}
-                            {formatRupiah(prices.LITE_IDR)}).
+                            {intlCountry ? intlLabelFor("lite") : formatRupiah(prices.LITE_IDR)}).
                           </p>
                         )}
 
+                        {!intlCountry && (
+                        <>
                         <label className="flex items-center gap-2.5 p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs cursor-pointer">
                           <input
                             type="checkbox"
@@ -3308,6 +3310,9 @@ export function StudioBuilderClient({
                           )}
                         </div>
 
+                        </>
+                        )}
+
                         {intlCountry && (
                           <p className="p-3 rounded-control bg-vowli-canvas border border-vowli-line text-xs text-vowli-ink">
                             Pembayaran dengan kartu (Visa, Mastercard, Apple Pay, dan lainnya) lewat Stripe, dalam mata uang negara Anda.
@@ -3347,8 +3352,8 @@ export function StudioBuilderClient({
                           <div>
                             <div className="text-xs text-vowli-line">
                               {status === "active" || status === "expired"
-                                ? `Perpanjangan +1 Tahun (${paymentMethod.toUpperCase()})`
-                                : `Total Aktivasi 1 Tahun (${paymentMethod.toUpperCase()})`}
+                                ? `Perpanjangan +1 Tahun (${intlCountry ? "KARTU" : paymentMethod.toUpperCase()})`
+                                : `Total Aktivasi 1 Tahun (${intlCountry ? "KARTU" : paymentMethod.toUpperCase()})`}
                             </div>
                             <div className="text-base font-bold tabular-nums">
                               {intlCountry ? intlLabelFor(tier) : formatRupiah(estimatedCheckoutIdr)}
@@ -3369,7 +3374,7 @@ export function StudioBuilderClient({
                               ? "Memproses..."
                               : status === "active" || status === "expired"
                                 ? "Perpanjang +1 Thn"
-                                : `Bayar ${paymentMethod.toUpperCase()}`}
+                                : intlCountry ? "Bayar dengan kartu" : `Bayar ${paymentMethod.toUpperCase()}`}
                           </button>
                         </div>
 

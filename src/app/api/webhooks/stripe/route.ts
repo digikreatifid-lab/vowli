@@ -26,7 +26,7 @@ interface StripeEvent {
  * checkout.session.expired / async_payment_failed -> transaksi ditandai kedaluwarsa/gagal.
  */
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  const secret = (process.env.STRIPE_WEBHOOK_SECRET ?? "").trim();
   if (!secret || !isSupabaseConfigured()) {
     return NextResponse.json({ error: { code: "WEBHOOK_DISABLED" } }, { status: 404 });
   }

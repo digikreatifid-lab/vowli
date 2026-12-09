@@ -230,9 +230,16 @@ export async function POST(request: Request) {
         cancelUrl: `${stripeBase}/builder/${encodeURIComponent(req.invitation_id)}?tab=8`,
         locale: invCountry === "my" ? "ms" : invCountry === "ae" ? "ar" : "en",
       });
-    } catch {
+    } catch (e) {
+      // Pesan Stripe (mis. "Invalid API Key provided") aman ditampilkan: tidak memuat kunci lengkap.
+      const detail = e instanceof Error ? e.message.replace(/^STRIPE_(API|NETWORK)_ERROR:/, "").replace(/(sk|rk|pk)_(test|live)_[A-Za-z0-9]+/g, "$1_$2_***") : "";
       return NextResponse.json(
-        { error: { code: "GATEWAY_ERROR", message: "Gagal menghubungi Stripe. Coba lagi sebentar lagi." } },
+        {
+          error: {
+            code: "GATEWAY_ERROR",
+            message: `Gagal menghubungi Stripe${detail ? `: ${detail}` : ""}`.slice(0, 220),
+          },
+        },
         { status: 502 },
       );
     }

@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 
 /** Stripe dipanggil lewat REST (tanpa paket npm) supaya tidak menambah dependensi di server cPanel. */
 export function isStripeConfigured(): boolean {
-  const k = process.env.STRIPE_SECRET_KEY ?? "";
+  const k = (process.env.STRIPE_SECRET_KEY ?? "").trim();
   return k.startsWith("sk_") || k.startsWith("rk_");
 }
 
@@ -21,7 +21,7 @@ export interface StripeSessionInput {
 export async function createStripeCheckoutSession(
   input: StripeSessionInput,
 ): Promise<{ id: string; url: string; expiresAt: number }> {
-  const secret = process.env.STRIPE_SECRET_KEY;
+  const secret = (process.env.STRIPE_SECRET_KEY ?? "").trim();
   if (!secret) throw new Error("STRIPE_NOT_CONFIGURED");
 
   const form = new URLSearchParams();
@@ -38,7 +38,9 @@ export async function createStripeCheckoutSession(
   form.set("payment_intent_data[metadata][gateway_ref]", input.gatewayRef);
   if (input.locale) form.set("locale", input.locale);
 
-  const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+  let res: Response;
+  try {
+    res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${secret}`,
@@ -47,6 +49,10 @@ export async function createStripeCheckoutSession(
     },
     body: form.toString(),
   });
+  } catch (e) {
+    console.error("[stripe] koneksi ke api.stripe.com gagal:", e);
+    throw new Error(`STRIPE_NETWORK_ERROR:${e instanceof Error ? e.message.slice(0, 120) : "unknown"}`);
+  }
   const json = (await res.json().catch(() => ({}))) as {
     id?: string;
     url?: string;
@@ -54,7 +60,9 @@ export async function createStripeCheckoutSession(
     error?: { message?: string };
   };
   if (!res.ok || !json.id || !json.url) {
-    throw new Error(`STRIPE_API_ERROR:${json.error?.message ?? res.status}`);
+    const msg = `${json.error?.message ?? `HTTP ${res.status}`}`.slice(0, 160);
+    console.error("[stripe] gagal membuat sesi:", res.status, msg);
+    throw new Error(`STRIPE_API_ERROR:${msg}`);
   }
   return { id: json.id, url: json.url, expiresAt: json.expires_at ?? 0 };
 }
