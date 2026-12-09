@@ -6,7 +6,7 @@
  */
 export const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "1135919392492312").trim();
 
-const TRACKED_PREFIXES = ["/en", "/my", "/ae", "/login", "/register", "/lupa-password", "/atur-password", "/mulai", "/dashboard", "/builder", "/checkout", "/reseller"];
+const TRACKED_PREFIXES = ["/en", "/my", "/ae", "/us", "/login", "/register", "/lupa-password", "/atur-password", "/mulai", "/dashboard", "/builder", "/checkout", "/reseller"];
 
 export function isPixelAllowedPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

@@ -1127,7 +1127,8 @@ export function InteractiveLandingClient({
             <p className="mt-4 text-xs text-white/60">Language</p>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {[
-                { href: "/en", label: "English" },
+                { href: "/en", label: "English (UK)" },
+                { href: "/us", label: "English (US)" },
                 { href: "/my", label: "Bahasa Melayu" },
                 { href: "/ae", label: "العربية" },
               ].map((l) => (

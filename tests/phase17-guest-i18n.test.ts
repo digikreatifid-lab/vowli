@@ -105,3 +105,14 @@ describe("demo per negara", () => {
     expect(localizeDemoContent(base, "id")).toBe(base);
   });
 });
+
+describe("profil Amerika", () => {
+  it("draf US: bahasa Inggris, zona waktu EST, tanggal format AS", () => {
+    const c = createStarterInvitationContent({ country: "us" });
+    expect(c.meta.lang).toBe("en");
+    expect(c.timezone).toBe("EST");
+    expect(c.events[0]!.title).toBe("Wedding Ceremony");
+    expect(createGuestI18n("en", "us").fmtDate("2027-02-14")).toBe("Sunday, February 14, 2027");
+    expect(createGuestI18n("en", "uk").fmtDate("2027-02-14")).toContain("14 February 2027");
+  });
+});

@@ -16,7 +16,7 @@ import type { GuestLang } from "@/lib/i18n/guest";
  * hanya tema Lite, Pro, dan Minimalis (tanpa tema adat). Pesanan masuk lewat WhatsApp lalu admin
  * membuatkan undangan lewat "Pesanan Cepat". Harga belum ditampilkan sampai pemilik menetapkannya.
  */
-export type Market = "en" | "my" | "ae";
+export type Market = "en" | "my" | "ae" | "us";
 
 interface Copy {
   lang: GuestLang;
@@ -69,7 +69,7 @@ interface Copy {
   };
 }
 
-const COPY: Readonly<Record<Market, Copy>> = {
+const COPY_BASE: Readonly<Record<"en" | "my" | "ae", Copy>> = {
   en: {
       lang: "en",
       htmlLang: "en-GB",
@@ -235,8 +235,31 @@ const COPY: Readonly<Record<Market, Copy>> = {
   },
 };
 
+const COPY: Readonly<Record<Market, Copy>> = {
+  ...COPY_BASE,
+  us: {
+    ...COPY_BASE.en,
+    htmlLang: "en-US",
+    locale: "en-US",
+    pricingBody: "Simple one-time prices in US dollars. Minimalist themes are included in the Pro package.",
+    faq: COPY_BASE.en.faq.map((f, k) =>
+      k === 0
+        ? { q: f.q, a: "Yes. The labels, buttons, RSVP form and dates are in American English. Text you write yourself stays as you wrote it." }
+        : f,
+    ),
+    waMessage: "Hello Vowli, I would like to order a wedding invitation in English (US).",
+    name: "Olivia", partner: "Ethan",
+    plans: {
+      ...COPY_BASE.en.plans,
+      lite: { ...COPY_BASE.en.plans.lite, price: "$29" },
+      pro: { ...COPY_BASE.en.plans.pro, price: "$49" },
+    },
+  },
+};
+
 const LANG_LINKS = [
-  { href: "/en", label: "EN" },
+  { href: "/en", label: "UK" },
+  { href: "/us", label: "US" },
   { href: "/my", label: "MY" },
   { href: "/ae", label: "AR" },
 ] as const;
@@ -651,7 +674,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-g</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-h</p>
         </div>
       </footer>
     </div>

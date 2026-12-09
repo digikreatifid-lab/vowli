@@ -228,7 +228,7 @@ export function PublicInvitationClient({
   footerBrand,
   lang = "id",
 }: PublicInvitationClientProps) {
-  const gi = createGuestI18n(lang);
+  const gi = createGuestI18n(lang, content.meta.country);
   const [rsvps, setRsvps] = useState<ThemeRsvpEntry[]>(initialRsvps);
   const themeDef = getThemeDefinition(themeId);
   const ThemeComponent = themeDef.Component;
@@ -261,7 +261,7 @@ export function PublicInvitationClient({
   }
 
   return (
-    <GuestLangProvider lang={lang}>
+    <GuestLangProvider lang={lang} country={content.meta.country}>
     <main
       dir="ltr"
       className="min-h-screen flex justify-center lg:justify-between"

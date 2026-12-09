@@ -5,11 +5,11 @@ import { createGuestI18n, type GuestI18n, type GuestLang } from "@/lib/i18n/gues
 
 const Ctx = createContext<GuestI18n>(createGuestI18n("id"));
 
-export function GuestLangProvider({ lang, children }: { lang: GuestLang; children: ReactNode }) {
-  const value = useMemo(() => createGuestI18n(lang), [lang]);
+export function GuestLangProvider({ lang, country, children }: { lang: GuestLang; country?: string; children: ReactNode }) {
+  const value = useMemo(() => createGuestI18n(lang, country), [lang, country]);
   return (
     <Ctx.Provider value={value}>
-      <div lang={lang === "id" ? "id" : lang === "ms" ? "ms-MY" : lang === "ar" ? "ar-AE" : "en-GB"} dir={value.dir} className="contents">
+      <div lang={lang === "id" ? "id" : lang === "ms" ? "ms-MY" : lang === "ar" ? "ar-AE" : country === "us" ? "en-US" : "en-GB"} dir={value.dir} className="contents">
         {children}
       </div>
     </Ctx.Provider>

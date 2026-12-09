@@ -65,6 +65,30 @@ const LOCALES: Record<Exclude<CountryCode, "id">, DemoLocale> = {
       { name: "The Carter Family", message: "Wishing you a lifetime of love and laughter." },
     ],
   },
+  us: {
+    bride: { nick: "Olivia", full: "Olivia Grace Bennett", parents: "Daughter of Mr. Michael & Mrs. Karen Bennett", ig: "@oliviagbennett" },
+    groom: { nick: "Ethan", full: "Ethan Michael Brooks", parents: "Son of Mr. Robert & Mrs. Linda Brooks", ig: "@ethanmbrooks" },
+    venue: "The Magnolia Estate",
+    address: "420 Maple Avenue, Charleston, SC 29401",
+    maps: "https://maps.google.com/?q=Charleston+SC",
+    times: { akad: "4:00 PM - 5:00 PM", resepsi: "6:00 PM - 11:00 PM" },
+    quote: {
+      text: '"How do I love thee? Let me count the ways."',
+      ref: "( Elizabeth Barrett Browning )",
+      religion: "umum",
+    },
+    chapters: [
+      { title: "HOW WE MET", body: "We met at a coffee shop in the fall of 2019, and we have been inseparable ever since." },
+      { title: "THE PROPOSAL", body: "On a quiet evening on the porch, surrounded by family, we said yes to forever." },
+    ],
+    bank: { bank: "CHASE", holder: "Olivia Bennett", number: "Routing 021000021 / Acct 000123456789" },
+    ogDescription: "Sunday, February 14, 2027 · The Magnolia Estate, Charleston.",
+    rsvps: [
+      { name: "The Johnson Family", message: "Congratulations Olivia & Ethan! We can't wait to celebrate with you." },
+      { name: "Dr. Maria Lopez", message: "So happy for you both. See you on the dance floor!" },
+      { name: "College Friends", message: "Wishing you a lifetime of love and laughter." },
+    ],
+  },
   ae: {
     bride: { nick: "ليلى", full: "ليلى محمد الكعبي", parents: "ابنة السيد محمد الكعبي والسيدة مريم الشامسي", ig: "@layla.alk" },
     groom: { nick: "عمر", full: "عمر خالد المنصوري", parents: "ابن السيد خالد المنصوري والسيدة فاطمة النعيمي", ig: "@omar.almansoori" },
@@ -132,6 +156,7 @@ export function localizeDemoContent(
 const COUNTRY_TITLE: Record<Exclude<CountryCode, "id">, (b: string, g: string) => string> = {
   my: (b, g) => `Jemputan Perkahwinan ${b} & ${g}`,
   uk: (b, g) => `Wedding Invitation ${b} & ${g}`,
+  us: (b, g) => `Wedding Invitation ${b} & ${g}`,
   ae: (b, g) => `دعوة زفاف ${b} و${g}`,
 };
 

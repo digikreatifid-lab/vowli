@@ -4,7 +4,7 @@
 // Status komersial (status, tier, expires_at, preview_token) TIDAK disimpan di sini.
 // =============================================================================
 
-export type TimezoneCode = "WIB" | "WITA" | "WIT" | "MYT" | "GMT" | "BST" | "GST";
+export type TimezoneCode = "WIB" | "WITA" | "WIT" | "MYT" | "GMT" | "BST" | "GST" | "EST" | "CST" | "MST" | "PST" | "EDT" | "CDT" | "MDT" | "PDT";
 export type CoupleOrder = "bride_first" | "groom_first";
 export type ReligionCategory = "islam" | "kristen" | "katolik" | "hindu" | "buddha" | "umum";
 export type BgmSource = "preset" | "mp3" | "youtube";
@@ -31,7 +31,7 @@ export interface InvitationMeta {
   /** Bahasa tampilan undangan untuk tamu. Kosong = Indonesia. */
   lang?: "id" | "en" | "ms" | "ar";
   /** Profil negara yang dipakai pelanggan di builder. Kosong = Indonesia. */
-  country?: "id" | "my" | "uk" | "ae";
+  country?: "id" | "my" | "uk" | "ae" | "us";
 }
 
 export interface InvitationBgm {

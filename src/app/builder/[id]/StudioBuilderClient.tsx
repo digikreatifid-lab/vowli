@@ -3747,7 +3747,7 @@ export function StudioBuilderClient({
                 <div className="rounded-[2.5rem] p-2.5 bg-slate-900 shadow-xl border-4 border-slate-800">
                   <div className="relative rounded-[2rem] overflow-hidden h-[min(660px,calc(100dvh-170px))] lg:h-[660px] bg-white">
                     <div className="h-full overflow-y-auto no-scrollbar">
-                      <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
+                      <GuestLangProvider lang={parseGuestLang(content.meta.lang)} country={content.meta.country}>
                       <SelectedThemeComponent
                         content={previewContent}
                         guestName={guestToPreview}
@@ -3786,7 +3786,7 @@ export function StudioBuilderClient({
             </div>
 
             <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white">
-              <GuestLangProvider lang={parseGuestLang(content.meta.lang)}>
+              <GuestLangProvider lang={parseGuestLang(content.meta.lang)} country={content.meta.country}>
               <SelectedThemeComponent
                 content={previewContent}
                 guestName={guestToPreview}

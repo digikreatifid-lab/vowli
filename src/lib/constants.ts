@@ -54,6 +54,7 @@ export const RESERVED_SLUGS = new Set<string>([
   "en",
   "my",
   "uk",
+  "us",
   "ae",
   "admin",
   "api",
@@ -91,6 +92,14 @@ export const TIMEZONE_OFFSETS: Record<TimezoneCode, { label: string; utcOffset: 
   GMT: { label: "GMT Inggris musim dingin (UTC+0)", utcOffset: "+00:00" },
   BST: { label: "BST Inggris musim panas (UTC+1)", utcOffset: "+01:00" },
   GST: { label: "GST UEA (UTC+4)", utcOffset: "+04:00" },
+  EST: { label: "EST AS Timur, musim dingin (UTC-5)", utcOffset: "-05:00" },
+  CST: { label: "CST AS Tengah, musim dingin (UTC-6)", utcOffset: "-06:00" },
+  MST: { label: "MST AS Pegunungan, musim dingin (UTC-7)", utcOffset: "-07:00" },
+  PST: { label: "PST AS Barat, musim dingin (UTC-8)", utcOffset: "-08:00" },
+  EDT: { label: "EDT AS Timur, musim panas (UTC-4)", utcOffset: "-04:00" },
+  CDT: { label: "CDT AS Tengah, musim panas (UTC-5)", utcOffset: "-05:00" },
+  MDT: { label: "MDT AS Pegunungan, musim panas (UTC-6)", utcOffset: "-06:00" },
+  PDT: { label: "PDT AS Barat, musim panas (UTC-7)", utcOffset: "-07:00" },
 };
 
 export const BGM_PRESETS: ReadonlyArray<{ id: BgmPresetId; label: string; path: string }> = [

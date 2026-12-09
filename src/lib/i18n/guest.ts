@@ -164,7 +164,7 @@ export interface GuestI18n {
   tUser: (text: string) => string;
 }
 
-export function createGuestI18n(lang: GuestLang): GuestI18n {
+export function createGuestI18n(lang: GuestLang, country?: string): GuestI18n {
   const t = (text: string, vars?: Record<string, string>) => {
     const hit = lang === "id" ? undefined : lang === "ar" ? AR[text] : D[text]?.[lang];
     let out = hit ?? text;
@@ -176,7 +176,7 @@ export function createGuestI18n(lang: GuestLang): GuestI18n {
     if (!m) return isoDate;
     const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
     if (Number.isNaN(d.getTime())) return isoDate;
-    return new Intl.DateTimeFormat(LOCALE[lang], {
+    return new Intl.DateTimeFormat(lang === "en" && country === "us" ? "en-US" : LOCALE[lang], {
       weekday: "long",
       day: "numeric",
       month: "long",
