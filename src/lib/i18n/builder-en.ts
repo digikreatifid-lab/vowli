@@ -283,4 +283,6 @@ export const BUILDER_EN: Record<string, string> = {
   "Gambar PayNow QR (Opsional)": "PayNow QR image (optional)",
   "Maybank / CIMB / DuitNow": "Maybank / CIMB / DuitNow",
   "DBS / OCBC / PayNow (UEN atau nomor HP)": "DBS / OCBC / PayNow (UEN or mobile number)",
+  'Jangan ubah atau hapus teks di dalam kurung kurawal seperti {{nama_tamu}}, {{pasangan}}, {{tanggal}}, dan {{link}}. Bagian itu otomatis diganti dengan nama tamu dan tautan masing-masing saat pesan dikirim.': "Do not change or delete the text inside curly brackets such as {{nama_tamu}}, {{pasangan}}, {{tanggal}} and {{link}}. They are replaced automatically with each guest's name and invitation link when the message is sent.",
+  'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'The message is missing {{nama_tamu}} or {{link}}, so the guest name and invitation link will not be filled in. Tap a greeting style again to restore it.',
 };

@@ -283,4 +283,6 @@ export const BUILDER_AR: Record<string, string> = {
   "Gambar PayNow QR (Opsional)": "صورة PayNow QR (اختياري)",
   "Maybank / CIMB / DuitNow": "Maybank / CIMB / DuitNow",
   "DBS / OCBC / PayNow (UEN atau nomor HP)": "DBS / OCBC / PayNow (UEN أو رقم الجوال)",
+  'Jangan ubah atau hapus teks di dalam kurung kurawal seperti {{nama_tamu}}, {{pasangan}}, {{tanggal}}, dan {{link}}. Bagian itu otomatis diganti dengan nama tamu dan tautan masing-masing saat pesan dikirim.': 'لا تغيّر النص الموجود بين الأقواس المعقوفة ولا تحذفه مثل {{nama_tamu}} و{{pasangan}} و{{tanggal}} و{{link}}. يتم استبدالها تلقائياً باسم كل ضيف ورابط الدعوة عند إرسال الرسالة.',
+  'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'الرسالة لا تتضمن {{nama_tamu}} أو {{link}}، لذلك لن يتم إدراج اسم الضيف ورابط الدعوة. اختر أسلوب التحية مرة أخرى لاستعادتها.',
 };

@@ -3103,6 +3103,17 @@ export function StudioBuilderClient({
                             }
                             className="w-full rounded-control border border-vowli-line bg-vowli-canvas min-h-11 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:bg-white focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           />
+                          {content.wa_template.body.includes("{{nama_tamu}}") && content.wa_template.body.includes("{{link}}") ? (
+                            <p className="text-[11px] leading-snug rounded-control border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2">
+                              <span aria-hidden="true">⚠ </span>
+                              {bt("Jangan ubah atau hapus teks di dalam kurung kurawal seperti {{nama_tamu}}, {{pasangan}}, {{tanggal}}, dan {{link}}. Bagian itu otomatis diganti dengan nama tamu dan tautan masing-masing saat pesan dikirim.")}
+                            </p>
+                          ) : (
+                            <p role="alert" className="text-[11px] leading-snug rounded-control border border-rose-300 bg-rose-50 text-rose-800 px-3 py-2">
+                              <span aria-hidden="true">⚠ </span>
+                              {bt("Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.")}
+                            </p>
+                          )}
 
                           <div className="flex gap-2">
                             <input

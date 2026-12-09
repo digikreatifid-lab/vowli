@@ -283,4 +283,6 @@ export const BUILDER_MS: Record<string, string> = {
   "Gambar PayNow QR (Opsional)": "Imej PayNow QR (pilihan)",
   "Maybank / CIMB / DuitNow": "Maybank / CIMB / DuitNow",
   "DBS / OCBC / PayNow (UEN atau nomor HP)": "DBS / OCBC / PayNow (UEN atau nombor telefon)",
+  'Jangan ubah atau hapus teks di dalam kurung kurawal seperti {{nama_tamu}}, {{pasangan}}, {{tanggal}}, dan {{link}}. Bagian itu otomatis diganti dengan nama tamu dan tautan masing-masing saat pesan dikirim.': 'Jangan ubah atau padam teks di dalam kurungan kerawang seperti {{nama_tamu}}, {{pasangan}}, {{tanggal}} dan {{link}}. Ia diganti secara automatik dengan nama tetamu dan pautan masing-masing apabila mesej dihantar.',
+  'Pesan belum memuat {{nama_tamu}} atau {{link}}, sehingga nama tamu dan tautan undangan tidak akan terisi. Pilih gaya sapaan lagi untuk memulihkannya.': 'Mesej tidak mengandungi {{nama_tamu}} atau {{link}}, jadi nama tetamu dan pautan jemputan tidak akan diisi. Pilih semula gaya sapaan untuk memulihkannya.',
 };
