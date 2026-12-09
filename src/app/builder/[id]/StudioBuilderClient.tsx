@@ -3,6 +3,7 @@
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
 import { isActiveMarket } from "@/lib/markets";
 import { dietaryEnabled } from "@/lib/rsvp/dietary";
+import { quoteBankFor, religionLabelsFor } from "@/lib/quoteBank";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
@@ -22,7 +23,6 @@ import {
   LIFECYCLE_LIMITS,
   MEDIA_LIMITS,
   PRICING,
-  QUOTE_BANK,
   RELIGION_LABELS,
   SECTION_LABELS,
   TIMEZONE_OFFSETS,
@@ -1783,14 +1783,14 @@ export function StudioBuilderClient({
                                   : "font-medium bg-vowli-line/70 text-vowli-ink hover:bg-vowli-line"
                               }`}
                             >
-                              {RELIGION_LABELS[rel]}
+                              {religionLabelsFor(content.meta.country)[rel]}
                             </button>
                           );
                         })}
                       </div>
 
                       <div className="grid grid-cols-1 gap-2 max-h-44 overflow-y-auto pr-1">
-                        {QUOTE_BANK[content.quote.religion].map(
+                        {quoteBankFor(content.meta.country)[content.quote.religion].map(
                           (verse, idx) => (
                             <button
                               key={`${verse.ref}-${idx}`}

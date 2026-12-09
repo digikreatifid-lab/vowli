@@ -114,3 +114,25 @@ describe("dashboard per negara", () => {
     expect(resolveAccountCountry({})).toBe("id");
   });
 });
+
+import { quoteBankFor, swapQuoteForCountry } from "@/lib/quoteBank";
+import { applyCountryProfile } from "@/lib/countryProfiles";
+
+describe("kutipan per negara", () => {
+  it("setiap negara punya kutipan untuk semua kategori agama", () => {
+    for (const c of ["id", "my", "sg"]) {
+      for (const rel of ["islam", "kristen", "katolik", "hindu", "buddha", "umum"] as const) {
+        expect(quoteBankFor(c)[rel].length).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("kutipan bawaan ikut berganti saat negara berganti, kutipan sendiri tidak", () => {
+    const base = createStarterInvitationContent({ theme_id: "moon-navy", bride_nick: "A", groom_nick: "B" });
+    const my = applyCountryProfile(base, "my");
+    expect(my.quote.text).toBe(quoteBankFor("my").islam[0]?.text);
+    const sg = applyCountryProfile(base, "sg");
+    expect(sg.quote.text).toBe(quoteBankFor("sg").islam[0]?.text);
+    const custom = { ...base.quote, text: "Teks sendiri" };
+    expect(swapQuoteForCountry(custom, "my").text).toBe("Teks sendiri");
+  });
+});

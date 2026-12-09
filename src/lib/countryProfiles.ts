@@ -1,3 +1,4 @@
+import { swapQuoteForCountry } from "@/lib/quoteBank";
 import type { InvitationContentJSON, TimezoneCode } from "@/types/invitation";
 
 export type CountryCode = "id" | "my" | "uk" | "ae" | "us" | "sg";
@@ -228,6 +229,7 @@ export function applyCountryProfile(
       label_top: swap(content.cover.label_top, knownDefaults((x) => x.coverLabel).add("THE WEDDING OF"), p.coverLabel),
       button_text: swap(content.cover.button_text, knownDefaults((x) => x.coverButton), p.coverButton),
     },
+    quote: swapQuoteForCountry(content.quote, country),
     closing: {
       ...content.closing,
       text: swap(content.closing.text, knownDefaults((x) => x.closing), p.closing),
