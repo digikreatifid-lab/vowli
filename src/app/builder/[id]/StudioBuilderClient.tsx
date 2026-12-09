@@ -1101,7 +1101,7 @@ export function StudioBuilderClient({
                 }`}
               />
               {status === "active"
-                ? bt("Aktif ({tier})", { tier: tier.toUpperCase() })
+                ? bt("Aktif ({tier})", { tier: (status === "active" ? initialTier : tier).toUpperCase() })
                 : bt("Draft (Preview)")}
             </span>
             <HelpMenu
