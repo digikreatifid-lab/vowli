@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       amountMinor: price.minor,
       productName: `Vowli ${req.item_type === "pro" ? "Pro" : "Lite"} - digital wedding invitation (1 year)`,
       customerEmail: email,
-      successUrl: `${base}/checkout/finish?ref=${encodeURIComponent(ref)}`,
+      successUrl: `${base}/checkout/finish?ref=${encodeURIComponent(ref)}&c=${country}`,
       cancelUrl: `${base}/`,
       locale: country === "my" ? "ms" : country === "ae" ? "ar" : "en",
     });

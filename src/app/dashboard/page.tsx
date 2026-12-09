@@ -5,6 +5,10 @@ import {
   type DashboardHandedOverItem,
   type DashboardSummaryItem,
 } from "@/app/dashboard/DashboardClient";
+import { cookies } from "next/headers";
+import { COUNTRY_COOKIE, resolveAccountCountry } from "@/lib/accountCountry";
+import { authPrefix, makeAuthT } from "@/lib/i18n/auth";
+import { getAdminWhatsappNumber } from "@/lib/payments/mode";
 import { formatCoupleNickTitle } from "@/lib/format";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -14,6 +18,8 @@ import { parseInvitationContent } from "@/lib/validators";
 export const metadata: Metadata = {
   title: "Dashboard Undangan",
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   if (!isSupabaseConfigured()) {
@@ -33,8 +39,9 @@ export default async function DashboardPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const cookieCountry = (await cookies()).get(COUNTRY_COOKIE)?.value ?? null;
   if (!user) {
-    redirect("/login?next=/dashboard");
+    redirect(`${authPrefix(resolveAccountCountry({ cookieCountry }))}/login?next=/dashboard`);
   }
 
   const [{ data: profile }, { data: reseller }, { data: rows }] = await Promise.all([
@@ -52,6 +59,13 @@ export default async function DashboardPage() {
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false }),
   ]);
+
+  const latestContent = rows?.[0] ? parseInvitationContent(rows[0].content_json) : null;
+  const country = resolveAccountCountry({
+    metadataCountry: user.user_metadata?.country,
+    cookieCountry,
+    latestInvitationCountry: latestContent?.meta.country ?? null,
+  });
 
   const summaries: DashboardSummaryItem[] = (rows ?? []).map((row) => {
     const content = parseInvitationContent(row.content_json);
@@ -90,18 +104,20 @@ export default async function DashboardPage() {
 
   // Pengguna baru tanpa undangan langsung dibawa ke editor, bukan dashboard kosong.
   if (summaries.length === 0 && handedOver.length === 0 && (profile?.role ?? "user") === "user") {
-    redirect("/mulai");
+    redirect(country !== "id" ? `/mulai?country=${country}` : "/mulai");
   }
 
   return (
     <DashboardClient
       mode="cloud"
-      userName={profile?.name || user.email || "Pengguna Vowli"}
+      userName={profile?.name || user.email || (country === "id" ? "Pengguna Vowli" : "Vowli")}
       userRole={profile?.role ?? "user"}
       woQuotaBalance={reseller?.quota_balance ?? null}
       initialInvitations={summaries}
       handedOver={handedOver}
       prices={(await getPricingSettings()).prices}
+      country={country}
+      supportWa={getAdminWhatsappNumber()}
     />
   );
 }

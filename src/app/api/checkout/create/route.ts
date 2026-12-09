@@ -226,7 +226,7 @@ export async function POST(request: Request) {
         amountMinor: price.minor,
         productName: `Vowli ${tierName} - digital wedding invitation (1 year)`,
         customerEmail: user.email || "",
-        successUrl: `${stripeBase}/checkout/finish?ref=${encodeURIComponent(stripeRef)}`,
+        successUrl: `${stripeBase}/checkout/finish?ref=${encodeURIComponent(stripeRef)}&c=${invCountry ?? ""}`,
         cancelUrl: `${stripeBase}/builder/${encodeURIComponent(req.invitation_id)}?tab=8`,
         locale: invCountry === "my" ? "ms" : invCountry === "ae" ? "ar" : "en",
       });

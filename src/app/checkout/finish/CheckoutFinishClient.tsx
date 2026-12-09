@@ -11,9 +11,16 @@ function amountLabel(tx: { gross_amount: number; currency?: string }): string {
 }
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import { trackPixelOnce } from "@/lib/analytics/metaPixel";
+import { parseCountry, type CountryCode } from "@/lib/countryProfiles";
+import { makeDashT } from "@/lib/i18n/dashboard";
+import { authPrefix } from "@/lib/i18n/auth";
+
+const CURRENCY_COUNTRY: Record<string, CountryCode> = { myr: "my", sgd: "sg", gbp: "uk", usd: "us", aed: "ae" };
 
 interface CheckoutFinishClientProps {
   gatewayRef: string | null;
+  /** Negara dari tautan sukses (?c=); dipakai sebelum data transaksi terbaca. */
+  country?: string;
 }
 
 interface PolledTransaction {
@@ -26,9 +33,13 @@ interface PolledTransaction {
   status: "pending" | "paid" | "failed" | "expired" | "refunded";
 }
 
-export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) {
+export function CheckoutFinishClient({ gatewayRef, country: countryProp }: CheckoutFinishClientProps) {
   const [tx, setTx] = useState<PolledTransaction | null>(null);
   const [loading, setLoading] = useState(Boolean(gatewayRef));
+  const country: CountryCode = tx?.currency && tx.currency.toLowerCase() !== "idr" ? (CURRENCY_COUNTRY[tx.currency.toLowerCase()] ?? "us") : parseCountry(countryProp);
+  const t = makeDashT(country);
+  const intl = country !== "id";
+  const prefix = authPrefix(country);
 
   useEffect(() => {
     if (tx?.status === "paid") {
@@ -86,27 +97,28 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
     <main className="min-h-screen bg-[#F4F6F9] flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-xs">
         <div className="text-[11px] font-mono-tabular text-slate-400">
-          {gatewayRef || "STATUS PEMBAYARAN"}
+          {gatewayRef || t("STATUS PEMBAYARAN")}
         </div>
 
         {loading && !tx ? (
           <>
-            <h1 className="text-lg font-bold text-slate-900">Memeriksa Konfirmasi Pembayaran...</h1>
+            <h1 className="text-lg font-bold text-slate-900">{t("Memeriksa Konfirmasi Pembayaran...")}</h1>
             <p className="text-xs text-slate-500">
-              Menunggu notifikasi webhook otomatis dari penyedia QRIS / Virtual Account.
+              {intl ? t("Menunggu konfirmasi otomatis dari penyedia pembayaran kartu.") : "Menunggu notifikasi webhook otomatis dari penyedia QRIS / Virtual Account."}
             </p>
           </>
         ) : tx?.status === "paid" ? (
           <>
             <span className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-              Pembayaran Terverifikasi
+              {t("Pembayaran Terverifikasi")}
             </span>
             <h1 className="text-xl font-bold text-slate-900">
-              Paket Aktif · {amountLabel(tx)}
+              {t("Paket Aktif · {amount}", { amount: amountLabel(tx) })}
             </h1>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Undangan atau saldo kuota WO Anda telah diaktifkan secara otomatis. Generator Pesan
-              WhatsApp dan Buku Tamu kini terbuka penuh.
+              {intl
+                ? t("Undangan Anda telah diaktifkan secara otomatis. Generator pesan WhatsApp dan Buku Tamu kini terbuka penuh.")
+                : "Undangan atau saldo kuota WO Anda telah diaktifkan secara otomatis. Generator Pesan WhatsApp dan Buku Tamu kini terbuka penuh."}
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-2.5">
               {tx.invitation_id ? (
@@ -114,7 +126,7 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
                   href={`/builder/${encodeURIComponent(tx.invitation_id)}?tab=8`}
                   className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
                 >
-                  Mulai Sebar WA (Tab 8)
+                  {intl ? t("Mulai Sebar WA") : "Mulai Sebar WA (Tab 8)"}
                 </Link>
               ) : (
                 <Link
@@ -128,7 +140,7 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
                 href="/dashboard"
                 className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
               >
-                Dashboard
+                {t("Dashboard")}
               </Link>
             </div>
           </>
@@ -136,18 +148,20 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
           <>
             <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
               {tx?.status === "expired"
-                ? "Invoice Kedaluwarsa"
+                ? t("Invoice Kedaluwarsa")
                 : isManualPaymentMode()
                   ? "Menunggu Konfirmasi Admin"
-                  : "Menunggu Pembayaran"}
+                  : t("Menunggu Pembayaran")}
             </span>
             <h1 className="text-lg font-bold text-slate-900">
-              {tx ? `Total Tagihan ${amountLabel(tx)}` : "Menunggu Penyelesaian QRIS"}
+              {tx ? t("Total Tagihan {amount}", { amount: amountLabel(tx) }) : intl ? t("Menunggu Pembayaran") : "Menunggu Penyelesaian QRIS"}
             </h1>
             <p className="text-xs text-slate-600 leading-relaxed">
               {isManualPaymentMode()
                 ? "Admin akan memeriksa bukti pembayaran yang Anda kirim lewat WhatsApp. Undangan aktif setelah dikonfirmasi, biasanya dalam beberapa jam pada jam kerja."
-                : "Begitu pembayaran QRIS atau Virtual Account berhasil, sistem mengaktifkan undangan secara otomatis dalam hitungan detik."}
+                : intl
+                  ? t("Begitu pembayaran berhasil, sistem mengaktifkan undangan secara otomatis dalam hitungan detik.")
+                  : "Begitu pembayaran QRIS atau Virtual Account berhasil, sistem mengaktifkan undangan secara otomatis dalam hitungan detik."}
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-2.5">
               {isManualPaymentMode() && gatewayRef && tx?.status !== "expired" && (
@@ -162,7 +176,7 @@ export function CheckoutFinishClient({ gatewayRef }: CheckoutFinishClientProps) 
                 href="/dashboard"
                 className="inline-block px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
               >
-                Kembali ke Dashboard
+                {t("Kembali ke Dashboard")}
               </Link>
             </div>
           </>

@@ -60,6 +60,15 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [resendState, setResendState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
+  /** Menyimpan negara halaman ini supaya dashboard dan logout memakai bahasa yang sama. */
+  function rememberCountry() {
+    try {
+      document.cookie = `vowli_country=${isIntl ? country : "id"}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      /* abaikan */
+    }
+  }
+
   async function handleResend() {
     if (!unconfirmedEmail) return;
     setResendState("sending");
@@ -107,7 +116,11 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
           email: email.trim(),
           password,
           options: {
-            data: { name: name.trim() || (isIntl ? "Vowli" : "Pasangan Vowli"), phone: normalizedPhone ?? "" },
+            data: {
+              name: name.trim() || (isIntl ? "Vowli" : "Pasangan Vowli"),
+              phone: normalizedPhone ?? "",
+              ...(isIntl ? { country } : {}),
+            },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           },
         });
@@ -117,6 +130,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
           return;
         }
 
+        rememberCountry();
         trackPixel("CompleteRegistration", { status: "registered" });
 
         if (data.session) {
@@ -154,6 +168,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
         return;
       }
 
+      rememberCountry();
       router.push(nextPath);
       router.refresh();
     } catch {

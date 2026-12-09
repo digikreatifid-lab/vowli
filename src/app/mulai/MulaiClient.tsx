@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createNewLocalInvitation } from "@/lib/studio/localStore";
+import { makeDashT } from "@/lib/i18n/dashboard";
 
 export function MulaiClient({
   mode,
@@ -21,6 +22,7 @@ export function MulaiClient({
   country?: "id" | "my" | "uk" | "us" | "ae" | "sg";
 }) {
   const router = useRouter();
+  const t = makeDashT(country);
   const started = useRef(false);
   const [failed, setFailed] = useState(false);
 
@@ -62,25 +64,25 @@ export function MulaiClient({
       <div className="text-center space-y-3 max-w-sm">
         {failed ? (
           <>
-            <p className="text-sm font-semibold">Draf undangan belum bisa dibuat.</p>
-            <p className="text-xs text-vowli-muted">Periksa koneksi lalu coba lagi, atau buka dashboard.</p>
+            <p className="text-sm font-semibold">{t("Draf undangan belum bisa dibuat.")}</p>
+            <p className="text-xs text-vowli-muted">{t("Periksa koneksi lalu coba lagi, atau buka dashboard.")}</p>
             <div className="flex gap-2 justify-center">
               <button
                 type="button"
                 onClick={() => window.location.reload()}
                 className="min-h-11 px-4 rounded-control bg-vowli-ink text-white text-sm font-semibold cursor-pointer"
               >
-                Coba lagi
+                {t("Coba lagi")}
               </button>
               <Link href="/dashboard" className="min-h-11 px-4 inline-flex items-center rounded-control border border-vowli-line text-sm font-semibold">
-                Dashboard
+                {t("Dashboard")}
               </Link>
             </div>
           </>
         ) : (
           <>
             <div className="mx-auto h-9 w-9 rounded-full border-2 border-vowli-line border-t-vowli-gold animate-spin" aria-hidden />
-            <p role="status" className="text-sm font-semibold">Menyiapkan undangan Anda…</p>
+            <p role="status" className="text-sm font-semibold">{t("Menyiapkan undangan Anda…")}</p>
           </>
         )}
       </div>

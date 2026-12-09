@@ -101,3 +101,26 @@ describe("pasar aktif", () => {
     expect(isActiveMarket("ae")).toBe(false);
   });
 });
+
+import { makeDashT, dashLangFor, formatDashDate } from "@/lib/i18n/dashboard";
+import { resolveAccountCountry } from "@/lib/accountCountry";
+describe("dashboard per negara", () => {
+  it("bahasa dan terjemah", () => {
+    expect(dashLangFor("my")).toBe("ms");
+    expect(dashLangFor("sg")).toBe("en");
+    expect(dashLangFor("id")).toBe("id");
+    expect(makeDashT("sg")("Keluar")).toBe("Log out");
+    expect(makeDashT("my")("Halo, {name}", { name: "Aina" })).toBe("Helo, Aina");
+    expect(makeDashT("id")("Keluar")).toBe("Keluar");
+    expect(formatDashDate("2027-02-14", "id")).toBeNull();
+    expect(formatDashDate("2027-02-14", "sg")).toContain("2027");
+  });
+  it("negara akun: metadata, cookie, lalu undangan terbaru", () => {
+    expect(resolveAccountCountry({ metadataCountry: "my" })).toBe("my");
+    expect(resolveAccountCountry({ cookieCountry: "sg" })).toBe("sg");
+    expect(resolveAccountCountry({ cookieCountry: "id", latestInvitationCountry: "my" })).toBe("id");
+    expect(resolveAccountCountry({ latestInvitationCountry: "my" })).toBe("my");
+    expect(resolveAccountCountry({ metadataCountry: "ae" })).toBe("id");
+    expect(resolveAccountCountry({})).toBe("id");
+  });
+});

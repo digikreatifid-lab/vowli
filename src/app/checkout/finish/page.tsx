@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 export default async function CheckoutFinishPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string; order_id?: string }>;
+  searchParams: Promise<{ ref?: string; order_id?: string; c?: string }>;
 }) {
   const query = await searchParams;
   const ref = query.ref ?? query.order_id ?? null;
-  return <CheckoutFinishClient gatewayRef={ref} />;
+  return <CheckoutFinishClient gatewayRef={ref} country={query.c} />;
 }
