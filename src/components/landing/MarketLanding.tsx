@@ -1,5 +1,6 @@
 "use client";
 
+import { FeatureCards, type FeatureIcon } from "@/components/landing/FeatureCards";
 import { SocialProofToast } from "@/components/landing/SocialProofToast";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -250,6 +251,8 @@ const BTN_SECONDARY =
   "inline-flex items-center justify-center h-11 px-6 rounded-pill border border-vowli-border bg-white text-vowli-ink text-sm font-semibold hover:border-vowli-ink transition-colors duration-150";
 const BTN_WA =
   "inline-flex items-center justify-center h-11 px-6 rounded-pill bg-[#25D366] text-white text-sm font-bold hover:brightness-95 transition";
+
+const FEATURE_ICONS: FeatureIcon[] = ["link", "book", "calendar", "music", "gift", "clock"];
 
 export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: string }) {
   const c = COPY[market];
@@ -557,13 +560,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
         <section id="fitur" className="bg-white border-y border-vowli-border scroll-mt-20">
           <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
             <h2 className="text-3xl font-bold tracking-tight max-w-xl">{c.featuresTitle}</h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-14 mt-10">
-              {c.features.map((f) => (
-                <li key={f} className="py-5 border-t border-vowli-border text-sm leading-relaxed">
-                  {f}
-                </li>
-              ))}
-            </ul>
+            <FeatureCards items={c.features.map((f, i) => ({ title: f, icon: FEATURE_ICONS[i % FEATURE_ICONS.length]! }))} />
           </div>
         </section>
 
@@ -654,7 +651,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-f</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-g</p>
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { FeatureCards, type FeatureIcon } from "@/components/landing/FeatureCards";
 import { SocialProofToast } from "@/components/landing/SocialProofToast";
 import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
@@ -424,30 +425,36 @@ const STEPS: ReadonlyArray<{ title: string; body: string }> = [
   },
 ];
 
-const FEATURES: ReadonlyArray<{ title: string; body: string }> = [
+const FEATURES: ReadonlyArray<{ title: string; body: string; icon: FeatureIcon }> = [
   {
     title: "Gerbang sampul 3D",
     body: "Tamu membuka undangan seperti membuka amplop. Halus di WhatsApp Android, tanpa tersendat.",
+    icon: "envelope" as const,
   },
   {
     title: "Pesan WhatsApp untuk 200 tamu",
     body: "Tempel daftar nama, pilih gaya bahasa, dan tiap tamu mendapat tautan dengan namanya sendiri.",
+    icon: "chat" as const,
   },
   {
     title: "Buku tamu dan RSVP",
     body: "Ucapan dan jumlah hadir terkumpul di satu tempat, bisa dimoderasi dan diunduh sebagai CSV. Tersedia di paket Pro, Gold, dan tema Minimalist.",
+    icon: "book" as const,
   },
   {
     title: "Amplop digital",
     body: "Nomor rekening, QRIS pribadi, dan alamat kado fisik, dengan tombol salin sekali sentuh.",
+    icon: "gift" as const,
   },
   {
     title: "Musik dari YouTube",
     body: "Tempel tautan lagu pilihan kalian. Tanpa unggah file, tanpa urusan lisensi.",
+    icon: "music" as const,
   },
   {
     title: "Bebas revisi",
     body: "Salah tulis nama atau ganti jam acara? Ubah kapan saja, tamu langsung melihat versi terbaru.",
+    icon: "refresh" as const,
   },
 ];
 
@@ -931,14 +938,7 @@ export function InteractiveLandingClient({
         <section id="fitur" className="bg-white border-y border-vowli-border scroll-mt-20">
           <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
             <h2 className="text-3xl font-bold tracking-tight max-w-xl">Yang Anda dapat setelah undangan aktif</h2>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-14 mt-10">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="py-5 border-t border-vowli-border">
-                  <dt className="text-base font-semibold">{f.title}</dt>
-                  <dd className="text-sm text-vowli-muted leading-relaxed mt-1.5 max-w-md">{f.body}</dd>
-                </div>
-              ))}
-            </dl>
+            <FeatureCards items={FEATURES} />
           </div>
         </section>
 
