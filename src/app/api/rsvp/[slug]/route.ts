@@ -168,5 +168,12 @@ export async function POST(
     );
   }
 
+  // Pilihan makanan disimpan terpisah; bila kolom belum ada (migrasi 41 belum dijalankan) diabaikan.
+  const createdId = (created as { id?: string }).id;
+  if (parsed.data.dietary && createdId) {
+    const { error: dietErr } = await supabase.from("rsvps").update({ dietary: parsed.data.dietary }).eq("id", createdId);
+    if (dietErr) console.warn("[rsvp] dietary tidak tersimpan:", dietErr.message);
+  }
+
   return NextResponse.json({ rsvp: created }, { status: 201 });
 }

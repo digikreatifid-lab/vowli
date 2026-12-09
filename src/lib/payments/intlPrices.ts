@@ -1,20 +1,22 @@
 import type { CountryCode } from "@/lib/countryProfiles";
 import type { InvitationTier } from "@/types/invitation";
 
-export type IntlCurrency = "myr" | "gbp" | "usd" | "aed";
+export type IntlCurrency = "myr" | "gbp" | "usd" | "aed" | "sgd";
 
 /** Harga luar negeri dalam satuan terkecil (sen/penny/cent/fils). Lite dan Pro saja; Minimalist = Pro. */
 export const INTL_PRICES: Record<Exclude<CountryCode, "id">, { currency: IntlCurrency; lite: number; pro: number }> = {
   my: { currency: "myr", lite: 4900, pro: 8900 },
   uk: { currency: "gbp", lite: 2500, pro: 4500 },
   us: { currency: "usd", lite: 2900, pro: 4900 },
+  // Harga SG mengikuti rasio MYR saat ini (RM49/89); sesuaikan bila PRD harga baru disetujui.
+  sg: { currency: "sgd", lite: 1500, pro: 2700 },
   ae: { currency: "aed", lite: 12900, pro: 22900 },
 };
 
-const SYMBOL: Record<IntlCurrency, string> = { myr: "RM", gbp: "£", usd: "$", aed: "AED " };
+const SYMBOL: Record<IntlCurrency, string> = { myr: "RM", gbp: "£", usd: "$", aed: "AED ", sgd: "S$" };
 
 export function isIntlCountry(c: CountryCode | undefined): c is Exclude<CountryCode, "id"> {
-  return c === "my" || c === "uk" || c === "us" || c === "ae";
+  return c === "my" || c === "uk" || c === "us" || c === "ae" || c === "sg";
 }
 
 export function formatIntlAmount(minor: number, currency: IntlCurrency): string {

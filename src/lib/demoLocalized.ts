@@ -65,6 +65,30 @@ const LOCALES: Record<Exclude<CountryCode, "id">, DemoLocale> = {
       { name: "The Carter Family", message: "Wishing you a lifetime of love and laughter." },
     ],
   },
+  sg: {
+    bride: { nick: "Rachel", full: "Rachel Tan Mei Ling", parents: "Daughter of Mr Tan Kok Wei & Mrs Lim Siew Hoon", ig: "@racheltanml" },
+    groom: { nick: "Daniel", full: "Daniel Lim Jun Hao", parents: "Son of Mr Lim Boon Teck & Mrs Chua Mei Fong", ig: "@daniellimjh" },
+    venue: "The Garden Pavilion",
+    address: "1 Marina Gardens Drive, Singapore 018953",
+    maps: "https://maps.google.com/?q=Singapore",
+    times: { akad: "11:00 AM - 12:00 PM", resepsi: "6:30 PM - 10:30 PM" },
+    quote: {
+      text: '"Love does not consist of gazing at each other, but in looking outward together in the same direction."',
+      ref: "( Antoine de Saint-Exupéry )",
+      religion: "umum",
+    },
+    chapters: [
+      { title: "HOW WE MET", body: "We met through mutual friends in 2018 and bonded over late-night supper runs." },
+      { title: "THE PROPOSAL", body: "On a quiet evening by the bay, with the skyline glowing, we said yes to forever." },
+    ],
+    bank: { bank: "DBS", holder: "Rachel Tan", number: "PayNow 9123 4567 / DBS 012-345678-9" },
+    ogDescription: "Saturday, 14 February 2027 · The Garden Pavilion, Singapore.",
+    rsvps: [
+      { name: "Auntie Linda", message: "Congratulations Rachel & Daniel! Wishing you a lifetime of happiness." },
+      { name: "Marcus & Jia Yi", message: "So happy for you both. See you at the banquet!" },
+      { name: "The Tan Family", message: "Blessings and love to you both." },
+    ],
+  },
   us: {
     bride: { nick: "Olivia", full: "Olivia Grace Bennett", parents: "Daughter of Mr. Michael & Mrs. Karen Bennett", ig: "@oliviagbennett" },
     groom: { nick: "Ethan", full: "Ethan Michael Brooks", parents: "Son of Mr. Robert & Mrs. Linda Brooks", ig: "@ethanmbrooks" },
@@ -158,6 +182,7 @@ const COUNTRY_TITLE: Record<Exclude<CountryCode, "id">, (b: string, g: string) =
   uk: (b, g) => `Wedding Invitation ${b} & ${g}`,
   us: (b, g) => `Wedding Invitation ${b} & ${g}`,
   ae: (b, g) => `دعوة زفاف ${b} و${g}`,
+  sg: (b, g) => `Wedding Invitation of ${b} & ${g}`,
 };
 
 export function localizeDemoRsvps(

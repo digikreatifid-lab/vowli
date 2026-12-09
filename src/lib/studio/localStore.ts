@@ -26,6 +26,7 @@ export interface StudioRsvpItem {
   pax: number;
   message: string;
   is_hidden: boolean;
+  dietary?: string | null;
   created_at: string;
 }
 
@@ -213,7 +214,7 @@ export function createNewLocalInvitation(params?: {
   brideNick?: string;
   groomNick?: string;
   themeId?: string;
-  country?: "id" | "my" | "uk" | "us" | "ae";
+  country?: "id" | "my" | "uk" | "us" | "ae" | "sg";
 }): StudioInvitationRecord {
   const list = loadLocalInvitations();
   const nextIndex = list.length + 1;

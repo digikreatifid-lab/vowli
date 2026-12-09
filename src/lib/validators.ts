@@ -129,7 +129,7 @@ export const isoDateSchema = z
   .trim()
   .regex(ISO_DATE_REGEX, "Format tanggal wajib YYYY-MM-DD.");
 
-export const timezoneSchema = z.enum(["WIB", "WITA", "WIT", "MYT", "GMT", "BST", "GST", "EST", "CST", "MST", "PST", "EDT", "CDT", "MDT", "PDT"]);
+export const timezoneSchema = z.enum(["WIB", "WITA", "WIT", "MYT", "SGT", "GMT", "BST", "GST", "EST", "CST", "MST", "PST", "EDT", "CDT", "MDT", "PDT"]);
 export const coupleOrderSchema = z.enum(["bride_first", "groom_first"]);
 export const religionCategorySchema = z.enum([
   "islam",
@@ -160,7 +160,8 @@ export const invitationMetaSchema = z.object({
   og_title: z.string().max(120, "Judul Open Graph maksimal 120 karakter."),
   og_description: z.string().max(240, "Deskripsi Open Graph maksimal 240 karakter."),
   lang: z.enum(["id", "en", "ms", "ar"]).optional(),
-  country: z.enum(["id", "my", "uk", "ae", "us"]).optional(),
+  country: z.enum(["id", "my", "uk", "ae", "us", "sg"]).optional(),
+  rsvp_dietary: z.boolean().optional(),
 });
 
 export const invitationBgmSchema = z.object({
@@ -682,6 +683,11 @@ export const rsvpSubmitSchema = z.object({
     .string()
     .transform(sanitizePlainText)
     .pipe(z.string().min(1, "Ucapan wajib diisi.").max(600, "Ucapan maksimal 600 karakter.")),
+  dietary: z
+    .string()
+    .transform(sanitizePlainText)
+    .pipe(z.string().max(160))
+    .optional(),
 });
 
 export const guestBulkInputSchema = z.object({

@@ -229,6 +229,7 @@ export type Database = {
           pax: number;
           message: string;
           is_hidden: boolean;
+          dietary: string | null;
           ip_hash: string | null;
           created_at: string;
         };
@@ -238,10 +239,12 @@ export type Database = {
           attendance: RsvpAttendance;
           pax?: number;
           message: string;
+          dietary?: string | null;
           ip_hash?: string | null;
         };
         Update: {
           is_hidden?: boolean;
+          dietary?: string | null;
         };
         Relationships: [];
       };

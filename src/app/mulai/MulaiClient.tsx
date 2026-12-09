@@ -18,7 +18,7 @@ export function MulaiClient({
   suffix: string;
   brideNick?: string;
   groomNick?: string;
-  country?: "id" | "my" | "uk" | "us" | "ae";
+  country?: "id" | "my" | "uk" | "us" | "ae" | "sg";
 }) {
   const router = useRouter();
   const started = useRef(false);

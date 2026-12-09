@@ -1,6 +1,7 @@
 "use client";
 
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
+import { dietaryEnabled } from "@/lib/rsvp/dietary";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
@@ -911,13 +912,14 @@ export function StudioBuilderClient({
       window.location.href = `/api/invitations/${encodeURIComponent(invitationId)}/rsvps/export`;
       return;
     }
-    const header = ["Nama", "Status", "Jumlah_Pax", "Ucapan", "Tersembunyi"];
+    const header = ["Nama", "Status", "Jumlah_Pax", "Ucapan", "Tersembunyi", "Pilihan_Makanan"];
     const rows = rsvps.map((r) => [
       r.guest_name,
       r.attendance,
       String(r.pax || 1),
       r.message,
       r.is_hidden ? "Ya" : "Tidak",
+      r.dietary ?? "",
     ]);
 
     const csvText = [header, ...rows]
@@ -1386,6 +1388,21 @@ export function StudioBuilderClient({
                             {bt("Menyesuaikan bahasa, zona waktu, nama acara, tombol, dan teks penutup bawaan dengan negara tujuan. Teks yang sudah Anda ketik sendiri tidak ditimpa.")}
                           </p>
                         </div>
+
+                        <label className="flex items-start gap-2 text-xs text-vowli-ink cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={dietaryEnabled(content)}
+                            onChange={(e) =>
+                              setContent((prev) => ({ ...prev, meta: { ...prev.meta, rsvp_dietary: e.target.checked } }))
+                            }
+                          />
+                          <span>
+                            <span className="font-semibold">{bt("Tanya pilihan makanan di RSVP")}</span>
+                            <span className="block text-vowli-muted">{bt("Tamu memilih halal, vegetarian, atau mengisi alergi. Hasilnya ikut di ekspor CSV.")}</span>
+                          </span>
+                        </label>
 
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
@@ -2817,7 +2834,7 @@ export function StudioBuilderClient({
                                   },
                                 }))
                               }
-                              placeholder={bt("BCA / Mandiri")}
+                              placeholder={content.meta.country === "my" ? bt("Maybank / CIMB / DuitNow") : content.meta.country === "sg" ? bt("DBS / OCBC / PayNow (UEN atau nomor HP)") : bt("BCA / Mandiri")}
                               className="sm:col-span-3 rounded-field border border-vowli-line bg-white px-2.5 py-1.5 text-xs font-bold"
                             />
                             <input
@@ -2947,11 +2964,11 @@ export function StudioBuilderClient({
                       </div>
 
                       {/* QRIS Pribadi (khusus Indonesia) */}
-                      {(content.meta.country ?? "id") === "id" && (
+                      {["id", "my", "sg"].includes(content.meta.country ?? "id") && (
                       <div className="p-3.5 rounded-control bg-vowli-canvas border border-vowli-line space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-vowli-ink">
-                            {bt("Gambar QRIS Pribadi (Opsional)")}
+                            {content.meta.country === "my" ? bt("Gambar DuitNow QR (Opsional)") : content.meta.country === "sg" ? bt("Gambar PayNow QR (Opsional)") : bt("Gambar QRIS Pribadi (Opsional)")}
                           </span>
                           <div className="flex items-center gap-3">
                             {content.gifts.personal_qris.image_url && (
@@ -3685,6 +3702,11 @@ export function StudioBuilderClient({
                                     <p className="text-xs text-vowli-muted mt-0.5">
                                       {r.message}
                                     </p>
+                                    {r.dietary ? (
+                                      <p className="text-xs text-vowli-gold-deep mt-0.5">
+                                        {bt("Makanan")}: {r.dietary}
+                                      </p>
+                                    ) : null}
                                   </div>
 
                                   <div className="flex items-center gap-1.5 shrink-0">

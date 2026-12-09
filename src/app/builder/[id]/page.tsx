@@ -106,7 +106,15 @@ export default async function StudioBuilderPage({
     qr_token: g.qr_token,
   }));
 
+  // Pilihan makanan: dibaca terpisah supaya halaman tetap jalan bila kolomnya belum ada.
+  const dietaryById = new Map<string, string>();
+  if (invitation.status === "active") {
+    const { data: dRows } = await supabase.from("rsvps").select("id, dietary").eq("invitation_id", invitation.id);
+    for (const d of (dRows ?? []) as Array<{ id: string; dietary: string | null }>) if (d.dietary) dietaryById.set(d.id, d.dietary);
+  }
+
   const mappedRsvps: StudioRsvpItem[] = (rsvpRows ?? []).map((r) => ({
+    dietary: dietaryById.get(r.id) ?? null,
     id: r.id,
     guest_name: r.guest_name,
     attendance: r.attendance,

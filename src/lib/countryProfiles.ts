@@ -1,6 +1,6 @@
 import type { InvitationContentJSON, TimezoneCode } from "@/types/invitation";
 
-export type CountryCode = "id" | "my" | "uk" | "ae" | "us";
+export type CountryCode = "id" | "my" | "uk" | "ae" | "us" | "sg";
 
 export interface CountryProfile {
   code: CountryCode;
@@ -113,6 +113,27 @@ export const COUNTRY_PROFILES: Record<CountryCode, CountryProfile> = {
     giftHint: "Registry link, bank details, or a note about gifts.",
     defaultBank: "CHASE",
   },
+  sg: {
+    code: "sg",
+    label: "Singapore",
+    lang: "en",
+    timezone: "SGT",
+    coverButton: "Open Invitation",
+    coverLabel: "THE WEDDING OF",
+    ogTitle: (b, g) => `Wedding Invitation of ${b} & ${g}`,
+    ogDescription: "Together with our families, we invite you to celebrate our wedding day.",
+    closing:
+      "Your presence at our wedding would mean the world to us. We look forward to celebrating with you.",
+    eventTitles: { akad: "Solemnisation", resepsi: "Wedding Banquet", ngunduh: "Tea Ceremony" },
+    sections: { gift: true },
+    thirdEventEnabled: false,
+    parentsPlaceholder: {
+      bride: "Daughter of Mr ... & Mrs ...",
+      groom: "Son of Mr ... & Mrs ...",
+    },
+    giftHint: "PayNow number or UEN, bank details, or a note about angpao and gifts.",
+    defaultBank: "DBS",
+  },
   ae: {
     code: "ae",
     label: "الإمارات (UAE)",
@@ -140,11 +161,12 @@ export const COUNTRY_LIST: CountryProfile[] = [
   COUNTRY_PROFILES.my,
   COUNTRY_PROFILES.uk,
   COUNTRY_PROFILES.us,
+  COUNTRY_PROFILES.sg,
   COUNTRY_PROFILES.ae,
 ];
 
 export function parseCountry(v: unknown): CountryCode {
-  return v === "my" || v === "uk" || v === "us" || v === "ae" ? v : "id";
+  return v === "my" || v === "uk" || v === "us" || v === "ae" || v === "sg" ? v : "id";
 }
 
 /** Semua nilai bawaan dari semua profil (dan bawaan lama), untuk mengenali teks yang belum diubah pelanggan. */

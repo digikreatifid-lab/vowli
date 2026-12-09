@@ -1,5 +1,6 @@
 "use client";
 
+import { DIETARY_CHOICES, buildDietaryValue, dietaryEnabled } from "@/lib/rsvp/dietary";
 import { TIMEZONE_OFFSETS } from "@/lib/constants";
 import { useGuest } from "@/lib/i18n/GuestLangProvider";
 import type { CSSProperties, ReactNode } from "react";
@@ -625,6 +626,8 @@ export function CoutureThemeStage({
   const [rsvpName, setRsvpName] = useState("");
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
+  const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
 
@@ -834,6 +837,7 @@ export function CoutureThemeStage({
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
+        ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
@@ -1866,7 +1870,7 @@ export function CoutureThemeStage({
                         }}
                       >
                         <div className="text-xs font-bold uppercase tracking-[0.16em]">
-                          QRIS Tanda Kasih
+                          {content.meta.country === "my" ? "DuitNow QR" : content.meta.country === "sg" ? "PayNow QR" : "QRIS Tanda Kasih"}
                         </div>
                         <CoutureMediaSlot
                           src={content.gifts.personal_qris.image_url}
@@ -1966,6 +1970,33 @@ export function CoutureThemeStage({
                             ))}
                           </select>
                         </div>
+                        {dietaryEnabled(content) && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <select
+                              value={dietChoice}
+                              onChange={(e) => setDietChoice(e.target.value)}
+                              aria-label={t("Pilihan makanan")}
+                              className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                              style={{ borderColor: spec.rsvpCardBorder }}
+                            >
+                              {DIETARY_CHOICES.map((d) => (
+                                <option key={d} value={d}>
+                                  {t(d)}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              maxLength={80}
+                              value={dietNote}
+                              onChange={(e) => setDietNote(e.target.value)}
+                              placeholder={t("Catatan makanan (opsional)")}
+                              aria-label={t("Catatan makanan (opsional)")}
+                              className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                              style={{ borderColor: spec.rsvpCardBorder }}
+                            />
+                          </div>
+                        )}
                         <textarea
                           rows={3}
                           required

@@ -13,7 +13,7 @@ import {
 } from "@/lib/validators";
 
 const createInvitationSchema = z.object({
-  country: z.enum(["id", "my", "uk", "ae", "us"]).optional(),
+  country: z.enum(["id", "my", "uk", "ae", "us", "sg"]).optional(),
   bride_nick: z.string().trim().min(1).max(50).default("Wulan"),
   groom_nick: z.string().trim().min(1).max(50).default("Brian"),
   theme_id: z.string().trim().min(3).max(60).default(DEFAULT_THEME_ID),

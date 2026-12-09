@@ -276,4 +276,11 @@ export const BUILDER_AR: Record<string, string> = {
   "Menyimpan...": "جارٍ الحفظ...",
   "Memproses...": "جارٍ المعالجة...",
   "Lanjut": "التالي",
+  "Tanya pilihan makanan di RSVP": "اسأل عن اختيار الطعام في تأكيد الحضور",
+  "Tamu memilih halal, vegetarian, atau mengisi alergi. Hasilnya ikut di ekspor CSV.": "يختار الضيف حلال أو نباتي أو يذكر الحساسية. تظهر الإجابات في ملف CSV.",
+  "Makanan": "الطعام",
+  "Gambar DuitNow QR (Opsional)": "صورة DuitNow QR (اختياري)",
+  "Gambar PayNow QR (Opsional)": "صورة PayNow QR (اختياري)",
+  "Maybank / CIMB / DuitNow": "Maybank / CIMB / DuitNow",
+  "DBS / OCBC / PayNow (UEN atau nomor HP)": "DBS / OCBC / PayNow (UEN أو رقم الجوال)",
 };

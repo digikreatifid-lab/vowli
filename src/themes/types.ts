@@ -27,6 +27,7 @@ export interface ThemeRsvpSubmitInput {
   attendance: RsvpAttendance;
   pax: number;
   message: string;
+  dietary?: string;
 }
 
 export interface ThemeRendererProps {

@@ -114,7 +114,7 @@ export async function POST(request: Request) {
   let existingTier: InvitationTier | undefined;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
-  let invCountry: "id" | "my" | "uk" | "us" | "ae" | undefined;
+  let invCountry: "id" | "my" | "uk" | "us" | "ae" | "sg" | undefined;
   let invActiveTier: InvitationTier | null = null;
 
   if (req.invitation_id) {

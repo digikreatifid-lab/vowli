@@ -18,6 +18,22 @@ export interface StripeSessionInput {
   locale?: "en" | "ms" | "ar";
 }
 
+/**
+ * Metode bayar lokal. Hanya dikirim bila STRIPE_LOCAL_METHODS=on (metode harus sudah diaktifkan di
+ * Stripe Dashboard > Settings > Payment methods). Bila mati, Stripe memakai metode otomatis dari dashboard.
+ */
+export function stripeLocalMethods(currency: string): string[] | null {
+  if ((process.env.STRIPE_LOCAL_METHODS ?? "").toLowerCase() !== "on") return null;
+  switch (currency.toLowerCase()) {
+    case "myr":
+      return ["card", "fpx", "grabpay"];
+    case "sgd":
+      return ["card", "paynow", "grabpay"];
+    default:
+      return ["card"];
+  }
+}
+
 export async function createStripeCheckoutSession(
   input: StripeSessionInput,
 ): Promise<{ id: string; url: string; expiresAt: number }> {
@@ -41,6 +57,7 @@ export async function createStripeCheckoutSession(
   form.set("metadata[gateway_ref]", input.gatewayRef);
   form.set("payment_intent_data[metadata][gateway_ref]", input.gatewayRef);
   if (input.locale) form.set("locale", input.locale);
+  stripeLocalMethods(input.currency)?.forEach((m, i) => form.set(`payment_method_types[${i}]`, m));
 
   let res: Response;
   try {

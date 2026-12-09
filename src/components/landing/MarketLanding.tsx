@@ -16,7 +16,7 @@ import type { GuestLang } from "@/lib/i18n/guest";
  * hanya tema Lite, Pro, dan Minimalis (tanpa tema adat). Pesanan masuk lewat WhatsApp lalu admin
  * membuatkan undangan lewat "Pesanan Cepat". Harga belum ditampilkan sampai pemilik menetapkannya.
  */
-export type Market = "en" | "my" | "ae" | "us";
+export type Market = "en" | "my" | "ae" | "us" | "sg";
 
 interface Copy {
   lang: GuestLang;
@@ -255,11 +255,25 @@ const COPY: Readonly<Record<Market, Copy>> = {
       pro: { ...COPY_BASE.en.plans.pro, price: "$49" },
     },
   },
+  sg: {
+    ...COPY_BASE.en,
+    htmlLang: "en-SG",
+    locale: "en-SG",
+    pricingBody: "Simple one-time prices in Singapore dollars. Pay by card or PayNow. Minimalist themes are included in the Pro package.",
+    waMessage: "Hello Vowli, I would like to order a wedding invitation in English (Singapore).",
+    name: "Rachel", partner: "Daniel",
+    plans: {
+      ...COPY_BASE.en.plans,
+      lite: { ...COPY_BASE.en.plans.lite, price: "S$15" },
+      pro: { ...COPY_BASE.en.plans.pro, price: "S$27" },
+    },
+  },
 };
 
 const LANG_LINKS = [
   { href: "/en", label: "UK" },
   { href: "/us", label: "US" },
+  { href: "/sg", label: "SG" },
   { href: "/my", label: "MY" },
   { href: "/ae", label: "AR" },
 ] as const;
@@ -674,7 +688,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-p</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-q</p>
         </div>
       </footer>
     </div>

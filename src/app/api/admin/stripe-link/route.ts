@@ -12,7 +12,7 @@ import { parseInvitationContent } from "@/lib/validators";
 const schema = z.object({
   invitation_id: z.string().uuid(),
   item_type: z.enum(["lite", "pro"]),
-  country: z.enum(["my", "uk", "us", "ae"]).optional(),
+  country: z.enum(["my", "uk", "us", "ae", "sg"]).optional(),
 });
 
 /**

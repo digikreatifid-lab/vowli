@@ -59,23 +59,31 @@ export async function GET(
     );
   }
 
-  const { data: rsvpRows, error } = await supabase
+  let { data: rsvpRows, error } = (await supabase
     .from("rsvps")
-    .select("guest_name, attendance, pax, message, is_hidden, created_at")
+    .select("guest_name, attendance, pax, message, is_hidden, dietary, created_at")
     .eq("invitation_id", inv.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })) as { data: Array<Record<string, unknown>> | null; error: { message: string } | null };
+  if (error) {
+    // Kolom dietary belum ada (migrasi 41 belum dijalankan): ekspor tanpa kolom itu.
+    ({ data: rsvpRows, error } = (await supabase
+      .from("rsvps")
+      .select("guest_name, attendance, pax, message, is_hidden, created_at")
+      .eq("invitation_id", inv.id)
+      .order("created_at", { ascending: false })) as { data: Array<Record<string, unknown>> | null; error: { message: string } | null });
+  }
 
   if (error) {
     return dbErrorResponse({
       code: "DB_ERROR",
       message: "Gagal memuat data. Coba muat ulang halaman.",
-      error: error,
+      error: error as never,
       status: 500,
       context: "api/invitations/[id]/rsvps/export/route.ts DB_ERROR",
     });
   }
 
-  const csv = buildRsvpCsvContent(rsvpRows ?? []);
+  const csv = buildRsvpCsvContent((rsvpRows ?? []) as never);
   return new Response(csv, {
     status: 200,
     headers: {

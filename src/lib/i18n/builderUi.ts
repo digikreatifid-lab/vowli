@@ -8,7 +8,7 @@ let current: BuilderLang = "id";
 
 /** Bahasa antarmuka builder mengikuti negara undangan: UK dan Amerika memakai Inggris. */
 export function builderLangFor(country: string | undefined): BuilderLang {
-  return country === "uk" || country === "us" ? "en" : country === "my" ? "ms" : country === "ae" ? "ar" : "id";
+  return country === "uk" || country === "us" || country === "sg" ? "en" : country === "my" ? "ms" : country === "ae" ? "ar" : "id";
 }
 
 /** Dipanggil di awal render builder; komponen anak membaca bahasa yang sama saat dirender. */
