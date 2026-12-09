@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { normalizeIndonesianPhone } from "@/lib/format";
+import type { CountryCode } from "@/lib/countryProfiles";
+import { PHONE_EXAMPLE, authPrefix, makeAuthT, normalizeIntlPhone } from "@/lib/i18n/auth";
 import { trackPixel } from "@/lib/analytics/metaPixel";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -14,31 +16,37 @@ interface AuthFormProps {
   nextPath?: string;
   /** Tampil di atas form, mis. setelah tautan konfirmasi email dibuka di browser lain. */
   notice?: string | null;
+  /** Halaman negara: bahasa, awalan rute, dan format nomor mengikuti negara. */
+  country?: CountryCode;
 }
 
 /** Pesan error Supabase (bahasa Inggris) diterjemahkan ke kalimat yang dimengerti customer. */
-function translateAuthError(message: string, code?: string): string {
+function translateAuthError(message: string, code: string | undefined, t: (s: string) => string): string {
   const m = `${code ?? ""} ${message}`.toLowerCase();
   if (m.includes("already registered") || m.includes("user_already_exists") || m.includes("already been registered")) {
-    return "Email ini sudah terdaftar. Silakan masuk, atau pakai Lupa password bila lupa.";
+    return t("Email ini sudah terdaftar. Silakan masuk, atau pakai Lupa password bila lupa.");
   }
   if (m.includes("rate limit") || m.includes("over_email_send_rate_limit") || m.includes("too many")) {
-    return "Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit lalu coba lagi.";
+    return t("Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit lalu coba lagi.");
   }
   if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short"))) {
-    return "Password terlalu pendek atau mudah ditebak. Gunakan minimal 8 karakter.";
+    return t("Password terlalu pendek atau mudah ditebak. Gunakan minimal 8 karakter.");
   }
   if (m.includes("invalid") && m.includes("email")) {
-    return "Format email belum benar. Contoh: nama@gmail.com.";
+    return t("Format email belum benar. Contoh: nama@gmail.com.");
   }
   if (m.includes("signup") && m.includes("disabled")) {
-    return "Pendaftaran sedang ditutup sementara. Hubungi admin Vowli lewat WhatsApp.";
+    return t("Pendaftaran sedang ditutup sementara. Hubungi admin Vowli lewat WhatsApp.");
   }
-  return "Pendaftaran belum berhasil. Periksa data Anda lalu coba lagi.";
+  return t("Pendaftaran belum berhasil. Periksa data Anda lalu coba lagi.");
 }
 
-export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, notice }: AuthFormProps) {
-  const nextPath = nextPathProp ?? (mode === "register" ? "/mulai" : "/dashboard");
+export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, notice, country }: AuthFormProps) {
+  const t = makeAuthT(country);
+  const prefix = authPrefix(country);
+  const isIntl = !!country && country !== "id";
+  const nextPath =
+    nextPathProp ?? (mode === "register" ? (isIntl ? `/mulai?country=${country}` : "/mulai") : "/dashboard");
   const [sentToEmail, setSentToEmail] = useState<string | null>(null);
   const router = useRouter();
   const [name, setName] = useState("");
@@ -82,9 +90,10 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
       return;
     }
 
-    const normalizedPhone = mode === "register" ? normalizeIndonesianPhone(phone) : null;
+    const normalizedPhone =
+      mode === "register" ? (isIntl ? normalizeIntlPhone(phone, country!) : normalizeIndonesianPhone(phone)) : null;
     if (mode === "register" && supabaseConfigured && !normalizedPhone) {
-      setErrorMsg("Nomor WhatsApp wajib diisi dengan benar, contoh: 081234567890.");
+      setErrorMsg(t("Nomor WhatsApp wajib diisi dengan benar, contoh: 081234567890.", { example: PHONE_EXAMPLE[country ?? "id"]! }));
       document.getElementById("auth-phone")?.focus();
       return;
     }
@@ -98,13 +107,13 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
           email: email.trim(),
           password,
           options: {
-            data: { name: name.trim() || "Pasangan Vowli", phone: normalizedPhone ?? "" },
+            data: { name: name.trim() || (isIntl ? "Vowli" : "Pasangan Vowli"), phone: normalizedPhone ?? "" },
             emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           },
         });
 
         if (error) {
-          setErrorMsg(translateAuthError(error.message, error.code));
+          setErrorMsg(translateAuthError(error.message, error.code, t));
           return;
         }
 
@@ -118,7 +127,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
 
         setSentToEmail(email.trim());
         setInfoMsg(
-          "Akun berhasil dibuat. Satu langkah lagi: buka email dari Vowli lalu tekan tautan konfirmasi. Anda akan langsung dibawa ke editor undangan.",
+          t("Akun berhasil dibuat. Satu langkah lagi: buka email dari Vowli lalu tekan tautan konfirmasi. Anda akan langsung dibawa ke editor undangan."),
         );
         return;
       }
@@ -133,32 +142,32 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
         if (raw.includes("email_not_confirmed") || raw.includes("not confirmed")) {
           setUnconfirmedEmail(email.trim());
           setErrorMsg(
-            "Email Anda belum dikonfirmasi. Buka email dari Vowli lalu tekan tautan konfirmasi, kemudian masuk lagi di sini.",
+            t("Email Anda belum dikonfirmasi. Buka email dari Vowli lalu tekan tautan konfirmasi, kemudian masuk lagi di sini."),
           );
           return;
         }
         if (raw.includes("rate limit") || raw.includes("too many")) {
-          setErrorMsg("Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.");
+          setErrorMsg(t("Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi."));
           return;
         }
-        setErrorMsg("Email atau password belum sesuai. Lupa password? Tekan tautan Lupa password di atas kolom password.");
+        setErrorMsg(t("Email atau password belum sesuai. Lupa password? Tekan tautan Lupa password di atas kolom password."));
         return;
       }
 
       router.push(nextPath);
       router.refresh();
     } catch {
-      setErrorMsg("Terjadi kendala jaringan. Silakan coba kembali.");
+      setErrorMsg(t("Terjadi kendala jaringan. Silakan coba kembali."));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+    <div dir={country === "ae" ? "rtl" : "ltr"} className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
       <div className="space-y-1.5">
         <Link
-          href="/"
+          href={prefix || "/"}
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
         >
           <span className="w-6 h-6 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center font-bold">
@@ -167,12 +176,12 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
           <span>Vowli Studio</span>
         </Link>
         <h1 className="text-xl font-bold tracking-tight text-slate-900 pt-2">
-          {mode === "login" ? "Masuk ke Dashboard Undangan" : "Buat Akun Pengantin / WO"}
+          {mode === "login" ? t("Masuk ke Dashboard Undangan") : t("Buat Akun Pengantin / WO")}
         </h1>
         <p className="text-xs text-slate-500 leading-relaxed">
           {mode === "login"
-            ? "Lanjutkan menyunting draf, memantau RSVP tamu, atau memperpanjang masa aktif."
-            : "Gratis membuat dan melihat hasilnya. Bayar hanya saat undangan siap disebar."}
+            ? t("Lanjutkan menyunting draf, memantau RSVP tamu, atau memperpanjang masa aktif.")
+            : t("Gratis membuat dan melihat hasilnya. Bayar hanya saat undangan siap disebar.")}
         </p>
       </div>
 
@@ -216,7 +225,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
                   rel="noopener noreferrer"
                   className="flex w-full min-h-11 items-center justify-center rounded-xl bg-rose-700 text-white text-xs font-bold"
                 >
-                  Buka Gmail
+                  {t("Buka Gmail")}
                 </a>
               )}
               <button
@@ -226,15 +235,15 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
                 className="flex w-full min-h-11 items-center justify-center rounded-xl border border-rose-300 bg-white text-rose-800 text-xs font-bold disabled:opacity-60 cursor-pointer"
               >
                 {resendState === "sending"
-                  ? "Mengirim..."
+                  ? t("Mengirim...")
                   : resendState === "sent"
-                    ? "Email konfirmasi sudah dikirim ulang"
-                    : "Kirim ulang email konfirmasi"}
+                    ? t("Email konfirmasi sudah dikirim ulang")
+                    : t("Kirim ulang email konfirmasi")}
               </button>
               {resendState === "failed" && (
-                <p className="text-[11px]">Belum bisa mengirim ulang. Tunggu beberapa menit lalu coba lagi.</p>
+                <p className="text-[11px]">{t("Belum bisa mengirim ulang. Tunggu beberapa menit lalu coba lagi.")}</p>
               )}
-              <p className="text-[11px] font-normal">Tidak ada di kotak masuk? Cek folder Spam atau Promosi.</p>
+              <p className="text-[11px] font-normal">{t("Tidak ada di kotak masuk? Cek folder Spam atau Promosi.")}</p>
             </div>
           )}
         </div>
@@ -253,12 +262,12 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
               rel="noopener noreferrer"
               className="mt-2.5 flex w-full min-h-11 items-center justify-center rounded-xl bg-emerald-700 text-white text-xs font-bold"
             >
-              Buka Gmail
+              {t("Buka Gmail")}
             </a>
           )}
           {sentToEmail && (
             <p className="mt-2 text-[11px] text-emerald-900/80">
-              Tidak ada di kotak masuk? Cek folder Spam atau Promosi.
+              {t("Tidak ada di kotak masuk? Cek folder Spam atau Promosi.")}
             </p>
           )}
         </div>
@@ -268,7 +277,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
         {mode === "register" && (
           <div>
             <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-700 mb-1">
-              Nama Anda / Nama Brand WO
+              {t("Nama Anda / Nama Brand WO")}
             </label>
             <input
               id="auth-name"
@@ -276,7 +285,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
               required={supabaseConfigured}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Wulan & Brian / Aurelia WO"
+              placeholder={t("Contoh: Wulan & Brian / Aurelia WO")}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
             />
           </div>
@@ -285,7 +294,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
         {mode === "register" && (
           <div>
             <label htmlFor="auth-phone" className="block text-xs font-semibold text-slate-700 mb-1">
-              No. WhatsApp <span className="font-normal text-slate-500">(untuk bantuan membuat undangan)</span>
+              {t("No. WhatsApp")} <span className="font-normal text-slate-500">{t("(untuk bantuan membuat undangan)")}</span>
             </label>
             <input
               id="auth-phone"
@@ -295,7 +304,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="08xxxxxxxxxx"
+              placeholder={PHONE_EXAMPLE[country ?? "id"]}
               className="w-full min-h-11 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
             />
           </div>
@@ -303,7 +312,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
 
         <div>
           <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 mb-1">
-            Alamat Email
+            {t("Alamat Email")}
           </label>
           <input
             id="auth-email"
@@ -311,7 +320,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
             required={supabaseConfigured}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@email.com"
+            placeholder={t("nama@email.com")}
             className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"
           />
         </div>
@@ -319,11 +328,11 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
         <div>
           <div className="flex items-center justify-between mb-1">
             <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700">
-              Kata Sandi
+              {t("Kata Sandi")}
             </label>
             {mode === "login" && (
-              <Link href="/lupa-password" className="text-xs font-semibold text-slate-600 underline hover:text-slate-900">
-                Lupa password?
+              <Link href={`/lupa-password${country && country !== "id" ? `?c=${country}` : ""}`} className="text-xs font-semibold text-slate-600 underline hover:text-slate-900">
+                {t("Lupa password?")}
               </Link>
             )}
           </div>
@@ -335,14 +344,14 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
               minLength={mode === "register" ? 8 : 6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "register" ? "Minimal 8 karakter" : "Password Anda"}
+              placeholder={mode === "register" ? t("Minimal 8 karakter") : t("Password Anda")}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               className="w-full min-h-11 rounded-xl border border-slate-200 pl-3.5 pr-12 py-2.5 text-sm focus:outline-none focus:border-slate-900"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+              aria-label={showPassword ? t("Sembunyikan kata sandi") : t("Lihat kata sandi")}
               aria-pressed={showPassword}
               className="absolute right-0 top-0 h-full w-11 grid place-items-center text-slate-500 hover:text-slate-900 rounded-r-xl cursor-pointer"
             >
@@ -357,32 +366,32 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
           className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
         >
           {loading
-            ? "Memproses..."
+            ? t("Memproses...")
             : mode === "login"
-              ? "Masuk ke Studio"
-              : "Daftar & Mulai Buat Undangan"}
+              ? t("Masuk ke Studio")
+              : t("Daftar & Mulai Buat Undangan")}
         </button>
       </form>
 
       <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
         {mode === "login" ? (
           <>
-            Belum punya akun?{" "}
+            {t("Belum punya akun?")}{" "}
             <Link
-              href={nextPathProp ? `/register?next=${encodeURIComponent(nextPathProp)}` : "/register"}
+              href={nextPathProp ? `${prefix}/register?next=${encodeURIComponent(nextPathProp)}` : `${prefix}/register`}
               className="font-semibold text-slate-900 underline"
             >
-              Daftar gratis
+              {t("Daftar gratis")}
             </Link>
           </>
         ) : (
           <>
-            Sudah punya akun?{" "}
+            {t("Sudah punya akun?")}{" "}
             <Link
-              href={`/login?next=${encodeURIComponent(nextPath)}`}
+              href={`${prefix}/login?next=${encodeURIComponent(nextPath)}`}
               className="font-semibold text-slate-900 underline"
             >
-              Masuk di sini
+              {t("Masuk di sini")}
             </Link>
           </>
         )}

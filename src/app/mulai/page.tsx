@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { THEME_REGISTRY } from "@/themes/registry";
 import { parseCountry } from "@/lib/countryProfiles";
+import { authPrefix } from "@/lib/i18n/auth";
 
 export const metadata: Metadata = {
   title: "Mulai Buat Undangan",
@@ -48,7 +49,7 @@ export default async function MulaiPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(`/register?next=${encodeURIComponent(self)}`);
+    redirect(`${authPrefix(country)}/register?next=${encodeURIComponent(self)}`);
   }
 
   const { data: draftRows } = await supabase

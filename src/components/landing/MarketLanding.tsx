@@ -393,6 +393,12 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
                 </Link>
               ))}
             </div>
+            <Link
+              href={`/${market}/login`}
+              className="hidden sm:inline-flex h-10 px-4 items-center rounded-pill border border-vowli-border bg-white text-sm font-semibold text-vowli-ink hover:border-vowli-ink"
+            >
+              {market === "my" ? "Log masuk" : market === "ae" ? "دخول" : "Log in"}
+            </Link>
             {waHref() && (
               <a href={waHref()!} className={`${BTN_WA} !h-10 !px-4`}>
                 WhatsApp
@@ -688,7 +694,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-q</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-r</p>
         </div>
       </footer>
     </div>

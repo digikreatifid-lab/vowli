@@ -65,3 +65,27 @@ describe("MY/SG tambahan", () => {
     expect(intlPriceFor("sg", "pro")).toEqual({ currency: "sgd", minor: 2700 });
   });
 });
+
+import { makeAuthT, normalizeIntlPhone, authPrefix, authLangFor } from "@/lib/i18n/auth";
+
+describe("auth per negara", () => {
+  it("bahasa, awalan, dan terjemah", () => {
+    expect(authLangFor("my")).toBe("ms");
+    expect(authLangFor("ae")).toBe("ar");
+    expect(authLangFor("sg")).toBe("en");
+    expect(authPrefix("uk")).toBe("/en");
+    expect(authPrefix("id")).toBe("");
+    expect(makeAuthT("uk")("Masuk di sini")).toBe("Log in here");
+    expect(makeAuthT("id")("Masuk di sini")).toBe("Masuk di sini");
+    expect(makeAuthT("my")("Nomor WhatsApp wajib diisi dengan benar, contoh: 081234567890.", { example: "012" })).toContain("012");
+    expect(makeAuthT("us")("teks tak dikenal")).toBe("teks tak dikenal");
+  });
+  it("format nomor WhatsApp internasional", () => {
+    expect(normalizeIntlPhone("012-345 6789", "my")).toBe("60123456789");
+    expect(normalizeIntlPhone("9123 4567", "sg")).toBe("6591234567");
+    expect(normalizeIntlPhone("+44 7123 456789", "uk")).toBe("447123456789");
+    expect(normalizeIntlPhone("202-555-0123", "us")).toBe("12025550123");
+    expect(normalizeIntlPhone("050 123 4567", "ae")).toBe("971501234567");
+    expect(normalizeIntlPhone("12", "my")).toBeNull();
+  });
+});
