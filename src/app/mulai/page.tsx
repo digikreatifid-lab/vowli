@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { THEME_REGISTRY } from "@/themes/registry";
 import { parseCountry } from "@/lib/countryProfiles";
 import { authPrefix } from "@/lib/i18n/auth";
+import { isActiveMarket } from "@/lib/markets";
 
 export const metadata: Metadata = {
   title: "Mulai Buat Undangan",
@@ -29,7 +30,7 @@ export default async function MulaiPage({
   const theme = params.theme && THEME_REGISTRY[params.theme] ? params.theme : undefined;
   const voucher = params.voucher?.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40) || undefined;
   const parsedCountry = params.country ? parseCountry(params.country) : undefined;
-  const country = parsedCountry && parsedCountry !== "id" ? parsedCountry : undefined;
+  const country = parsedCountry && parsedCountry !== "id" && isActiveMarket(parsedCountry) ? parsedCountry : undefined;
   const qs = new URLSearchParams();
   if (country) qs.set("country", country);
   if (theme) qs.set("theme", theme);

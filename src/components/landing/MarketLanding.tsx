@@ -271,11 +271,9 @@ const COPY: Readonly<Record<Market, Copy>> = {
 };
 
 const LANG_LINKS = [
-  { href: "/en", label: "UK" },
-  { href: "/us", label: "US" },
+  { href: "/", label: "ID" },
   { href: "/sg", label: "SG" },
   { href: "/my", label: "MY" },
-  { href: "/ae", label: "AR" },
 ] as const;
 
 const FEATURED = ["jardin-ivoire", "lumiere-royale", "amethyst-dusk", "borealis-vow", "noir-and-petal", "sable-and-sand"];
@@ -694,7 +692,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-r</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-s</p>
         </div>
       </footer>
     </div>

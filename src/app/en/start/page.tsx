@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isActiveMarket } from "@/lib/markets";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,7 @@ export default async function StartPage({
 }: {
   searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string }>;
 }) {
+  if (!isActiveMarket("uk")) notFound();
   const sp = await searchParams;
   const qs = new URLSearchParams({ country: "uk" });
   for (const k of ["theme", "voucher", "w", "p"] as const) if (sp[k]) qs.set(k, sp[k]!);

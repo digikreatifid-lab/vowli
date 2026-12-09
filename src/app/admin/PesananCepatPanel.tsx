@@ -35,9 +35,6 @@ interface QuickOrder {
 
 const CARD_COUNTRIES = [
   { id: "my", label: "Malaysia (RM)" },
-  { id: "uk", label: "UK (£)" },
-  { id: "us", label: "Amerika ($)" },
-  { id: "ae", label: "UEA (AED)" },
   { id: "sg", label: "Singapura (S$)" },
 ] as const;
 

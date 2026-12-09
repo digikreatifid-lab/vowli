@@ -6,9 +6,6 @@ import { useEffect, useState } from "react";
 const TARGETS: Record<string, { href: string; text: string; cta: string }> = {
   MY: { href: "/my", text: "Anda di Malaysia? Lihat Vowli untuk Malaysia (Bahasa Melayu, harga RM).", cta: "Buka" },
   SG: { href: "/sg", text: "Visiting from Singapore? See Vowli for Singapore (English, S$ pricing).", cta: "Open" },
-  AE: { href: "/ae", text: "هل تزور من الإمارات؟ شاهد Vowli للإمارات (بالعربية وبالدرهم).", cta: "افتح" },
-  GB: { href: "/en", text: "Visiting from the UK? See Vowli in English with £ pricing.", cta: "Open" },
-  US: { href: "/us", text: "Visiting from the US? See Vowli in English with $ pricing.", cta: "Open" },
 };
 
 const KEY = "vowli_region_suggest_dismissed";

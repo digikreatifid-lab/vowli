@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isActiveMarket } from "@/lib/markets";
 import { getAdminWhatsappNumber } from "@/lib/payments/mode";
 import { MarketLanding } from "@/components/landing/MarketLanding";
 
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  if (!isActiveMarket("ae")) notFound();
   const whatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_AE ?? "").replace(/[^0-9]/g, "") || getAdminWhatsappNumber();
   return <MarketLanding market="ae" whatsapp={whatsapp} />;
 }

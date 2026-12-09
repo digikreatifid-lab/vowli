@@ -3,6 +3,8 @@ import type { CountryCode } from "@/lib/countryProfiles";
 import { safeNextPath } from "@/lib/http/safeNextPath";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { makeAuthT } from "@/lib/i18n/auth";
+import { notFound } from "next/navigation";
+import { isActiveMarket } from "@/lib/markets";
 
 export interface CountryAuthParams {
   next?: string;
@@ -19,6 +21,7 @@ export async function CountryAuthPage({
   mode: "login" | "register";
   searchParams: Promise<CountryAuthParams>;
 }) {
+  if (!isActiveMarket(country)) notFound();
   const params = await searchParams;
   const t = makeAuthT(country);
   const next = params.next ? safeNextPath(params.next, mode === "register" ? `/mulai?country=${country}` : "/dashboard") : undefined;

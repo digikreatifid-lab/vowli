@@ -89,3 +89,15 @@ describe("auth per negara", () => {
     expect(normalizeIntlPhone("12", "my")).toBeNull();
   });
 });
+
+import { isActiveMarket } from "@/lib/markets";
+describe("pasar aktif", () => {
+  it("hanya ID, MY, SG yang dibuka", () => {
+    expect(isActiveMarket("my")).toBe(true);
+    expect(isActiveMarket("sg")).toBe(true);
+    expect(isActiveMarket("id")).toBe(true);
+    expect(isActiveMarket("uk")).toBe(false);
+    expect(isActiveMarket("us")).toBe(false);
+    expect(isActiveMarket("ae")).toBe(false);
+  });
+});

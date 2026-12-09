@@ -1,6 +1,7 @@
 "use client";
 
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
+import { isActiveMarket } from "@/lib/markets";
 import { dietaryEnabled } from "@/lib/rsvp/dietary";
 import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
@@ -1378,7 +1379,7 @@ export function StudioBuilderClient({
                             }
                             className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           >
-                            {COUNTRY_LIST.map((c) => (
+                            {COUNTRY_LIST.filter((c) => isActiveMarket(c.code) || c.code === content.meta.country).map((c) => (
                               <option key={c.code} value={c.code}>
                                 {c.label}
                               </option>
@@ -1418,7 +1419,7 @@ export function StudioBuilderClient({
                             }
                             className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
                           >
-                            {GUEST_LANGS.map((l) => (
+                            {GUEST_LANGS.filter((l) => l.id !== "ar" || content.meta.lang === "ar").map((l) => (
                               <option key={l.id} value={l.id}>
                                 {l.label}
                               </option>
