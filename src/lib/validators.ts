@@ -1,3 +1,4 @@
+import { applyCountryProfile, type CountryCode } from "@/lib/countryProfiles";
 import { z } from "zod";
 import {
   DEFAULT_THEME_ID,
@@ -159,6 +160,7 @@ export const invitationMetaSchema = z.object({
   og_title: z.string().max(120, "Judul Open Graph maksimal 120 karakter."),
   og_description: z.string().max(240, "Deskripsi Open Graph maksimal 240 karakter."),
   lang: z.enum(["id", "en", "ms", "ar"]).optional(),
+  country: z.enum(["id", "my", "uk", "ae"]).optional(),
 });
 
 export const invitationBgmSchema = z.object({
@@ -510,6 +512,7 @@ export function createStarterInvitationContent(params?: {
   theme_id?: string;
   bride_nick?: string;
   groom_nick?: string;
+  country?: CountryCode;
 }): InvitationContentJSON {
   const c = createDefaultInvitationContent({ theme_id: params?.theme_id });
   const bride = params?.bride_nick?.trim() || "Wulan";
@@ -532,6 +535,9 @@ export function createStarterInvitationContent(params?: {
     physical_kado: { enabled: false, name: "", address: "" },
     personal_qris: { enabled: false, image_url: null },
   };
+  if (params?.country && params.country !== "id") {
+    return applyCountryProfile(c, params.country);
+  }
   return c;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
 import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { trackPixel } from "@/lib/analytics/metaPixel";
@@ -1352,6 +1353,28 @@ export function StudioBuilderClient({
 
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
+                            Negara / adat undangan
+                          </label>
+                          <select
+                            value={content.meta.country ?? "id"}
+                            onChange={(e) =>
+                              setContent((prev) => applyCountryProfile(prev, parseCountry(e.target.value)))
+                            }
+                            className="w-full rounded-control border border-vowli-line bg-white min-h-11 px-3 py-2 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
+                          >
+                            {COUNTRY_LIST.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.label}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-xs text-vowli-muted mt-1">
+                            Menyesuaikan bahasa, zona waktu, nama acara, tombol, dan teks penutup bawaan dengan negara tujuan. Teks yang sudah Anda ketik sendiri tidak ditimpa.
+                          </p>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             Bahasa undangan
                           </label>
                           <select
@@ -1993,7 +2016,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="Putri dari Bapak ... & Ibu ..."
+                            placeholder={COUNTRY_PROFILES[content.meta.country ?? "id"].parentsPlaceholder.bride}
                             className="sm:col-span-2 rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <div className="sm:col-span-2 flex items-center gap-2">
@@ -2103,7 +2126,7 @@ export function StudioBuilderClient({
                                 },
                               }))
                             }
-                            placeholder="Putra dari Bapak ... & Ibu ..."
+                            placeholder={COUNTRY_PROFILES[content.meta.country ?? "id"].parentsPlaceholder.groom}
                             className="sm:col-span-2 rounded-field border border-vowli-line bg-white px-3 py-2 text-xs"
                           />
                           <div className="sm:col-span-2 flex items-center gap-2">

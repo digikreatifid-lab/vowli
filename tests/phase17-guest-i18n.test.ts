@@ -55,3 +55,31 @@ describe("bentuk foto kutipan", () => {
     expect(parseInvitationContent(c).quote.photo_shape).toBeUndefined();
   });
 });
+
+import { applyCountryProfile, COUNTRY_PROFILES } from "@/lib/countryProfiles";
+import { createStarterInvitationContent } from "@/lib/validators";
+
+describe("profil negara", () => {
+  it("draf baru Malaysia memakai bahasa, zona waktu, dan nama acara setempat", () => {
+    const c = createStarterInvitationContent({ country: "my", bride_nick: "Aina", groom_nick: "Hafiz" });
+    expect(c.meta.lang).toBe("ms");
+    expect(c.timezone).toBe("MYT");
+    expect(c.events.find((e) => e.id === "resepsi")?.title).toBe("Majlis Resepsi");
+    expect(c.meta.og_title).toBe("Jemputan Perkahwinan Aina & Hafiz");
+  });
+  it("tidak menimpa teks yang sudah diketik pelanggan", () => {
+    const base = createStarterInvitationContent({});
+    base.closing.text = "Teks saya sendiri";
+    base.events[0]!.title = "Akad di Masjid";
+    const uk = applyCountryProfile(base, "uk");
+    expect(uk.closing.text).toBe("Teks saya sendiri");
+    expect(uk.events[0]!.title).toBe("Akad di Masjid");
+    expect(uk.events[1]!.title).toBe(COUNTRY_PROFILES.uk.eventTitles.resepsi);
+    expect(uk.timezone).toBe("GMT");
+  });
+  it("bisa kembali ke Indonesia", () => {
+    const back = applyCountryProfile(applyCountryProfile(createStarterInvitationContent({}), "ae"), "id");
+    expect(back.events[0]!.title).toBe("Akad Nikah");
+    expect(back.meta.lang).toBe("id");
+  });
+});

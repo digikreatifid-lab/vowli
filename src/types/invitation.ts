@@ -30,6 +30,8 @@ export interface InvitationMeta {
   og_description: string;
   /** Bahasa tampilan undangan untuk tamu. Kosong = Indonesia. */
   lang?: "id" | "en" | "ms" | "ar";
+  /** Profil negara yang dipakai pelanggan di builder. Kosong = Indonesia. */
+  country?: "id" | "my" | "uk" | "ae";
 }
 
 export interface InvitationBgm {
