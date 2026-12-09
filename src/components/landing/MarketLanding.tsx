@@ -262,7 +262,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
   const waHref = (extra?: string) =>
     whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(extra ? `${c.waMessage} (${extra})` : c.waMessage)}` : null;
   const previewHref = (id: string) =>
-    `/citra-dimas?theme=${encodeURIComponent(id)}&lang=${c.lang}&to=${encodeURIComponent(c.lang === "ar" ? "الضيف الكريم" : "Mr & Mrs Smith")}`;
+    `/citra-dimas?theme=${encodeURIComponent(id)}&lang=${c.lang}&country=${market === "en" ? "uk" : market}&to=${encodeURIComponent(c.lang === "ar" ? "الضيف الكريم" : "Mr & Mrs Smith")}`;
   const dateLabel = new Intl.DateTimeFormat(c.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(2027, 5, 20)),
   );
@@ -652,7 +652,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-d</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-e</p>
         </div>
       </footer>
     </div>

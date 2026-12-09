@@ -93,3 +93,15 @@ describe("profil negara: seksi", () => {
     expect(applyCountryProfile(filled, "uk").sections.gift).toBe(true);
   });
 });
+
+import { localizeDemoContent } from "@/lib/demoLocalized";
+describe("demo per negara", () => {
+  it("mengganti nama, tempat, dan ayat contoh", () => {
+    const base = createStarterInvitationContent({});
+    const uk = localizeDemoContent(base, "uk");
+    expect(uk.couple.bride.nick).toBe("Emily");
+    expect(uk.events[0]!.venue).toBe("The Willow Orangery");
+    expect(uk.meta.lang).toBe("en");
+    expect(localizeDemoContent(base, "id")).toBe(base);
+  });
+});
