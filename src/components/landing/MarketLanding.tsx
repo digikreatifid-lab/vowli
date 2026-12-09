@@ -652,7 +652,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
           <p className="text-white/70">{c.footer}</p>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-b</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-09-c</p>
         </div>
       </footer>
     </div>
