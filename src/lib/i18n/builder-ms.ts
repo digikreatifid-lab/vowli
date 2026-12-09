@@ -273,4 +273,7 @@ export const BUILDER_MS: Record<string, string> = {
   "Aktifkan & Bagikan": "Aktifkan & Kongsi",
   "Aktifkan undangan, kirim lewat WhatsApp, dan pantau RSVP.": "Aktifkan jemputan anda, hantar melalui WhatsApp dan jejak RSVP.",
   "Bagikan": "Kongsi",
+  "Menyimpan...": "Menyimpan...",
+  "Memproses...": "Memproses...",
+  "Lanjut": "Seterusnya",
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
-import { bt, builderLangFor, setBuilderLang } from "@/lib/i18n/builderUi";
+import { bt, builderLangFor, getBuilderLang, setBuilderLang } from "@/lib/i18n/builderUi";
 import { applyCountryProfile, COUNTRY_LIST, COUNTRY_PROFILES, parseCountry } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
 import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
@@ -987,7 +987,7 @@ export function StudioBuilderClient({
     content.gallery.photos.length >= MEDIA_LIMITS.MAX_GALLERY_PHOTOS;
 
   return (
-    <div className="min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
+    <div dir={getBuilderLang() === "ar" ? "rtl" : "ltr"} className="min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
       {/* Top Studio Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-vowli-line">
         <div className="max-w-[1380px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
@@ -1059,7 +1059,7 @@ export function StudioBuilderClient({
                 }`}
               />
               {saveStatus === "saving"
-                ? "Menyimpan..."
+                ? bt("Menyimpan...")
                 : saveStatus === "offline_backup"
                   ? bt("Cadangan lokal aktif")
                   : saveStatus === "error"
@@ -3367,7 +3367,7 @@ export function StudioBuilderClient({
                             className="px-5 h-11 rounded-control bg-vowli-gold text-white text-sm font-bold hover:bg-[#a98649] disabled:opacity-50 transition cursor-pointer"
                           >
                             {checkoutBusy
-                              ? "Memproses..."
+                              ? bt("Memproses...")
                               : status === "active" || status === "expired"
                                 ? bt("Perpanjang +1 Thn")
                                 : intlCountry ? bt("Bayar dengan kartu") : bt("Bayar {method}", { method: paymentMethod.toUpperCase() })}
@@ -3883,7 +3883,7 @@ export function StudioBuilderClient({
             <div className="hidden lg:block flex-1 text-center text-xs text-vowli-muted tabular-nums">
               {bt("Langkah")} {step} {bt("dari")} {BUILDER_STEPS.length} ·{" "}
               {saveStatus === "saving"
-                ? "Menyimpan..."
+                ? bt("Menyimpan...")
                 : saveStatus === "error"
                   ? bt("Gagal simpan")
                   : bt("Tersimpan otomatis")}
@@ -3896,7 +3896,7 @@ export function StudioBuilderClient({
               }}
               className="flex-1 lg:flex-none lg:min-w-48 px-5 py-3 rounded-control bg-vowli-ink text-white text-sm font-bold hover:bg-[#1f2937] cursor-pointer"
             >
-              {step < BUILDER_STEPS.length ? "Lanjut" : bt("Lihat Hasil Akhir")}
+              {step < BUILDER_STEPS.length ? bt("Lanjut") : bt("Lihat Hasil Akhir")}
             </button>
           </div>
         </div>
