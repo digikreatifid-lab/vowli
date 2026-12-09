@@ -24,7 +24,7 @@ export async function CountryAuthPage({
   if (!isActiveMarket(country)) notFound();
   const params = await searchParams;
   const t = makeAuthT(country);
-  const next = params.next ? safeNextPath(params.next, mode === "register" ? `/mulai?country=${country}` : "/dashboard") : undefined;
+  const next = params.next ? safeNextPath(params.next, `/mulai?country=${country}`) : undefined;
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-12 bg-[#F4F6F9]">
       <AuthForm

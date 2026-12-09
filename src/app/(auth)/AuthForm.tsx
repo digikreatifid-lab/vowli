@@ -46,7 +46,7 @@ export function AuthForm({ mode, supabaseConfigured, nextPath: nextPathProp, not
   const prefix = authPrefix(country);
   const isIntl = !!country && country !== "id";
   const nextPath =
-    nextPathProp ?? (mode === "register" ? (isIntl ? `/mulai?country=${country}` : "/mulai") : "/dashboard");
+    nextPathProp ?? (isIntl ? `/mulai?country=${country}` : mode === "register" ? "/mulai" : "/dashboard");
   const [sentToEmail, setSentToEmail] = useState<string | null>(null);
   const router = useRouter();
   const [name, setName] = useState("");
