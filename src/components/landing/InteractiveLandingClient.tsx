@@ -1164,7 +1164,12 @@ export function InteractiveLandingClient({
           />
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60 flex flex-wrap gap-x-4 gap-y-1">
+            <span>© 2026 Vowli · vowli.art</span>
+            <Link href="/syarat-ketentuan" className="underline">Syarat &amp; Ketentuan</Link>
+            <Link href="/kebijakan-privasi" className="underline">Kebijakan Privasi</Link>
+            <Link href="/kebijakan-pengembalian" className="underline">Pengembalian Dana</Link>
+          </p>
         </div>
       </footer>
       <AskWhatsappButton />

@@ -45,6 +45,9 @@ export const DEFAULT_THEME_ID = "moon-navy";
 
 export const RESERVED_SLUGS = new Set<string>([
   "mulai",
+  "syarat-ketentuan",
+  "kebijakan-privasi",
+  "kebijakan-pengembalian",
   "lupa-password",
   "atur-password",
   "tema",
