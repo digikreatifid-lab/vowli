@@ -298,6 +298,55 @@ export type Database = {
         };
         Relationships: [];
       };
+      articles: {
+        Row: {
+          id: string;
+          slug: string;
+          lang: string;
+          title: string;
+          excerpt: string;
+          content_md: string;
+          cover_url: string | null;
+          category: string;
+          author: string;
+          seo_title: string | null;
+          seo_description: string | null;
+          status: string;
+          published_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          lang?: string;
+          title: string;
+          excerpt?: string;
+          content_md?: string;
+          cover_url?: string | null;
+          category?: string;
+          author?: string;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          status?: string;
+          published_at?: string | null;
+        };
+        Update: {
+          slug?: string;
+          lang?: string;
+          title?: string;
+          excerpt?: string;
+          content_md?: string;
+          cover_url?: string | null;
+          category?: string;
+          author?: string;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          status?: string;
+          published_at?: string | null;
+        };
+        Relationships: [];
+      };
       leads: {
         Row: {
           id: string;

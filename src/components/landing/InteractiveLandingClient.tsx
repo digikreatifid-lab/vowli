@@ -1144,6 +1144,7 @@ export function InteractiveLandingClient({
               { href: "/builder/demo", label: "Studio Builder" },
               { href: "#tema", label: "Koleksi tema" },
               { href: "/citra-dimas", label: "Contoh undangan" },
+              { href: "/blog", label: "Blog & tips" },
             ]}
           />
           <FooterGroup

@@ -1,0 +1,21 @@
+import type { MetadataRoute } from "next";
+import { listPublishedArticles } from "@/lib/blog/articles";
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = (process.env.NEXT_PUBLIC_APP_URL || "https://vowli.art").replace(/\/+$/, "");
+  const articles = await listPublishedArticles({ limit: 500 });
+  return [
+    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/my`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/sg`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/blog`, changeFrequency: "daily", priority: 0.7 },
+    ...articles.map((a) => ({
+      url: `${base}/blog/${a.slug}`,
+      lastModified: a.published_at,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+}

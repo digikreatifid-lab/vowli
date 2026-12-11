@@ -690,9 +690,10 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
             <VowliLogo tone="dark" markSize={34} />
           </div>
           <p className="text-white/70">{c.footer}</p>
+          <a href={`/blog?lang=${market === "my" ? "ms" : "en"}`} className="text-white/80 underline">Blog</a>
         </div>
         <div className="border-t border-white/10">
-          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-10-i</p>
+          <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art · v2026-12-11-a</p>
         </div>
       </footer>
     </div>

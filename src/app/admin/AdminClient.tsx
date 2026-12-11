@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  FileText,
   Gauge,
   Magnet,
   Palette,
@@ -16,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PesananCepatPanel } from "@/app/admin/PesananCepatPanel";
 import { PelangganPanel } from "@/app/admin/PelangganPanel";
 import { LeadsPanel } from "@/app/admin/LeadsPanel";
+import { ArtikelPanel } from "@/app/admin/ArtikelPanel";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -137,7 +139,7 @@ export function AdminClient({
   initialResellers,
 }: AdminClientProps) {
   const [tab, setTab] = useState<
-    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog" | "quick" | "customers" | "leads"
+    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog" | "quick" | "customers" | "leads" | "artikel"
   >("overview");
   const [txQuery, setTxQuery] = useState("");
   const [txStatus, setTxStatus] = useState<"all" | "pending" | "paid" | "expired">("all");
@@ -434,6 +436,7 @@ export function AdminClient({
     { id: "overview", label: "Ringkasan", icon: Gauge, badge: 0 },
     { id: "quick", label: "Pesanan Cepat", icon: Rocket, badge: 0 },
     { id: "leads", label: "Leads", icon: Magnet, badge: 0 },
+    { id: "artikel", label: "Artikel", icon: FileText, badge: 0 },
     { id: "customers", label: "Pelanggan", icon: Users, badge: 0 },
     { id: "tx", label: "Transaksi", icon: ReceiptText, badge: pendingTxCount },
     { id: "webhooks", label: "Log Webhook", icon: ShieldCheck, badge: 0 },
@@ -511,6 +514,7 @@ export function AdminClient({
         {tab === "quick" && <PesananCepatPanel />}
         {tab === "customers" && <PelangganPanel />}
         {tab === "leads" && <LeadsPanel />}
+        {tab === "artikel" && <ArtikelPanel />}
 
         {tab === "overview" && (
           <section className="space-y-4">
