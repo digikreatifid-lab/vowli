@@ -43,4 +43,7 @@ export const articleInputSchema = z.object({
   status: z.enum(["draft", "published"]),
 });
 
+/** Masukan dari Agent Zoey: sama dengan panel admin, tetapi tanpa `status` (selalu draf). */
+export const zoeyDraftSchema = articleInputSchema.omit({ status: true });
+
 export type ArticleInput = z.infer<typeof articleInputSchema>;
