@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyZoeyKey } from "@/lib/agent/zoeyAuth";
 import { zoeyDraftSchema } from "@/lib/blog/schema";
+import { resolvePublishFields } from "@/lib/blog/zoeyPublish";
 import { hitRateLimit } from "@/lib/http/rateLimit";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -26,7 +27,8 @@ export async function GET(request: Request) {
 }
 
 /**
- * Zoey membuat artikel DRAF. Status selalu `draft`: tayang hanya setelah pemilik menekan Terbitkan di /admin → Artikel.
+ * Zoey membuat artikel. Bawaannya DRAF; `publish: true` menerbitkan (atau menjadwalkan lewat `publish_at`) hanya bila
+ * pemilik menyalakan ZOEY_AUTO_PUBLISH=true, dengan batas per hari.
  */
 export async function POST(request: Request) {
   if (!verifyZoeyKey(request)) return forbidden();
@@ -44,10 +46,13 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  const { publish, publish_at, ...fields } = parsed.data;
+  const state = await resolvePublishFields({ publish, publish_at });
+  if (state instanceof NextResponse) return state;
   const { data, error } = await createSupabaseAdminClient()
     .from("articles")
-    .insert({ ...parsed.data, status: "draft", published_at: null })
-    .select("id, slug, title, status, updated_at")
+    .insert({ ...fields, ...state })
+    .select("id, slug, title, status, published_at, updated_at")
     .single();
   if (error || !data) {
     const dup = error?.code === "23505";

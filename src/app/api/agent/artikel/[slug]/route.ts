@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyZoeyKey } from "@/lib/agent/zoeyAuth";
 import { SLUG_RE, zoeyDraftSchema } from "@/lib/blog/schema";
+import { resolvePublishFields } from "@/lib/blog/zoeyPublish";
 import { hitRateLimit } from "@/lib/http/rateLimit";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -9,8 +10,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/status";
 const notFound = () => NextResponse.json({ error: { code: "NOT_FOUND", message: "Draf tidak ditemukan." } }, { status: 404 });
 
 /**
- * Zoey merevisi draf yang sudah dibuat. Hanya artikel berstatus `draft` yang bisa diubah;
- * artikel yang sudah terbit tidak tersentuh dari jalur ini.
+ * Zoey merevisi draf, dan bila `publish: true` (dan diizinkan pemilik) menerbitkannya. Hanya artikel berstatus `draft`
+ * yang bisa diubah; artikel yang sudah terbit tidak tersentuh dari jalur ini.
  */
 export async function PUT(request: Request, ctx: { params: Promise<{ slug: string }> }) {
   if (!verifyZoeyKey(request)) {
@@ -32,12 +33,20 @@ export async function PUT(request: Request, ctx: { params: Promise<{ slug: strin
       { status: 400 },
     );
   }
+  const { publish, publish_at, ...fields } = parsed.data;
+  // Revisi biasa tidak mengubah status; status berubah hanya saat publish: true.
+  let statePatch: Record<string, unknown> = {};
+  if (publish) {
+    const state = await resolvePublishFields({ publish, publish_at });
+    if (state instanceof NextResponse) return state;
+    statePatch = state;
+  }
   const { data, error } = await createSupabaseAdminClient()
     .from("articles")
-    .update({ ...parsed.data })
+    .update({ ...fields, ...statePatch })
     .eq("slug", slug)
     .eq("status", "draft")
-    .select("id, slug, title, status, updated_at")
+    .select("id, slug, title, status, published_at, updated_at")
     .maybeSingle();
   if (error) {
     const dup = error.code === "23505";
