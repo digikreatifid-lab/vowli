@@ -359,3 +359,28 @@ export function isAllowedInvitationMediaUrl(
   const expectedPrefix = `${publicBase}/invitations/${invitationId}/`;
   return mediaUrl.startsWith(expectedPrefix);
 }
+
+/**
+ * Mengunggah objek ke R2 dari server (dipakai Agent Karyawan, bukan browser).
+ * Memakai presigned PUT yang sama dengan jalur unggah customer.
+ */
+export async function putR2Object(params: {
+  key: string;
+  contentType: string;
+  body: Uint8Array;
+}): Promise<string> {
+  const signed = await createR2PresignedPutUrl({
+    key: params.key,
+    contentType: params.contentType,
+    byteSize: params.body.byteLength,
+  });
+  const res = await fetch(signed.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": params.contentType },
+    body: Buffer.from(params.body),
+  });
+  if (!res.ok) {
+    throw new Error(`R2_PUT_FAILED:${res.status}`);
+  }
+  return signed.publicUrl;
+}
