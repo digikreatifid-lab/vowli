@@ -1,5 +1,10 @@
 import { DEFAULT_THEME_ID } from "@/lib/constants";
-import { createDefaultInvitationContent, parseInvitationContent, sanitizeSlug } from "@/lib/validators";
+import {
+  createDefaultInvitationContent,
+  createStarterInvitationContent,
+  parseInvitationContent,
+  sanitizeSlug,
+} from "@/lib/validators";
 import type {
   InvitationContentJSON,
   InvitationStatus,
@@ -21,6 +26,7 @@ export interface StudioRsvpItem {
   pax: number;
   message: string;
   is_hidden: boolean;
+  dietary?: string | null;
   created_at: string;
 }
 
@@ -176,7 +182,7 @@ export function loadLocalInvitations(): StudioInvitationRecord[] {
         id: String(rec.id || "demo"),
         slug: sanitizeSlug(String(rec.slug || "wulan-brian")) || "wulan-brian",
         theme_id: String(rec.theme_id || DEFAULT_THEME_ID),
-        tier: rec.tier === "lite" ? "lite" : "pro",
+        tier: rec.tier === "lite" || rec.tier === "gold" ? rec.tier : "pro",
         status:
           rec.status === "active" || rec.status === "expired" ? rec.status : "draft",
         is_whitelabel: Boolean(rec.is_whitelabel),
@@ -208,6 +214,7 @@ export function createNewLocalInvitation(params?: {
   brideNick?: string;
   groomNick?: string;
   themeId?: string;
+  country?: "id" | "my" | "uk" | "us" | "ae" | "sg";
 }): StudioInvitationRecord {
   const list = loadLocalInvitations();
   const nextIndex = list.length + 1;
@@ -217,10 +224,12 @@ export function createNewLocalInvitation(params?: {
   const id = `local-${Date.now()}`;
   const slug = sanitizeSlug(`${brideNick}-${groomNick}-${nextIndex}`) || `undangan-${nextIndex}`;
 
-  const content = createDefaultInvitationContent({ theme_id: themeId });
-  content.couple.bride.nick = brideNick;
-  content.couple.groom.nick = groomNick;
-  content.meta.og_title = `Undangan Pernikahan ${brideNick} & ${groomNick}`;
+  const content = createStarterInvitationContent({
+    theme_id: themeId,
+    bride_nick: brideNick,
+    groom_nick: groomNick,
+    country: params?.country,
+  });
 
   const created: StudioInvitationRecord = {
     id,

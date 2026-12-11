@@ -4,7 +4,7 @@
 // Status komersial (status, tier, expires_at, preview_token) TIDAK disimpan di sini.
 // =============================================================================
 
-export type TimezoneCode = "WIB" | "WITA" | "WIT";
+export type TimezoneCode = "WIB" | "WITA" | "WIT" | "MYT" | "SGT" | "GMT" | "BST" | "GST" | "EST" | "CST" | "MST" | "PST" | "EDT" | "CDT" | "MDT" | "PDT";
 export type CoupleOrder = "bride_first" | "groom_first";
 export type ReligionCategory = "islam" | "kristen" | "katolik" | "hindu" | "buddha" | "umum";
 export type BgmSource = "preset" | "mp3" | "youtube";
@@ -28,6 +28,12 @@ export type RsvpAttendance = "Hadir" | "Ragu" | "Tidak Hadir";
 export interface InvitationMeta {
   og_title: string;
   og_description: string;
+  /** Bahasa tampilan undangan untuk tamu. Kosong = Indonesia. */
+  lang?: "id" | "en" | "ms" | "ar";
+  /** Profil negara yang dipakai pelanggan di builder. Kosong = Indonesia. */
+  country?: "id" | "my" | "uk" | "ae" | "us" | "sg";
+  /** Tanyakan pilihan makanan di RSVP. Kosong = otomatis (aktif untuk MY dan SG). */
+  rsvp_dietary?: boolean;
 }
 
 export interface InvitationBgm {
@@ -62,6 +68,8 @@ export interface InvitationQuote {
   text: string;
   ref: string;
   photo_url: string | null;
+  /** Bentuk foto di bagian kutipan. Kosong = landscape. */
+  photo_shape?: "landscape" | "portrait";
 }
 
 export interface CouplePerson {
@@ -180,9 +188,9 @@ export interface InvitationContentJSON {
 // -----------------------------------------------------------------------------
 
 export type UserRole = "user" | "reseller" | "admin";
-export type InvitationTier = "lite" | "pro";
+export type InvitationTier = "lite" | "pro" | "gold";
 export type InvitationStatus = "draft" | "active" | "expired";
-export type TransactionItemType = "lite" | "pro" | "renew_1y" | "quota_10" | "quota_25";
+export type TransactionItemType = "lite" | "pro" | "gold" | "renew_1y" | "quota_10" | "quota_25";
 export type PaymentMethodCode = "qris" | "va";
 export type TransactionStatus = "pending" | "paid" | "failed" | "expired" | "refunded";
 export type VoucherDiscountType = "fixed" | "percent";

@@ -27,6 +27,7 @@ export interface ThemeRsvpSubmitInput {
   attendance: RsvpAttendance;
   pax: number;
   message: string;
+  dietary?: string;
 }
 
 export interface ThemeRendererProps {
@@ -47,6 +48,8 @@ export interface ThemeDefinition {
   description: string;
   minTier: InvitationTier;
   supports3d: boolean;
+  /** Kategori tampilan di landing & builder (opsional). */
+  category?: "minimalis";
   palettePreview: {
     bg: string;
     surface: string;

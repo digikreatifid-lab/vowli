@@ -66,12 +66,14 @@ export default async function StudioBuilderPage({
     .from("invitations")
     .select("*")
     .eq("id", id)
-    .eq("owner_id", user.id)
+    .or(`owner_id.eq.${user.id},brand_owner_id.eq.${user.id}`)
     .maybeSingle();
 
   if (!invitation) {
     notFound();
   }
+  // WO penerbit yang membantu mengedit undangan klien (bukan pemiliknya).
+  const assistMode = invitation.owner_id !== user.id && invitation.brand_owner_id === user.id;
 
   const content = parseInvitationContent(invitation.content_json);
 
@@ -104,7 +106,15 @@ export default async function StudioBuilderPage({
     qr_token: g.qr_token,
   }));
 
+  // Pilihan makanan: dibaca terpisah supaya halaman tetap jalan bila kolomnya belum ada.
+  const dietaryById = new Map<string, string>();
+  if (invitation.status === "active") {
+    const { data: dRows } = await supabase.from("rsvps").select("id, dietary").eq("invitation_id", invitation.id);
+    for (const d of (dRows ?? []) as Array<{ id: string; dietary: string | null }>) if (d.dietary) dietaryById.set(d.id, d.dietary);
+  }
+
   const mappedRsvps: StudioRsvpItem[] = (rsvpRows ?? []).map((r) => ({
+    dietary: dietaryById.get(r.id) ?? null,
     id: r.id,
     guest_name: r.guest_name,
     attendance: r.attendance,
@@ -129,6 +139,8 @@ export default async function StudioBuilderPage({
       initialIsWhitelabel={invitation.is_whitelabel}
       initialWoBrandName={reseller?.brand_name ?? ""}
       initialWoContact={reseller?.wa_number ?? ""}
+      isReseller={Boolean(reseller)}
+      assistMode={assistMode}
       initialContent={content}
       initialGuests={mappedGuests}
       initialRsvps={mappedRsvps}

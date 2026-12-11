@@ -19,7 +19,58 @@ function isProtectedPath(pathname: string): boolean {
 // Tolak body API yang jelas terlalu besar sebelum menyentuh route mana pun.
 const MAX_API_BODY_BYTES = 2 * 1024 * 1024;
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+// Dipanggil server pihak ketiga (tanpa cookie login), jadi tidak dicek Origin-nya.
+const ORIGIN_EXEMPT_PREFIXES = ["/api/webhooks/", "/api/cron/"];
+
+function stripWww(host: string): string {
+  return host.toLowerCase().replace(/^www\./, "");
+}
+
+/**
+ * Lapisan anti-CSRF: permintaan yang mengubah data ke /api/* dari browser wajib berasal
+ * dari situs Vowli sendiri. Browser selalu mengirim header Origin pada POST/PATCH/DELETE;
+ * bila Origin ada dan bukan domain Vowli, permintaan ditolak.
+ */
+function isForeignOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  if (origin === "null") return true;
+  let originHost: string;
+  try {
+    originHost = stripWww(new URL(origin).host);
+  } catch {
+    return true;
+  }
+  const allowed = new Set<string>();
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
+  if (host) allowed.add(stripWww(host));
+  allowed.add(stripWww(request.nextUrl.host));
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configured) {
+    try {
+      allowed.add(stripWww(new URL(configured).host));
+    } catch {
+      /* abaikan */
+    }
+  }
+  return !allowed.has(originHost);
+}
+
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (
+    pathname.startsWith("/api/") &&
+    !SAFE_METHODS.has(request.method) &&
+    !ORIGIN_EXEMPT_PREFIXES.some((p) => pathname.startsWith(p)) &&
+    isForeignOrigin(request)
+  ) {
+    return NextResponse.json(
+      { error: { code: "FORBIDDEN_ORIGIN", message: "Permintaan ditolak." } },
+      { status: 403 },
+    );
+  }
+
   if (request.nextUrl.pathname.startsWith("/api/")) {
     const declared = Number(request.headers.get("content-length"));
     if (Number.isFinite(declared) && declared > MAX_API_BODY_BYTES) {

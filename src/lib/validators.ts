@@ -1,3 +1,4 @@
+import { applyCountryProfile, type CountryCode } from "@/lib/countryProfiles";
 import { z } from "zod";
 import {
   DEFAULT_THEME_ID,
@@ -128,7 +129,7 @@ export const isoDateSchema = z
   .trim()
   .regex(ISO_DATE_REGEX, "Format tanggal wajib YYYY-MM-DD.");
 
-export const timezoneSchema = z.enum(["WIB", "WITA", "WIT"]);
+export const timezoneSchema = z.enum(["WIB", "WITA", "WIT", "MYT", "SGT", "GMT", "BST", "GST", "EST", "CST", "MST", "PST", "EDT", "CDT", "MDT", "PDT"]);
 export const coupleOrderSchema = z.enum(["bride_first", "groom_first"]);
 export const religionCategorySchema = z.enum([
   "islam",
@@ -158,6 +159,9 @@ export const rsvpAttendanceSchema = z.enum(["Hadir", "Ragu", "Tidak Hadir"]);
 export const invitationMetaSchema = z.object({
   og_title: z.string().max(120, "Judul Open Graph maksimal 120 karakter."),
   og_description: z.string().max(240, "Deskripsi Open Graph maksimal 240 karakter."),
+  lang: z.enum(["id", "en", "ms", "ar"]).optional(),
+  country: z.enum(["id", "my", "uk", "ae", "us", "sg"]).optional(),
+  rsvp_dietary: z.boolean().optional(),
 });
 
 export const invitationBgmSchema = z.object({
@@ -192,13 +196,14 @@ export const invitationQuoteSchema = z.object({
   text: z.string().max(1000),
   ref: z.string().max(120),
   photo_url: mediaUrlSchema.nullable(),
+  photo_shape: z.enum(["landscape", "portrait"]).optional(),
 });
 
 export const couplePersonSchema = z.object({
   nick: z.string().min(1, "Nama panggilan mempelai wajib diisi.").max(50),
   full: z.string().min(1, "Nama lengkap mempelai wajib diisi.").max(120),
   parents: z.string().max(200),
-  ig: z.string().max(80),
+  ig: z.string().max(200),
   photo_url: mediaUrlSchema.nullable(),
 });
 
@@ -490,6 +495,53 @@ function toStringList(value: unknown): string[] {
     .slice(0, TURUT_MENGUNDANG_MAX_PER_SIDE);
 }
 
+/** Bagian Amplop Digital hanya ditampilkan bila ada sesuatu untuk ditampilkan. */
+export function hasGiftContent(c: InvitationContentJSON): boolean {
+  return (
+    c.gifts.banks.length > 0 ||
+    (c.gifts.personal_qris.enabled && Boolean(c.gifts.personal_qris.image_url)) ||
+    (c.gifts.physical_kado.enabled && Boolean(c.gifts.physical_kado.address.trim()))
+  );
+}
+
+/**
+ * Isi awal draf BARU milik customer: tanpa data contoh (alamat, rekening, kisah cinta)
+ * supaya tidak ada undangan yang tersebar dengan data orang lain. Kolom kosong diisi
+ * customer di builder; contoh tetap tampil sebagai placeholder di kolom.
+ */
+export function createStarterInvitationContent(params?: {
+  theme_id?: string;
+  bride_nick?: string;
+  groom_nick?: string;
+  country?: CountryCode;
+}): InvitationContentJSON {
+  const c = createDefaultInvitationContent({ theme_id: params?.theme_id });
+  const bride = params?.bride_nick?.trim() || "Wulan";
+  const groom = params?.groom_nick?.trim() || "Brian";
+  c.meta.og_title = `Undangan Pernikahan ${bride} & ${groom}`;
+  c.couple.bride = { nick: bride, full: bride, parents: "", ig: "", photo_url: null };
+  c.couple.groom = { nick: groom, full: groom, parents: "", ig: "", photo_url: null };
+  c.turut_mengundang = { enabled: false, bride_side: [], groom_side: [], text: "" };
+  c.events = c.events.map((ev) => ({
+    ...ev,
+    date: c.hero_date,
+    time: "",
+    venue: "",
+    address: "",
+    maps_url: "",
+  }));
+  c.love_story = { ...c.love_story, chapters: [] };
+  c.gifts = {
+    banks: [],
+    physical_kado: { enabled: false, name: "", address: "" },
+    personal_qris: { enabled: false, image_url: null },
+  };
+  if (params?.country && params.country !== "id") {
+    return applyCountryProfile(c, params.country);
+  }
+  return c;
+}
+
 export function parseInvitationContent(raw: unknown): InvitationContentJSON {
   const direct = invitationContentSchema.safeParse(raw);
   if (direct.success) {
@@ -631,6 +683,11 @@ export const rsvpSubmitSchema = z.object({
     .string()
     .transform(sanitizePlainText)
     .pipe(z.string().min(1, "Ucapan wajib diisi.").max(600, "Ucapan maksimal 600 karakter.")),
+  dietary: z
+    .string()
+    .transform(sanitizePlainText)
+    .pipe(z.string().max(160))
+    .optional(),
 });
 
 export const guestBulkInputSchema = z.object({
@@ -689,7 +746,7 @@ export const presignUploadRequestSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const checkoutQuoteRequestSchema = z.object({
-  item_type: z.enum(["lite", "pro", "renew_1y", "quota_10", "quota_25"]),
+  item_type: z.enum(["lite", "pro", "gold", "renew_1y", "quota_10", "quota_25"]),
   invitation_id: z.string().uuid().optional(),
   payment_method: z.enum(["qris", "va"]).default("qris"),
   add_qr_checkin: z.boolean().default(false),

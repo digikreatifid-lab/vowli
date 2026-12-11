@@ -1,8 +1,12 @@
 "use client";
 
+import { FeatureCards, type FeatureIcon } from "@/components/landing/FeatureCards";
+import { SocialProofToast } from "@/components/landing/SocialProofToast";
+import { RegionSuggest } from "@/components/landing/RegionSuggest";
 import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { EnvelopeShowcaseStage } from "@/components/landing/EnvelopeShowcaseStage";
 import { VowliLogo, VowliMark } from "@/components/brand/VowliLogo";
 import {
@@ -10,18 +14,34 @@ import {
   type FeaturedPromo,
   type PriceTable,
 } from "@/lib/payments/priceTable";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, normalizeIndonesianPhone } from "@/lib/format";
 import { sanitizeSlug } from "@/lib/validators";
 import { THEME_LIST } from "@/themes/registry";
+import { TIER_LABEL } from "@/lib/tiers";
+import { getAdminWhatsappNumber } from "@/lib/payments/mode";
+import { trackPixel } from "@/lib/analytics/metaPixel";
 
 
 /** Tema berlatar terang: teks gelap di atas ilustrasi. */
+/** Jumlah tema adat paket Gold (dihitung dari registry). */
+const GOLD_THEME_COUNT = THEME_LIST.filter((t) => t.minTier === "gold").length;
+
 /** Tiga tema andalan yang tampil besar di katalog landing. Ubah urutan/isi di sini. */
-const FEATURED_THEME_IDS: ReadonlyArray<string> = ["amethyst-dusk", "autumn-mist", "borealis-vow"];
+// 2 tema pilihan dari tiap kategori: Lite, Pro, Gold, Minimalist.
+const FEATURED_THEME_IDS: ReadonlyArray<string> = [
+  "jardin-ivoire",
+  "lumiere-royale",
+  "amethyst-dusk",
+  "borealis-vow",
+  "keraton-kencana",
+  "bundo-suntiang",
+  "noir-and-petal",
+  "sable-and-sand",
+];
 
-const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba"]);
+export const LIGHT_THEME_IDS: ReadonlySet<string> = new Set(["seraphine", "jardin-ivoire", "serenade-lotus", "sylvan-mist", "lumiere-royale", "celestia-frost", "amethyst-dusk", "terra-relief", "autumn-mist", "zen-harmony", "keraton-kencana", "gigi-balang", "bundo-suntiang", "ulos-toba", "puri-kamboja", "siger-parahyangan", "songket-sriwijaya", "balla-kencana", "pinto-aceh", "siger-tapis", "monochrome-atelier", "sable-and-sand", "sage-and-shadow", "slate-and-silver", "mauve-noir"]);
 
-const THEME_CARD_META: Readonly<
+export const THEME_CARD_META: Readonly<
   Record<
     string,
     {
@@ -246,6 +266,137 @@ const THEME_CARD_META: Readonly<
     venue: "Gedung Serbaguna · Parapat",
     tagline: "Gorga Toba & Mawar Marun",
   },
+  "puri-kamboja": {
+    pillBg: "#8E3426",
+    pillText: "#FAF4EA",
+    cardAccentBg: "#F2E8D6",
+    sceneBg: "/themes/puri-kamboja/scene.webp",
+    archBorder: "4px double #D4A446",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "12 Juli 2028",
+    venue: "Wantilan Puri · Ubud",
+    tagline: "Gapura Puri & Bunga Kamboja",
+  },
+  "siger-parahyangan": {
+    pillBg: "#4F6B60",
+    pillText: "#F8F7F4",
+    cardAccentBg: "#EEF1ED",
+    sceneBg: "/themes/siger-parahyangan/scene.webp",
+    archBorder: "4px double #C9B27C",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "9 September 2028",
+    venue: "Saung Sunda · Lembang",
+    tagline: "Siger Sunda & Melati Putih",
+  },
+  "songket-sriwijaya": {
+    pillBg: "#8C1D3A",
+    pillText: "#FBF5EC",
+    cardAccentBg: "#F4EADB",
+    sceneBg: "/themes/songket-sriwijaya/scene.webp",
+    archBorder: "4px double #E0AE3E",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "21 Oktober 2028",
+    venue: "Rumah Limas · Palembang",
+    tagline: "Songket Emas & Teratai Musi",
+  },
+  "balla-kencana": {
+    pillBg: "#165A68",
+    pillText: "#FAF6EE",
+    cardAccentBg: "#F1EBDD",
+    sceneBg: "/themes/balla-kencana/scene.webp",
+    archBorder: "4px double #DFA93B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "18 November 2028",
+    venue: "Balla Lompoa · Gowa",
+    tagline: "Pinisi Senja & Anggrek Ungu",
+  },
+  "pinto-aceh": {
+    pillBg: "#1B5E4B",
+    pillText: "#FAF6EE",
+    cardAccentBg: "#F1EBDD",
+    sceneBg: "/themes/pinto-aceh/scene.webp",
+    archBorder: "4px double #D9A73B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "2 Desember 2028",
+    venue: "Meuligoe · Banda Aceh",
+    tagline: "Pintu Aceh & Melati Putih",
+  },
+  "siger-tapis": {
+    pillBg: "#8E3E24",
+    pillText: "#FAF4E8",
+    cardAccentBg: "#F2E8D6",
+    sceneBg: "/themes/siger-tapis/scene.webp",
+    archBorder: "4px double #E0AC3A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "16 Desember 2028",
+    venue: "Sesat Agung · Bandar Lampung",
+    tagline: "Siger Emas & Kain Tapis",
+  },  "monochrome-atelier": {
+    pillBg: "#262422",
+    pillText: "#F4F2EF",
+    cardAccentBg: "#EAE7E2",
+    sceneBg: "/themes/monochrome-atelier/scene.webp",
+    archBorder: "4px double #8C857B",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "12 Juni 2027",
+    venue: "Galeri Nasional · Jakarta",
+    tagline: "Monochrome & Olive Shadow",
+  },
+  "sable-and-sand": {
+    pillBg: "#4A423A",
+    pillText: "#F2EAE0",
+    cardAccentBg: "#E8DDCE",
+    sceneBg: "/themes/sable-and-sand/scene.webp",
+    archBorder: "4px double #9A8D7F",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "4 Agustus 2027",
+    venue: "Villa Pasir Putih · Ubud",
+    tagline: "Sable & Olive Shadow",
+  },
+  "sage-and-shadow": {
+    pillBg: "#4F5D4E",
+    pillText: "#F6F7F4",
+    cardAccentBg: "#E9EEE6",
+    sceneBg: "/themes/sage-and-shadow/scene.webp",
+    archBorder: "4px double #6B7A6A",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "26 September 2027",
+    venue: "Taman Botani · Bogor",
+    tagline: "Sage Leaf & Quiet Arch",
+  },
+  "slate-and-silver": {
+    pillBg: "#343638",
+    pillText: "#F2F2F2",
+    cardAccentBg: "#E6E7E8",
+    sceneBg: "/themes/slate-and-silver/scene.webp",
+    archBorder: "4px double #7A7F85",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "18 Oktober 2027",
+    venue: "Ruang Seni Kota · Surabaya",
+    tagline: "Slate Palm & Silver Arch",
+  },
+  "mauve-noir": {
+    pillBg: "#A47775",
+    pillText: "#F5ECEB",
+    cardAccentBg: "#EADCDA",
+    sceneBg: "/themes/mauve-noir/scene.webp",
+    archBorder: "4px double #C49A96",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "14 November 2027",
+    venue: "Rumah Kaca · Bandung",
+    tagline: "Dusty Rose & Charcoal",
+  },
+  "noir-and-petal": {
+    pillBg: "#E8CFC2",
+    pillText: "#1E1E1E",
+    cardAccentBg: "#2A2A2A",
+    sceneBg: "/themes/noir-and-petal/scene.webp",
+    archBorder: "4px double #E8CFC2",
+    photo: "/images/demo/hero-couple.webp",
+    dateLabel: "31 Desember 2027",
+    venue: "The Ritz-Carlton · Jakarta",
+    tagline: "Noir Frame & Peach Rose",
+  },
 };
 
 /* ==========================================================================
@@ -263,7 +414,7 @@ const NAV_LINKS: ReadonlyArray<{ href: string; label: string; wo?: boolean }> = 
 const STEPS: ReadonlyArray<{ title: string; body: string }> = [
   {
     title: "Pilih tema, isi data dari HP",
-    body: "Nama mempelai, tanggal, lokasi, dan foto. Semua diisi di satu layar, tanpa perlu akun untuk mulai.",
+    body: "Daftar sekali dengan email, lalu isi nama mempelai, tanggal, lokasi, dan foto langsung dari HP.",
   },
   {
     title: "Cek pratinjau gratis",
@@ -275,30 +426,36 @@ const STEPS: ReadonlyArray<{ title: string; body: string }> = [
   },
 ];
 
-const FEATURES: ReadonlyArray<{ title: string; body: string }> = [
+const FEATURES: ReadonlyArray<{ title: string; body: string; icon: FeatureIcon }> = [
   {
     title: "Gerbang sampul 3D",
     body: "Tamu membuka undangan seperti membuka amplop. Halus di WhatsApp Android, tanpa tersendat.",
+    icon: "envelope" as const,
   },
   {
     title: "Pesan WhatsApp untuk 200 tamu",
     body: "Tempel daftar nama, pilih gaya bahasa, dan tiap tamu mendapat tautan dengan namanya sendiri.",
+    icon: "chat" as const,
   },
   {
     title: "Buku tamu dan RSVP",
-    body: "Ucapan dan jumlah hadir terkumpul di satu tempat, bisa dimoderasi dan diunduh sebagai CSV.",
+    body: "Ucapan dan jumlah hadir terkumpul di satu tempat, bisa dimoderasi dan diunduh sebagai CSV. Tersedia di paket Pro, Gold, dan tema Minimalist.",
+    icon: "book" as const,
   },
   {
     title: "Amplop digital",
     body: "Nomor rekening, QRIS pribadi, dan alamat kado fisik, dengan tombol salin sekali sentuh.",
+    icon: "gift" as const,
   },
   {
     title: "Musik dari YouTube",
     body: "Tempel tautan lagu pilihan kalian. Tanpa unggah file, tanpa urusan lisensi.",
+    icon: "music" as const,
   },
   {
     title: "Bebas revisi",
     body: "Salah tulis nama atau ganti jam acara? Ubah kapan saja, tamu langsung melihat versi terbaru.",
+    icon: "refresh" as const,
   },
 ];
 
@@ -319,9 +476,9 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
       "Lewat QRIS dari aplikasi bank atau dompet digital apa pun. Undangan aktif setelah pembayaran terkonfirmasi.",
   },
   {
-    q: "Apa bedanya paket Lite dan Pro?",
+    q: "Apa bedanya paket Lite, Pro, dan Gold?",
     a: () =>
-      "Lite memakai tema Lite dan menampilkan penanda kecil Vowli. Pro membuka semua tema, tanpa penanda Vowli, dan menambah video YouTube serta unggah musik MP3.",
+      "Lite memakai tema Lite dan menampilkan penanda kecil Vowli. Pro membuka tema Lite dan Pro, tanpa penanda Vowli, dan menambah video YouTube serta unggah musik MP3. Gold berisi semua fitur Pro ditambah koleksi tema adat Nusantara.",
   },
   {
     q: "Bisa ganti tema setelah mengisi data?",
@@ -335,14 +492,14 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
   },
 ];
 
-type ThemeFilter = "semua" | "terang" | "gelap" | "lite" | "pro";
+type ThemeFilter = "semua" | "lite" | "pro" | "gold" | "minimalis";
 
 const FILTERS: ReadonlyArray<{ id: ThemeFilter; label: string }> = [
   { id: "semua", label: "Semua" },
-  { id: "terang", label: "Terang" },
-  { id: "gelap", label: "Gelap" },
   { id: "lite", label: "Lite" },
   { id: "pro", label: "Pro" },
+  { id: "gold", label: "Gold" },
+  { id: "minimalis", label: "Minimalist" },
 ];
 
 const BTN_PRIMARY =
@@ -370,6 +527,27 @@ export function InteractiveLandingClient({
   const [promoActive, setPromoActive] = useState(true);
   const [qrAddonActive, setQrAddonActive] = useState(false);
 
+  const [adVoucher, setAdVoucher] = useState<string | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    setAdVoucher(normalizeVoucherCode(p.get("voucher") ?? p.get("promo")) ?? readStoredVoucher());
+  }, []);
+  // Satu pintu masuk: daftar (bila perlu) lalu langsung ke editor undangan sendiri.
+  const startHref = (themeId?: string) => {
+    const qs = new URLSearchParams();
+    if (themeId) qs.set("theme", themeId);
+    // Nama yang sudah diketik di kartu amplop ikut ke draf (tidak perlu mengetik ulang).
+    const typedBride = brideName.trim();
+    const typedGroom = groomName.trim();
+    if (typedBride && typedGroom && (typedBride !== "Citra" || typedGroom !== "Dimas")) {
+      qs.set("w", typedBride.slice(0, 30));
+      qs.set("p", typedGroom.slice(0, 30));
+    }
+    const code = adVoucher ?? (featuredPromo && promoActive ? featuredPromo.code : null);
+    if (code) qs.set("voucher", code);
+    return `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
+  };
+
   const cleanBride = brideName.trim() || "Citra";
   const cleanGroom = groomName.trim() || "Dimas";
   const coupleTitle = `${cleanBride} & ${cleanGroom}`;
@@ -382,8 +560,8 @@ export function InteractiveLandingClient({
     () =>
       THEME_LIST.filter((t) => {
         if (themeFilter === "semua") return true;
-        if (themeFilter === "terang") return LIGHT_THEME_IDS.has(t.id);
-        if (themeFilter === "gelap") return !LIGHT_THEME_IDS.has(t.id);
+        if (themeFilter === "minimalis") return t.category === "minimalis";
+        if (themeFilter === "pro") return t.minTier === "pro" && t.category !== "minimalis";
         return t.minTier === themeFilter;
       }),
     [themeFilter],
@@ -395,6 +573,27 @@ export function InteractiveLandingClient({
       ),
     [visibleThemes],
   );
+  const featuredRef = useRef<HTMLDivElement | null>(null);
+  const featuredPaused = useRef(false);
+  const featuredCount = featuredThemes.length;
+  // Carousel tema andalan bergeser otomatis; berhenti saat disentuh/di-hover atau reduced-motion.
+  useEffect(() => {
+    const el = featuredRef.current;
+    if (!el || featuredCount < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (featuredPaused.current || document.hidden) return;
+      const cards = Array.from(el.children) as HTMLElement[];
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+        return;
+      }
+      const next = cards.find((c) => c.offsetLeft - el.offsetLeft > el.scrollLeft + 8);
+      if (next) el.scrollTo({ left: next.offsetLeft - el.offsetLeft, behavior: "smooth" });
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [featuredCount]);
   const otherThemes = useMemo(
     () => visibleThemes.filter((t) => !FEATURED_THEME_IDS.includes(t.id)),
     [visibleThemes],
@@ -406,6 +605,8 @@ export function InteractiveLandingClient({
 
   return (
     <div className="vowli-ui min-h-screen flex flex-col bg-vowli-ivory text-vowli-ink selection:bg-vowli-gold/30">
+      <SocialProofToast lang="id" />
+      <RegionSuggest />
       {/* ===== Navbar: 1 baris, tenang ===== */}
       <header className="sticky top-0 z-50 bg-vowli-ivory/92 backdrop-blur border-b border-vowli-border">
         <div className="max-w-6xl mx-auto h-16 px-5 flex items-center justify-between gap-4">
@@ -433,8 +634,8 @@ export function InteractiveLandingClient({
             >
               Masuk
             </Link>
-            <Link href="/builder/demo" className={`${BTN_PRIMARY} !h-10 !px-4 sm:!px-5`}>
-              <span className="sm:hidden">Coba Gratis</span>
+            <Link href={startHref()} className={`${BTN_PRIMARY} !h-10 !px-4 sm:!px-5`}>
+              <span className="sm:hidden">Buat Gratis</span>
               <span className="hidden sm:inline">Buat Undangan Gratis</span>
             </Link>
             <button
@@ -473,7 +674,7 @@ export function InteractiveLandingClient({
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 text-sm font-semibold text-vowli-gold-deep">
               <VowliMark size={22} />
-              Undangan Digital 3D · Tanpa Antre Admin
+              Undangan Digital · Tanpa Antre Admin
             </p>
             <h1 className="font-editorial font-semibold text-[2.75rem] sm:text-6xl lg:text-[3.6rem] leading-[1.06] tracking-[-0.01em] mt-4 text-balance">
               Buat Undangan Pernikahan Sendiri, Siap Sebar dalam 5 Menit.
@@ -517,7 +718,7 @@ export function InteractiveLandingClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 mt-6">
-              <Link href="/builder/demo" className={BTN_PRIMARY}>
+              <Link href={startHref()} className={BTN_PRIMARY}>
                 Buat Undangan Gratis
               </Link>
               <Link href="/citra-dimas?to=Keluarga+Besar+Hendra" className={BTN_SECONDARY}>
@@ -581,12 +782,19 @@ export function InteractiveLandingClient({
           {featuredThemes.length > 0 && (
             <>
               <h3 className="mt-10 text-sm font-semibold text-vowli-gold-deep">Tema andalan</h3>
-              <div className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-1">
+              <div
+                ref={featuredRef}
+                onPointerEnter={() => (featuredPaused.current = true)}
+                onPointerLeave={() => (featuredPaused.current = false)}
+                onTouchStart={() => (featuredPaused.current = true)}
+                onTouchEnd={() => window.setTimeout(() => (featuredPaused.current = false), 6000)}
+                className="mt-3 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-px-5 sm:scroll-px-0 no-scrollbar pb-2"
+              >
                 {featuredThemes.map((theme) => {
                 const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
                 const isLight = LIGHT_THEME_IDS.has(theme.id);
                 return (
-                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[78%] sm:w-auto">
+                  <article key={theme.id} className="group flex flex-col snap-start shrink-0 w-[74%] max-w-[320px] sm:max-w-none sm:w-[calc((100%-3rem)/3)]">
                     <div
                       className="relative aspect-[4/5] rounded-card overflow-hidden border border-vowli-border"
                       style={{ backgroundColor: theme.palettePreview.bg, color: theme.palettePreview.ink }}
@@ -614,11 +822,11 @@ export function InteractiveLandingClient({
                         className="absolute top-3 left-3 z-10 h-6 px-2.5 inline-flex items-center rounded-pill text-xs font-semibold"
                         style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
                       >
-                        {theme.minTier === "pro" ? "Pro" : "Lite"}
+                        {TIER_LABEL[theme.minTier]}
                       </span>
                       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 gap-3">
                         <div
-                          className="w-28 h-36 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
+                          className="w-24 h-32 sm:w-28 sm:h-36 p-1 overflow-hidden rounded-t-full rounded-b-xl bg-white/25"
                           style={{ border: meta.archBorder ?? "3px solid #D7BB83" }}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -630,13 +838,13 @@ export function InteractiveLandingClient({
                             className="w-full h-full object-cover rounded-t-full rounded-b-lg"
                           />
                         </div>
-                        <div className="font-editorial text-2xl font-semibold leading-tight">{coupleTitle}</div>
+                        <div className="font-editorial text-xl sm:text-2xl font-semibold leading-tight">{coupleTitle}</div>
                         <div className="text-xs font-medium opacity-85">{meta.dateLabel}</div>
                       </div>
                     </div>
 
                     <h3 className="text-base font-semibold mt-3">{theme.name}</h3>
-                    <p className="text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em]">{theme.description}</p>
+                    <p className="text-[13px] sm:text-sm text-vowli-muted mt-1 line-clamp-2 min-h-[2.6em] leading-snug">{theme.description}</p>
                     <div className="grid grid-cols-2 gap-2 mt-3">
                       <Link
                         href={`/citra-dimas?theme=${encodeURIComponent(theme.id)}&to=Keluarga+Besar+Hendra`}
@@ -645,7 +853,7 @@ export function InteractiveLandingClient({
                         Preview
                       </Link>
                       <Link
-                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        href={startHref(theme.id)}
                         className="inline-flex items-center justify-center h-10 rounded-control bg-vowli-ink text-white text-sm font-semibold hover:bg-[#1f2937] transition-colors duration-150"
                       >
                         Pakai Tema
@@ -667,7 +875,7 @@ export function InteractiveLandingClient({
                 </h3>
                 <span className="text-xs text-vowli-muted hidden sm:inline">Ketuk tema untuk melihat preview</span>
               </div>
-              <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+              <div className="mt-3 grid grid-cols-2 min-[460px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
                 {otherThemes.map((theme, i) => {
                   const meta = THEME_CARD_META[theme.id] ?? THEME_CARD_META["moon-navy"]!;
                   const hiddenOnMobile = !showAllThemes && i >= 6;
@@ -696,14 +904,14 @@ export function InteractiveLandingClient({
                           className="absolute top-1.5 left-1.5 h-5 px-2 inline-flex items-center rounded-pill text-[11px] font-semibold"
                           style={{ backgroundColor: meta.pillBg, color: meta.pillText }}
                         >
-                          {theme.minTier === "pro" ? "Pro" : "Lite"}
+                          {TIER_LABEL[theme.minTier]}
                         </span>
                       </Link>
                       <div className="mt-2 flex items-start justify-between gap-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
+                        <h4 className="text-[13px] sm:text-sm font-semibold leading-tight line-clamp-2">{theme.name}</h4>
                       </div>
                       <Link
-                        href={`/builder/demo?theme=${encodeURIComponent(theme.id)}`}
+                        href={startHref(theme.id)}
                         className="mt-1 text-xs font-semibold text-vowli-gold-deep hover:text-vowli-ink underline-offset-2 hover:underline"
                       >
                         Pakai tema
@@ -732,14 +940,7 @@ export function InteractiveLandingClient({
         <section id="fitur" className="bg-white border-y border-vowli-border scroll-mt-20">
           <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
             <h2 className="text-3xl font-bold tracking-tight max-w-xl">Yang Anda dapat setelah undangan aktif</h2>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-14 mt-10">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="py-5 border-t border-vowli-border">
-                  <dt className="text-base font-semibold">{f.title}</dt>
-                  <dd className="text-sm text-vowli-muted leading-relaxed mt-1.5 max-w-md">{f.body}</dd>
-                </div>
-              ))}
-            </dl>
+            <FeatureCards items={FEATURES} />
           </div>
         </section>
 
@@ -773,7 +974,7 @@ export function InteractiveLandingClient({
           </div>
 
           {audience === "b2c" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10 items-stretch">
               <PriceCard
                 name="Lite"
                 price={formatRupiah(prices.LITE_IDR)}
@@ -783,25 +984,25 @@ export function InteractiveLandingClient({
                   "4 tema Lite, dengan penanda kecil Vowli",
                   "Maksimal 15 foto galeri",
                   "Musik dari tautan YouTube",
-                  "Generator pesan WhatsApp dan buku tamu RSVP",
+                  "Generator pesan WhatsApp",
                 ]}
                 cta="Coba Draf Lite Gratis"
-                href="/builder/demo"
+                href={startHref()}
               />
               <PriceCard
                 featured
                 name="Pro"
                 price={formatRupiah(proTotalIdr)}
                 strike={promoDiscountIdr > 0 && !qrAddonActive ? formatRupiah(prices.PRO_IDR) : undefined}
-                note="Semua tema, tanpa penanda Vowli."
+                note="Semua tema Lite dan Pro, tanpa penanda Vowli."
                 items={[
-                  "Semua tema 3D, tanpa penanda Vowli",
+                  "Semua tema Lite dan Pro, tanpa penanda Vowli",
                   "15 foto, video YouTube (16:9 dan Shorts 9:16)",
-                  "Musik dari YouTube atau unggah MP3",
+                  "Musik dari tautan YouTube pilihan Anda",
                   "Generator WhatsApp 4 gaya, moderasi RSVP, ekspor CSV",
                 ]}
                 cta="Coba Susun Pro Gratis"
-                href="/builder/demo"
+                href={startHref()}
                 extras={
                   <div className="space-y-2">
                     {featuredPromo && (
@@ -833,6 +1034,19 @@ export function InteractiveLandingClient({
                   </div>
                 }
               />
+              <PriceCard
+                name="Gold"
+                price={formatRupiah(prices.GOLD_IDR)}
+                note={`Semua fitur Pro + ${GOLD_THEME_COUNT} tema adat Nusantara.`}
+                items={[
+                  "Semua fitur dan tema Pro",
+                  `${GOLD_THEME_COUNT} tema adat: Jawa, Betawi, Minang, Batak, Bali, Sunda, dan lainnya`,
+                  "Efek khas tiap tema, seperti kelopak melayang dan kilau emas",
+                  "Tanpa penanda Vowli",
+                ]}
+                cta="Coba Tema Adat Gratis"
+                href={startHref()}
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10 items-stretch">
@@ -855,7 +1069,7 @@ export function InteractiveLandingClient({
                 price={formatRupiah(prices.WO_QUOTA_25_IDR)}
                 note={`25 kuota klien, ${formatRupiah(Math.round(prices.WO_QUOTA_25_IDR / 25))} per klien.`}
                 items={[
-                  "25 kuota aktivasi undangan Pro white-label",
+                  "25 kuota aktivasi undangan white-label, termasuk tema adat Gold",
                   "Riwayat pemakaian kuota tercatat otomatis",
                   `Perpanjangan tahunan mulai ${formatRupiah(prices.RENEW_LITE_IDR)}`,
                 ]}
@@ -896,7 +1110,7 @@ export function InteractiveLandingClient({
           </h2>
           <p className="text-vowli-muted mt-4">Gratis, tanpa syarat. Bayar hanya kalau sudah cocok.</p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
-            <Link href="/builder/demo" className={BTN_PRIMARY}>
+            <Link href={startHref()} className={BTN_PRIMARY}>
               Buat Undangan Gratis
             </Link>
             <Link href="/citra-dimas?to=Keluarga+Besar+Hendra" className={BTN_SECONDARY}>
@@ -912,6 +1126,17 @@ export function InteractiveLandingClient({
           <div className="col-span-2 md:col-span-1">
             <VowliLogo tone="dark" markSize={38} />
             <p className="text-white/70 mt-3 max-w-[16rem]">Undangan pernikahan digital yang Anda susun sendiri.</p>
+            <p className="mt-4 text-xs text-white/60">Language</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {[
+                { href: "/sg", label: "English (Singapore)" },
+                { href: "/my", label: "Bahasa Melayu" },
+              ].map((l) => (
+                <Link key={l.href} href={l.href} className="h-8 px-3 inline-flex items-center rounded-pill border border-white/25 text-xs font-semibold hover:bg-white/10">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
           </div>
           <FooterGroup
             title="Produk"
@@ -919,6 +1144,7 @@ export function InteractiveLandingClient({
               { href: "/builder/demo", label: "Studio Builder" },
               { href: "#tema", label: "Koleksi tema" },
               { href: "/citra-dimas", label: "Contoh undangan" },
+              { href: "/blog", label: "Blog & tips" },
             ]}
           />
           <FooterGroup
@@ -941,7 +1167,197 @@ export function InteractiveLandingClient({
           <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60">© 2026 Vowli · vowli.art</p>
         </div>
       </footer>
+      <AskWhatsappButton />
     </div>
+  );
+}
+
+/**
+ * Tombol mengambang "Tanya via WA". Pengunjung mengisi form singkat dulu (nama + nomor WA),
+ * datanya tersimpan di mini CRM admin (tab Leads), lalu WhatsApp terbuka.
+ */
+function AskWhatsappButton() {
+  const number = getAdminWhatsappNumber();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [interest, setInterest] = useState<"pengantin" | "wo" | "lainnya">("pengantin");
+  const [weddingDate, setWeddingDate] = useState("");
+  const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!number) return null;
+
+  function readUtm() {
+    const q = new URLSearchParams(window.location.search);
+    const pick = (k: string) => q.get(k)?.slice(0, 80) || undefined;
+    return {
+      source: pick("utm_source"),
+      medium: pick("utm_medium"),
+      campaign: pick("utm_campaign"),
+      content: pick("utm_content"),
+      fbclid: q.has("fbclid") || undefined,
+      voucher: readStoredVoucher() ?? undefined,
+    };
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim()) {
+      setError("Nama wajib diisi.");
+      return;
+    }
+    if (!normalizeIndonesianPhone(phone)) {
+      setError("Nomor WhatsApp belum benar, contoh: 081234567890.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.trim(),
+            phone: phone.trim(),
+            interest,
+            wedding_date: weddingDate.trim() || undefined,
+            message: message.trim() || undefined,
+            website,
+            utm: readUtm(),
+          }),
+          signal: ctrl.signal,
+        });
+        if (res.status === 400) {
+          const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+          setError(json.error?.message ?? "Periksa kembali data Anda.");
+          return;
+        }
+      } catch {
+        // Penyimpanan gagal/lambat: tetap lanjutkan ke WhatsApp agar calon pelanggan tidak hilang.
+      } finally {
+        window.clearTimeout(timer);
+      }
+      trackPixel("Lead", { content_name: "landing_whatsapp_form" });
+      const lines = [
+        `Halo Admin Vowli, saya ${name.trim()}.`,
+        interest === "wo"
+          ? "Saya Wedding Organizer dan tertarik dengan paket kuota."
+          : "Saya tertarik membuat undangan pernikahan digital.",
+        weddingDate.trim() ? `Rencana acara: ${weddingDate.trim()}.` : "",
+        message.trim() ? `Pertanyaan: ${message.trim()}` : "Boleh tanya-tanya dulu?",
+      ].filter(Boolean);
+      window.location.assign(`https://wa.me/${number}?text=${encodeURIComponent(lines.join(" "))}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field =
+    "w-full min-h-11 rounded-xl border border-vowli-line bg-white px-3.5 text-sm focus:outline-none focus:border-vowli-ink";
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+          trackPixel("Contact", { content_name: "landing_whatsapp" });
+        }}
+        className="fixed right-4 bottom-5 z-40 inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:pl-3.5 sm:pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95 cursor-pointer"
+        aria-label="Tanya admin Vowli lewat WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="w-5 h-5 fill-current">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm5.8 14.13c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.28-.68-2.78-1.1-4.55-3.95-4.69-4.13-.14-.18-1.12-1.49-1.12-2.85 0-1.35.71-2.02.96-2.29.25-.27.55-.34.73-.34h.52c.17 0 .4-.06.62.48.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.12.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34Z" />
+        </svg>
+        <span className="hidden sm:inline">Tanya via WA</span>
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ask-wa-title"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+          }}
+        >
+          <form
+            onSubmit={submit}
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-3.5 max-h-[92vh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="ask-wa-title" className="text-lg font-bold text-vowli-ink">
+                  Tanya admin Vowli
+                </h2>
+                <p className="text-xs text-vowli-muted leading-relaxed">
+                  Isi singkat dulu supaya kami bisa membantu lebih cepat. Setelah itu WhatsApp langsung terbuka.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup"
+                className="w-10 h-10 grid place-items-center rounded-full hover:bg-vowli-canvas cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <label className="block text-xs font-semibold text-vowli-ink">
+              Nama
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Nama Anda" className={`${field} mt-1`} />
+            </label>
+            <label className="block text-xs font-semibold text-vowli-ink">
+              No. WhatsApp
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder="08xxxxxxxxxx" className={`${field} mt-1`} />
+            </label>
+            <label className="block text-xs font-semibold text-vowli-ink">
+              Saya
+              <select value={interest} onChange={(e) => setInterest(e.target.value as typeof interest)} className={`${field} mt-1`}>
+                <option value="pengantin">Calon pengantin</option>
+                <option value="wo">Wedding Organizer</option>
+                <option value="lainnya">Lainnya</option>
+              </select>
+            </label>
+            <label className="block text-xs font-semibold text-vowli-ink">
+              Rencana tanggal acara <span className="font-normal text-vowli-muted">(opsional)</span>
+              <input value={weddingDate} onChange={(e) => setWeddingDate(e.target.value)} placeholder="Contoh: Maret 2027" maxLength={40} className={`${field} mt-1`} />
+            </label>
+            <label className="block text-xs font-semibold text-vowli-ink">
+              Yang ingin ditanyakan <span className="font-normal text-vowli-muted">(opsional)</span>
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} maxLength={500} placeholder="Contoh: bisa dibuatkan? berapa lama jadinya?" className={`${field} mt-1 py-2.5`} />
+            </label>
+            {/* Jebakan bot: tersembunyi dari manusia. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label>
+                Website
+                <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </label>
+            </div>
+
+            {error && (
+              <p role="alert" className="text-xs font-medium text-rose-700">
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={busy} className="w-full min-h-12 rounded-xl bg-[#25D366] text-white text-sm font-bold disabled:opacity-60 cursor-pointer">
+              {busy ? "Membuka WhatsApp..." : "Lanjut ke WhatsApp"}
+            </button>
+            <p className="text-[11px] text-vowli-muted text-center">
+              Nomor Anda hanya dipakai admin Vowli untuk membalas pertanyaan ini.
+            </p>
+          </form>
+        </div>
+      )}
+    </>
   );
 }
 

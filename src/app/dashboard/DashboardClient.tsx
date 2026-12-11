@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VowliMark } from "@/components/brand/VowliLogo";
+import { HandoverButton } from "@/app/dashboard/HandoverButton";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
   STUDIO_BTN_SECONDARY,
   StudioTopBar,
 } from "@/components/studio/StudioTopBar";
+import type { CountryCode } from "@/lib/countryProfiles";
+import { authPrefix } from "@/lib/i18n/auth";
+import { formatDashDate, makeDashT } from "@/lib/i18n/dashboard";
 import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable";
 import { formatCoupleNickTitle, formatIndonesianDateLong, formatRupiah } from "@/lib/format";
 import {
@@ -24,7 +28,7 @@ export interface DashboardSummaryItem {
   title: string;
   slug: string;
   theme_id: string;
-  tier: "lite" | "pro";
+  tier: "lite" | "pro" | "gold";
   status: "draft" | "active" | "expired";
   is_whitelabel: boolean;
   has_qr_checkin?: boolean;
@@ -41,7 +45,20 @@ interface DashboardClientProps {
   userRole: "user" | "reseller" | "admin";
   woQuotaBalance: number | null;
   initialInvitations: DashboardSummaryItem[];
+  handedOver?: DashboardHandedOverItem[];
   prices?: PriceTable;
+  /** Negara akun. Kosong atau id = Indonesia. */
+  country?: CountryCode;
+  /** Nomor WhatsApp dukungan (digit) untuk perpanjangan akun luar negeri. */
+  supportWa?: string;
+}
+
+export interface DashboardHandedOverItem {
+  id: string;
+  title: string;
+  slug: string;
+  status: "draft" | "active" | "expired";
+  expires_at: string | null;
 }
 
 function mapRecordToSummary(rec: StudioInvitationRecord): DashboardSummaryItem {
@@ -68,9 +85,17 @@ export function DashboardClient({
   userRole,
   woQuotaBalance,
   initialInvitations,
+  handedOver = [],
   prices = DEFAULT_PRICE_TABLE,
+  country,
+  supportWa = "",
 }: DashboardClientProps) {
   const router = useRouter();
+  const t = makeDashT(country);
+  const intl = !!country && country !== "id";
+  const prefix = authPrefix(country);
+  const fmtDate = (iso: string) => formatDashDate(iso, country) ?? formatIndonesianDateLong(iso);
+  const waRenewHref = `https://wa.me/${supportWa}?text=${encodeURIComponent("Hello Vowli, I would like to renew my invitation.")}`;
   const [items, setItems] = useState<DashboardSummaryItem[]>(initialInvitations);
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,11 +121,11 @@ export function DashboardClient({
       const res = await fetch("/api/invitations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bride_nick: "Wulan", groom_nick: "Brian" }),
+        body: JSON.stringify({ bride_nick: "Wulan", groom_nick: "Brian", ...(intl ? { country } : {}) }),
       });
 
       if (!res.ok) {
-        setNotice("Gagal membuat draf undangan baru. Silakan coba lagi.");
+        setNotice(t("Gagal membuat draf undangan baru. Silakan coba lagi."));
         return;
       }
 
@@ -116,7 +141,7 @@ export function DashboardClient({
       const filtered = loadLocalInvitations().filter((x) => x.id !== id);
       saveLocalInvitations(filtered);
       setItems(filtered.map(mapRecordToSummary));
-      setNotice("Draf undangan berhasil dihapus.");
+      setNotice(t("Draf undangan berhasil dihapus."));
       return;
     }
 
@@ -126,7 +151,7 @@ export function DashboardClient({
 
     if (res.ok) {
       setItems((prev) => prev.filter((item) => item.id !== id));
-      setNotice("Draf undangan berhasil dihapus.");
+      setNotice(t("Draf undangan berhasil dihapus."));
     }
   }
 
@@ -149,6 +174,11 @@ export function DashboardClient({
       saveLocalInvitations(updated);
       setItems(updated.map(mapRecordToSummary));
       setNotice(`Masa aktif ${item.title} diperpanjang +1 tahun (simulasi lokal).`);
+      return;
+    }
+
+    if (intl) {
+      window.open(waRenewHref, "_blank", "noopener,noreferrer");
       return;
     }
 
@@ -182,18 +212,18 @@ export function DashboardClient({
       setCopiedId(inv.id);
       window.setTimeout(() => setCopiedId((c) => (c === inv.id ? null : c)), 1800);
     } catch {
-      setNotice("Tautan tidak bisa disalin otomatis. Salin manual dari alamat di kartu.");
+      setNotice(t("Tautan tidak bisa disalin otomatis. Salin manual dari alamat di kartu."));
     }
   }
 
   const activeCount = items.filter((i) => i.status === "active").length;
   const draftCount = items.filter((i) => i.status === "draft").length;
   const expiredCount = items.filter((i) => i.status === "expired").length;
-  const firstName = userName.trim().split(/\s+/)[0] || "Anda";
+  const firstName = userName.trim().split(/\s+/)[0] || t("Anda");
   const summary = [
-    activeCount ? `${activeCount} aktif` : null,
-    draftCount ? `${draftCount} draf` : null,
-    expiredCount ? `${expiredCount} kedaluwarsa` : null,
+    activeCount ? t("{n} aktif", { n: activeCount }) : null,
+    draftCount ? t("{n} draf", { n: draftCount }) : null,
+    expiredCount ? t("{n} kedaluwarsa", { n: expiredCount }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -201,7 +231,7 @@ export function DashboardClient({
   return (
     <div className="vowli-ui min-h-screen flex flex-col bg-vowli-canvas text-vowli-ink">
       <StudioTopBar
-        title="Dashboard"
+        title={t("Dashboard")}
         subtitle={mode === "local" ? "Mode Studio Lokal" : userName}
         actions={
           <>
@@ -210,6 +240,7 @@ export function DashboardClient({
                 Panel Admin
               </Link>
             )}
+            {!intl && (
             <Link
               href="/reseller"
               className="h-9 px-3 inline-flex items-center gap-1.5 rounded-control border border-vowli-line text-sm font-semibold hover:bg-white transition-colors duration-150"
@@ -221,13 +252,14 @@ export function DashboardClient({
                 </span>
               )}
             </Link>
+            )}
             {mode === "cloud" ? (
               <form action="/auth/logout" method="POST">
                 <button
                   type="submit"
                   className="h-9 px-3 rounded-control text-sm font-semibold text-vowli-muted hover:text-vowli-ink hover:bg-white cursor-pointer transition-colors duration-150"
                 >
-                  Keluar
+                  {t("Keluar")}
                 </button>
               </form>
             ) : (
@@ -258,9 +290,9 @@ export function DashboardClient({
         {/* Header aksi tunggal */}
         <section className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Halo, {firstName}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{t("Halo, {name}", { name: firstName })}</h1>
             <p className="vowli-num text-sm text-vowli-muted mt-1.5">
-              {items.length === 0 ? "Belum ada undangan. Mulai dari yang pertama." : summary}
+              {items.length === 0 ? t("Belum ada undangan. Mulai dari yang pertama.") : summary}
             </p>
           </div>
           <button
@@ -269,23 +301,23 @@ export function DashboardClient({
             onClick={() => void handleCreateNewInvitation()}
             className={STUDIO_BTN_PRIMARY}
           >
-            {creating ? "Menyiapkan..." : "+ Buat Undangan Baru"}
+            {creating ? t("Menyiapkan...") : t("+ Buat Undangan Baru")}
           </button>
         </section>
 
         {items.length === 0 ? (
           <section className="rounded-card border border-dashed border-vowli-border bg-white px-6 py-14 text-center">
             <VowliMark size={44} className="mx-auto" />
-            <h2 className="text-lg font-semibold mt-4">Undangan pertama Anda dimulai dari satu tema</h2>
+            <h2 className="text-lg font-semibold mt-4">{t("Undangan pertama Anda dimulai dari satu tema")}</h2>
             <p className="text-sm text-vowli-muted mt-1.5 max-w-sm mx-auto">
-              Susun gratis dan lihat pratinjaunya di HP. Anda baru membayar saat siap disebar.
+              {t("Susun gratis dan lihat pratinjaunya di HP. Anda baru membayar saat siap disebar.")}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
               <button type="button" disabled={creating} onClick={() => void handleCreateNewInvitation()} className={STUDIO_BTN_PRIMARY}>
-                {creating ? "Menyiapkan..." : "Buat undangan pertama"}
+                {creating ? t("Menyiapkan...") : t("Buat undangan pertama")}
               </button>
-              <Link href="/#tema" className={STUDIO_BTN_SECONDARY}>
-                Lihat koleksi tema
+              <Link href={intl ? `${prefix}/#themes` : "/#tema"} className={STUDIO_BTN_SECONDARY}>
+                {t("Lihat koleksi tema")}
               </Link>
             </div>
           </section>
@@ -309,7 +341,7 @@ export function DashboardClient({
                       {initials}
                     </span>
                     <span className="absolute top-3 left-3 h-6 px-2.5 inline-flex items-center rounded-pill bg-white/90 border border-vowli-border text-xs font-semibold">
-                      {inv.is_whitelabel ? "White-Label WO" : inv.tier === "pro" ? "Pro" : "Lite"}
+                      {inv.is_whitelabel ? "White-Label WO" : inv.tier === "gold" ? "Gold" : inv.tier === "pro" ? "Pro" : "Lite"}
                     </span>
                   </div>
 
@@ -326,7 +358,7 @@ export function DashboardClient({
                                 : "bg-vowli-gate text-amber-900 border-vowli-gate-line"
                           }`}
                         >
-                          {isActive ? "Aktif" : isExpired ? "Kedaluwarsa" : "Draft"}
+                          {isActive ? t("Aktif") : isExpired ? t("Kedaluwarsa") : t("Draft")}
                         </span>
                       </div>
 
@@ -336,31 +368,37 @@ export function DashboardClient({
                           type="button"
                           onClick={() => void handleCopyLink(inv)}
                           className="shrink-0 h-7 px-2 rounded-field border border-vowli-line text-xs font-semibold text-vowli-muted hover:text-vowli-ink hover:border-vowli-ink cursor-pointer transition-colors duration-150"
-                          aria-label={`Salin tautan ${inv.slug}`}
+                          aria-label={t("Salin tautan {slug}", { slug: inv.slug })}
                         >
-                          {copiedId === inv.id ? "Tersalin" : "Salin"}
+                          {copiedId === inv.id ? t("Tersalin") : t("Salin")}
                         </button>
                       </div>
 
                       <p className="text-sm text-vowli-muted">
                         {isActive && inv.expires_at ? (
                           <>
-                            Aktif sampai{" "}
-                            <strong className="vowli-num text-vowli-ink">{formatIndonesianDateLong(inv.expires_at.slice(0, 10))}</strong>
+                            {t("Aktif sampai")}{" "}
+                            <strong className="vowli-num text-vowli-ink">{fmtDate(inv.expires_at.slice(0, 10))}</strong>
                           </>
                         ) : isExpired ? (
                           inv.media_purged_at
-                            ? "Masa aktif berakhir lebih dari 45 hari lalu. Unggah ulang foto setelah memperpanjang."
-                            : "Masa aktif berakhir. Perpanjang dalam 45 hari agar foto tetap utuh."
+                            ? t("Masa aktif berakhir lebih dari 45 hari lalu. Unggah ulang foto setelah memperpanjang.")
+                            : t("Masa aktif berakhir. Perpanjang dalam 45 hari agar foto tetap utuh.")
                         ) : (
-                          "Pesan WhatsApp dan buku tamu terbuka setelah pembayaran."
+                          t("Pesan WhatsApp dan buku tamu terbuka setelah pembayaran.")
                         )}
                       </p>
                     </div>
 
                     {isExpired && (
                       <div className="rounded-control bg-vowli-gate border border-vowli-gate-line px-3 py-2.5 text-sm text-amber-950">
-                        Perpanjang <span className="vowli-num font-semibold">{formatRupiah(renewCost)}</span> untuk 365 hari lagi.
+                        {intl ? (
+                          <a href={waRenewHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                            {t("Perpanjang lewat WhatsApp untuk 365 hari lagi.")}
+                          </a>
+                        ) : (
+                          <>Perpanjang <span className="vowli-num font-semibold">{formatRupiah(renewCost)}</span> untuk 365 hari lagi.</>
+                        )}
                       </div>
                     )}
 
@@ -369,18 +407,18 @@ export function DashboardClient({
                         <>
                           <div className="grid grid-cols-2 gap-2">
                             <Link href={builderHref} className={STUDIO_BTN_PRIMARY}>
-                              Lanjutkan Edit
+                              {t("Lanjutkan Edit")}
                             </Link>
                             <Link href={`${builderHref}?tab=8`} className={STUDIO_BTN_GOLD}>
-                              Aktifkan (QRIS)
+                              {intl ? t("Aktifkan") : "Aktifkan (QRIS)"}
                             </Link>
                           </div>
                           {confirmDeleteId === inv.id ? (
                             <div className="flex items-center justify-between gap-2 rounded-control bg-red-50 border border-red-200 px-3 py-2 text-sm">
-                              <span className="text-red-800">Hapus draf ini?</span>
+                              <span className="text-red-800">{t("Hapus draf ini?")}</span>
                               <span className="flex items-center gap-1.5">
                                 <button type="button" onClick={() => setConfirmDeleteId(null)} className="h-8 px-3 rounded-field text-sm font-semibold hover:bg-white cursor-pointer">
-                                  Batal
+                                  {t("Batal")}
                                 </button>
                                 <button
                                   type="button"
@@ -390,7 +428,7 @@ export function DashboardClient({
                                   }}
                                   className="h-8 px-3 rounded-field bg-vowli-err text-white text-sm font-semibold cursor-pointer"
                                 >
-                                  Hapus
+                                  {t("Hapus")}
                                 </button>
                               </span>
                             </div>
@@ -400,7 +438,7 @@ export function DashboardClient({
                               onClick={() => setConfirmDeleteId(inv.id)}
                               className="h-9 w-full rounded-field text-sm font-semibold text-vowli-err hover:bg-red-50 cursor-pointer transition-colors duration-150"
                             >
-                              Hapus draf
+                              {t("Hapus draf")}
                             </button>
                           )}
                         </>
@@ -410,42 +448,49 @@ export function DashboardClient({
                         <>
                           <div className="grid grid-cols-3 gap-2">
                             <Link href={builderHref} className={`${STUDIO_BTN_PRIMARY} !px-2`}>
-                              Edit Builder
+                              {t("Edit Builder")}
                             </Link>
                             <Link href={`${builderHref}?tab=8`} className={`${STUDIO_BTN_SECONDARY} !px-2`}>
-                              Sebar WA
+                              {t("Sebar WA")}
                             </Link>
                             <Link href={`${builderHref}?tab=9`} className={`${STUDIO_BTN_SECONDARY} !px-2`}>
-                              Buku Tamu
+                              {t("Buku Tamu")}
                             </Link>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                             <Link href={`/${encodeURIComponent(inv.slug)}`} className="h-9 inline-flex items-center text-sm font-semibold text-vowli-royal hover:underline">
-                              Lihat live
+                              {t("Lihat live")}
                             </Link>
                             {inv.has_qr_checkin && inv.checkin_key && (
                               <Link
                                 href={`/scan/${encodeURIComponent(inv.id)}?key=${encodeURIComponent(inv.checkin_key)}`}
                                 className="h-9 inline-flex items-center text-sm font-semibold text-vowli-royal hover:underline"
                               >
-                                Meja QR
+                                {t("Meja QR")}
                               </Link>
                             )}
                             <button
                               type="button"
                               onClick={() => void handleExtendOneYear(inv)}
-                              title={`Perpanjang 365 hari (${formatRupiah(renewCost)})`}
+                              title={intl ? undefined : `Perpanjang 365 hari (${formatRupiah(renewCost)})`}
                               className="h-9 ml-auto text-sm font-semibold text-vowli-muted hover:text-vowli-ink cursor-pointer"
                             >
-                              Perpanjang +1 Thn
+                              {t("Perpanjang +1 Thn")}
                             </button>
                           </div>
+                          {mode === "cloud" && inv.is_whitelabel && woQuotaBalance !== null && (
+                            <HandoverButton
+                              invitationId={inv.id}
+                              title={inv.title}
+                              onDone={() => router.refresh()}
+                            />
+                          )}
                         </>
                       )}
 
                       {isExpired && (
                         <button type="button" onClick={() => void handleExtendOneYear(inv)} className={`${STUDIO_BTN_GOLD} w-full`}>
-                          Aktifkan Kembali (+1 Thn)
+                          {t("Aktifkan Kembali (+1 Thn)")}
                         </button>
                       )}
                     </div>
@@ -453,6 +498,40 @@ export function DashboardClient({
                 </article>
               );
             })}
+          </section>
+        )}
+
+        {handedOver.length > 0 && (
+          <section aria-labelledby="serah-klien" className="space-y-3">
+            <div>
+              <h2 id="serah-klien" className="text-lg font-bold tracking-tight">Diserahkan ke klien</h2>
+              <p className="text-sm text-vowli-muted mt-0.5">
+                Klien mengelola undangannya sendiri. Jika klien kesulitan, Anda bisa membantu mengeditnya lewat tombol Bantu edit.
+              </p>
+            </div>
+            <ul className="rounded-card bg-white border border-vowli-line divide-y divide-vowli-line">
+              {handedOver.map((h) => (
+                <li key={h.id} className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="font-semibold">{h.title}</span>
+                  <Link href={`/${encodeURIComponent(h.slug)}`} className="vowli-num text-sm text-vowli-royal hover:underline">
+                    vowli.art/{h.slug}
+                  </Link>
+                  <span className="ml-auto text-sm text-vowli-muted">
+                    {h.status === "active" && h.expires_at
+                      ? `Aktif sampai ${formatIndonesianDateLong(h.expires_at.slice(0, 10))}`
+                      : h.status === "expired"
+                        ? "Masa aktif berakhir"
+                        : "Draf"}
+                  </span>
+                  <Link
+                    href={`/builder/${encodeURIComponent(h.id)}`}
+                    className="h-9 inline-flex items-center px-4 rounded-pill border border-vowli-border bg-white text-sm font-semibold hover:border-vowli-ink transition-colors"
+                  >
+                    Bantu edit
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </main>

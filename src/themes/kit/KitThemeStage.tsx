@@ -1,16 +1,21 @@
 "use client";
 
+import { DIETARY_CHOICES, buildDietaryValue, dietaryEnabled } from "@/lib/rsvp/dietary";
+import { TIMEZONE_OFFSETS } from "@/lib/constants";
+import { useGuest } from "@/lib/i18n/GuestLangProvider";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   buildGoogleCalendarUrl,
   formatCoupleNickTitle,
   formatIndonesianDateLong,
+  resolveInstagram,
 } from "@/lib/format";
-import { extractYoutubeId } from "@/lib/validators";
+import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
+import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
 
 /**
@@ -76,17 +81,6 @@ function paletteToVars(p: ThemeKitPalette, backgroundAsset: string | null): CSSP
   };
   if (backgroundAsset) vars["--vk-bg-image"] = `url("${backgroundAsset}")`;
   return vars as CSSProperties;
-}
-
-function computeCountdown(isoDate: string) {
-  const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
-  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff / 3_600_000) % 24),
-    minutes: Math.floor((diff / 60_000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
 }
 
 const BAND_STYLE: CSSProperties = {
@@ -304,14 +298,40 @@ function ArtFramedPhoto({
   );
 }
 
+/** Kotak & gaya potong foto di lubang bingkai: mengikuti topeng bentuk bila ada, jika tidak oval/radius biasa. */
+function photoHoleStyle(win: KitArtWindow, mask: string | null | undefined, inset: number, div = 1): CSSProperties {
+  if (mask && win.shape) {
+    const m = `url(${mask})`;
+    return {
+      left: `${win.shape.left}%`,
+      top: `${win.shape.top / div}%`,
+      width: `${win.shape.width}%`,
+      height: `${win.shape.height / div}%`,
+      maskImage: m,
+      WebkitMaskImage: m,
+      maskSize: "100% 100%",
+      WebkitMaskSize: "100% 100%",
+      maskRepeat: "no-repeat",
+      WebkitMaskRepeat: "no-repeat",
+    };
+  }
+  return {
+    left: `${win.left + inset}%`,
+    top: `${(win.top + inset * win.aspect) / div}%`,
+    width: `${win.width - inset * 2}%`,
+    height: `${(win.height - inset * 2 * win.aspect) / div}%`,
+    borderRadius: win.radius,
+  };
+}
+
 /**
  * Hero layar penuh: gambar bingkai tampil utuh (tanpa dipotong/dipudarkan),
  * foto di lubang bingkai, nama & tanggal polos di bawahnya.
  */
 function ArtHeroStage({
-  art, win, photo, tone, tilt, label, title, date, ornament, instant,
+  art, win, mask, photo, tone, tilt, label, title, date, ornament, instant,
 }: {
-  art: string; win: KitArtWindow; photo: string | null; tone?: "light" | "dark"; tilt: boolean;
+  art: string; win: KitArtWindow; mask?: string | null; photo: string | null; tone?: "light" | "dark"; tilt: boolean;
   label: string; title: string; date: string; ornament: string | null; instant: boolean;
 }) {
   const inset = 1.2;
@@ -330,14 +350,8 @@ function ArtHeroStage({
         style={{ backgroundImage: "linear-gradient(180deg, transparent, var(--vk-bg-primary))" }}
       />
       <div
-        className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"} ${tilt ? "vk-tilt" : ""}`}
-        style={{
-          left: `${win.left + inset}%`,
-          top: `${win.top + inset * win.aspect}%`,
-          width: `${win.width - inset * 2}%`,
-          height: `${win.height - inset * 2 * win.aspect}%`,
-          borderRadius: win.radius,
-        }}
+        className={`absolute z-[2] overflow-hidden ${win.radius || (mask && win.shape) ? "" : "rounded-full"} ${tilt ? "vk-tilt" : ""}`}
+        style={photoHoleStyle(win, mask, inset)}
       >
         <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Utama Mempelai" priority className="w-full h-full" />
       </div>
@@ -381,9 +395,9 @@ function ArtHeroStage({
 
 /** Penutup layar penuh: bingkai utuh + foto, lalu teks penutup tepat di bawah bingkai. */
 function ArtClosingStage({
-  art, win, photo, children,
+  art, win, mask, photo, children,
 }: {
-  art: string; win: KitArtWindow; photo: string | null; children: React.ReactNode;
+  art: string; win: KitArtWindow; mask?: string | null; photo: string | null; children: React.ReactNode;
 }) {
   const inset = 1.2;
   const textTop = win.top + win.height + 6.4;
@@ -399,14 +413,8 @@ function ArtClosingStage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={art} alt="" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-full select-none" style={{ height: `${100 / f}%` }} loading="lazy" decoding="async" />
         <div
-          className={`absolute z-[2] overflow-hidden ${win.radius ? "" : "rounded-full"}`}
-          style={{
-            left: `${win.left + inset}%`,
-            top: `${(win.top + inset * win.aspect) / f}%`,
-            width: `${win.width - inset * 2}%`,
-            height: `${(win.height - inset * 2 * win.aspect) / f}%`,
-            borderRadius: win.radius,
-          }}
+          className={`absolute z-[2] overflow-hidden ${win.radius || (mask && win.shape) ? "" : "rounded-full"}`}
+          style={photoHoleStyle(win, mask, inset, f)}
         >
           <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" className="w-full h-full" />
         </div>
@@ -429,6 +437,7 @@ function ArtClosingStage({
 }
 
 function YoutubeEmbed({ url, title, aspect }: { url: string | null; title: string; aspect: "16:9" | "9:16" }) {
+  const { t, tUser, fmtDate } = useGuest();
   const videoId = extractYoutubeId(url);
   const frameClass =
     aspect === "9:16"
@@ -510,6 +519,7 @@ function AtmCard({
   sheen?: boolean;
   onCopy: (val: string, label: string) => void;
 }) {
+  const { t, tUser, fmtDate } = useGuest();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -568,20 +578,20 @@ function AtmCard({
         <span className="font-editorial text-lg font-bold tracking-[0.12em] uppercase">{bank}</span>
       </div>
       <div className="relative">
-        <div className="text-[10px] uppercase tracking-[0.2em] opacity-75">Nomor Rekening</div>
+        <div className="text-[10px] uppercase tracking-[0.2em] opacity-75">{t("Nomor Rekening")}</div>
         <div className="font-mono-tabular text-lg font-bold tracking-[0.14em]">{number}</div>
       </div>
       <div className="relative flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-[0.16em] opacity-75">Atas Nama</div>
+          <div className="text-[10px] uppercase tracking-[0.16em] opacity-75">{t("Atas Nama")}</div>
           <div className="text-xs font-semibold truncate">{holder}</div>
         </div>
         <button
           type="button"
-          onClick={() => onCopy(number, `Nomor rekening ${bank} disalin`)}
+          onClick={() => onCopy(number, t("Nomor rekening {bank} disalin", { bank }))}
           className="vk-btn-gradient px-4 py-1.5 rounded-full text-[11px] font-bold tracking-wide shadow-sm shrink-0 cursor-pointer"
         >
-          Salin Rekening
+          {t("Salin Rekening")}
         </button>
       </div>
     </div>
@@ -626,6 +636,7 @@ export function KitThemeStage({
   onSubmitRsvp,
   kit,
 }: KitThemeStageProps) {
+  const { t, tUser, fmtDate } = useGuest();
   const { assets, frame } = kit;
   const [internalOpened, setInternalOpened] = useState(false);
   const [gateUnveiling, setGateUnveiling] = useState(false);
@@ -634,7 +645,6 @@ export function KitThemeStage({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowPowerDevice, setIsLowPowerDevice] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(() => computeCountdown(content.hero_date));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [giftOpen, setGiftOpen] = useState(mode === "builder");
   const [autoScrolling, setAutoScrolling] = useState(false);
@@ -642,6 +652,8 @@ export function KitThemeStage({
   const [rsvpName, setRsvpName] = useState("");
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
+  const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
 
@@ -667,12 +679,6 @@ export function KitThemeStage({
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
-
-  useEffect(() => {
-    setCountdown(computeCountdown(content.hero_date));
-    const id = window.setInterval(() => setCountdown(computeCountdown(content.hero_date)), 1000);
-    return () => window.clearInterval(id);
-  }, [content.hero_date]);
 
   const motionActive = content.motion_enabled && !prefersReducedMotion;
   const instantReveal = isBuilder || !motionActive;
@@ -903,12 +909,13 @@ export function KitThemeStage({
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
+        ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
       showNotice("Ucapan & konfirmasi kehadiran terkirim");
     } catch (err) {
-      showNotice(err instanceof Error ? err.message : "Gagal mengirim konfirmasi RSVP.");
+      showNotice(err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."));
     } finally {
       setSubmittingRsvp(false);
     }
@@ -918,7 +925,9 @@ export function KitThemeStage({
   const lightboxPhoto = lightboxIndex !== null ? (content.gallery.photos[lightboxIndex] ?? null) : null;
   const sceneImage = assets.scene ?? assets.background;
   const photoFrameArt =
-    assets.photoFrame && kit.photoFrameWindow ? { src: assets.photoFrame, win: kit.photoFrameWindow } : null;
+    assets.photoFrame && kit.photoFrameWindow
+      ? { src: assets.photoFrame, win: kit.photoFrameWindow, mask: assets.photoMask ?? null }
+      : null;
   const plaque = kit.coverStyle === "plaque" && assets.cover && kit.coverPlaque ? kit.coverPlaque : null;
   const overlayGradient = "linear-gradient(180deg, var(--vk-overlay-from) 0%, var(--vk-overlay-to) 100%)";
   const cardStyle: CSSProperties = {
@@ -972,7 +981,7 @@ export function KitThemeStage({
             {content.cover.label_top || kit.scriptTitle}
           </div>
           <div data-vm="3" className="font-script leading-none" style={{ fontSize: "6.4cqw", color: "var(--vk-accent)" }}>
-            Save the Date
+            {t("Save the Date")}
           </div>
           <h1
             data-vm="4"
@@ -983,7 +992,7 @@ export function KitThemeStage({
           </h1>
           <Divider />
           <div data-vm="5" className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.5cqw", color: "var(--vk-muted)" }}>
-            {formatIndonesianDateLong(content.hero_date)}
+            {fmtDate(content.hero_date)}
           </div>
         </div>
         <div
@@ -999,9 +1008,9 @@ export function KitThemeStage({
             transform: gateUnveiling ? "translateY(3cqw)" : "none",
           }}
         >
-          <div style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+          <div style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>{t("Kepada Yth. Bapak/Ibu/Saudara/i")}</div>
           <div className="font-editorial font-bold break-words" style={{ fontSize: "4.4cqw", margin: "1cqw 0 2.6cqw" }}>
-            {guestName || "Tamu Undangan"}
+            {guestName || t("Tamu Undangan")}
           </div>
           <button
             type="button"
@@ -1010,7 +1019,7 @@ export function KitThemeStage({
             className="vk-btn-gradient w-full rounded-full font-bold tracking-[0.12em] uppercase shadow-md cursor-pointer"
             style={{ fontSize: "max(11px, 2.8cqw)", padding: "2.6cqw 4cqw" }}
           >
-            {content.cover.button_text}
+            {tUser(content.cover.button_text)}
           </button>
         </div>
       </div>
@@ -1028,7 +1037,17 @@ export function KitThemeStage({
     kit.coverStyle === "open" && assets.cover && living ? (
       <section
         className={`cover-stage relative ${coverMinHeightClass} w-full overflow-hidden`}
-        style={{ backgroundColor: "var(--vk-bg-secondary)", color: "var(--vk-heading)" }}
+        style={{
+          backgroundColor: "var(--vk-bg-secondary)",
+          color: living.coverInk ? living.coverInk.heading : "var(--vk-heading)",
+          ...(living.coverInk
+            ? ({
+                "--vk-heading": living.coverInk.heading,
+                "--vk-muted": living.coverInk.muted,
+                "--vk-accent": living.coverInk.accent,
+              } as CSSProperties)
+            : null),
+        }}
       >
         <div
           className="absolute left-1/2 top-1/2"
@@ -1064,13 +1083,13 @@ export function KitThemeStage({
           ))}
           <div
             className="absolute inset-x-0 flex flex-col items-center text-center"
-            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : "0 1px 12px rgba(255,255,255,0.75)" }}
+            style={{ top: `${living.coverTextTop ?? 33}%`, padding: "0 12cqw", gap: "1.6cqw", textShadow: kit.tone === "dark" || living.coverInk ? "0 1px 12px rgba(3,10,30,0.85), 0 0 3px rgba(3,10,30,0.6)" : "0 1px 12px rgba(255,255,255,0.75)" }}
           >
             <div data-vm="1" className="font-editorial font-small-caps tracking-[0.24em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
               {content.cover.label_top || kit.scriptTitle}
             </div>
             <div data-vm="3" className="font-script leading-none" style={{ fontSize: "7.4cqw", color: "var(--vk-accent)" }}>
-              Save the Date
+              {t("Save the Date")}
             </div>
             <h1
               data-vm="4"
@@ -1080,16 +1099,16 @@ export function KitThemeStage({
               {coupleTitle}
             </h1>
             <div data-vm="5" className="font-semibold tracking-[0.16em] uppercase" style={{ fontSize: "2.7cqw", color: "var(--vk-muted)" }}>
-              {formatIndonesianDateLong(content.hero_date)}
+              {fmtDate(content.hero_date)}
             </div>
             {!living.coverSplit && (
               <div data-vm="6" className="w-full flex flex-col items-center" style={{ marginTop: "3.4cqw", gap: "1cqw" }}>
-                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>{t("Kepada Yth. Bapak/Ibu/Saudara/i")}</div>
               <div className="font-editorial font-bold break-words max-w-full" style={{ fontSize: "5cqw" }}>
-                {guestName || "Tamu Undangan"}
+                {guestName || t("Tamu Undangan")}
               </div>
               <div className="italic" style={{ fontSize: "2.3cqw", color: "var(--vk-muted)" }}>
-                Mohon maaf bila ada kesalahan penulisan nama/gelar
+                {t("Mohon maaf bila ada kesalahan penulisan nama/gelar")}
               </div>
               <button
                 type="button"
@@ -1098,7 +1117,7 @@ export function KitThemeStage({
                 className="vk-btn-gradient rounded-full font-bold tracking-[0.14em] uppercase shadow-lg cursor-pointer"
                 style={{ fontSize: "max(11px, 2.9cqw)", padding: "2.8cqw 9cqw", marginTop: "2.2cqw" }}
               >
-                {content.cover.button_text}
+                {tUser(content.cover.button_text)}
               </button>
               </div>
             )}
@@ -1118,12 +1137,12 @@ export function KitThemeStage({
                   boxShadow: "0 3cqw 7cqw rgba(54,46,38,0.12)",
                 }}
               >
-                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>Kepada Yth. Bapak/Ibu/Saudara/i</div>
+                <div style={{ fontSize: "2.8cqw", color: "var(--vk-muted)" }}>{t("Kepada Yth. Bapak/Ibu/Saudara/i")}</div>
                 <div className="font-editorial font-bold break-words max-w-full" style={{ fontSize: "5.4cqw", marginTop: "0.6cqw" }}>
-                  {guestName || "Tamu Undangan"}
+                  {guestName || t("Tamu Undangan")}
                 </div>
                 <div className="italic" style={{ fontSize: "2.1cqw", color: "var(--vk-muted)", marginTop: "1cqw" }}>
-                  Mohon maaf bila ada kesalahan penulisan nama/gelar
+                  {t("Mohon maaf bila ada kesalahan penulisan nama/gelar")}
                 </div>
               </div>
               <button
@@ -1133,7 +1152,7 @@ export function KitThemeStage({
                 className="vk-btn-gradient rounded-full font-bold tracking-[0.14em] uppercase shadow-lg cursor-pointer"
                 style={{ fontSize: "max(11px, 2.9cqw)", padding: "2.8cqw 9cqw" }}
               >
-                {content.cover.button_text}
+                {tUser(content.cover.button_text)}
               </button>
             </div>
           )}
@@ -1197,19 +1216,19 @@ export function KitThemeStage({
                 />
               </div>
               <div data-vm="3" className="font-script text-3xl leading-none" style={{ color: "var(--vk-accent)" }}>
-                Save the Date
+                {t("Save the Date")}
               </div>
               <h1 data-vm="4" className="font-editorial font-small-caps text-3xl font-semibold tracking-[0.08em] leading-tight">
                 {coupleTitle}
               </h1>
               <div data-vm="5" className="text-[11px] font-medium tracking-[0.18em] uppercase" style={{ color: "var(--vk-muted)" }}>
-                {formatIndonesianDateLong(content.hero_date)}
+                {fmtDate(content.hero_date)}
               </div>
               <div data-vm="6" className="pt-2 border-t space-y-2.5" style={{ borderColor: "var(--vk-border-secondary)" }}>
                 <div className="text-[11px]" style={{ color: "var(--vk-muted)" }}>
-                  Kepada Yth. Bapak/Ibu/Saudara/i
+                  {t("Kepada Yth. Bapak/Ibu/Saudara/i")}
                 </div>
-                <div className="font-editorial text-lg font-bold break-words">{guestName || "Tamu Undangan"}</div>
+                <div className="font-editorial text-lg font-bold break-words">{guestName || t("Tamu Undangan")}</div>
                 {/* Tombol dibuat ramping & di tengah agar tetap di dalam lengkung bawah medali. */}
                 <button
                   type="button"
@@ -1217,7 +1236,7 @@ export function KitThemeStage({
                   data-vm="7"
                   className="vk-btn-gradient mx-auto block w-auto min-w-[180px] max-w-[220px] py-2.5 px-7 rounded-full text-xs font-bold tracking-[0.14em] uppercase shadow-md cursor-pointer"
                 >
-                  {content.cover.button_text}
+                  {tUser(content.cover.button_text)}
                 </button>
               </div>
             </div>
@@ -1239,17 +1258,17 @@ export function KitThemeStage({
               style={{ backgroundColor: "var(--vk-overlay-to)", borderColor: "var(--vk-border-secondary)", color: "var(--vk-on-band)" }}
             >
               <div className="text-[11px] tracking-[0.14em] uppercase opacity-85">
-                {formatIndonesianDateLong(content.hero_date)}
+                {fmtDate(content.hero_date)}
               </div>
-              <div className="text-xs opacity-85">Kepada Yth. Bapak/Ibu/Saudara/i</div>
-              <div className="font-editorial text-xl font-semibold break-words">{guestName || "Tamu Undangan"}</div>
+              <div className="text-xs opacity-85">{t("Kepada Yth. Bapak/Ibu/Saudara/i")}</div>
+              <div className="font-editorial text-xl font-semibold break-words">{guestName || t("Tamu Undangan")}</div>
               <button
                 type="button"
                 onClick={handleOpenCover}
                 data-vm="7"
                 className="vk-btn-gradient w-full py-3 px-6 rounded-full text-xs font-bold uppercase tracking-[0.15em] shadow-lg cursor-pointer"
               >
-                {content.cover.button_text}
+                {tUser(content.cover.button_text)}
               </button>
             </div>
           </>
@@ -1293,12 +1312,13 @@ export function KitThemeStage({
           <ArtHeroStage
             art={photoFrameArt.src}
             win={photoFrameArt.win}
+            mask={photoFrameArt.mask}
             photo={content.cover.photo_url}
             tone={kit.tone}
             tilt={livingAnimated}
             label={content.cover.label_top || kit.scriptTitle}
             title={coupleTitle}
-            date={formatIndonesianDateLong(content.hero_date)}
+            date={fmtDate(content.hero_date)}
             ornament={assets.ornament}
             instant={instantReveal}
           />
@@ -1343,7 +1363,7 @@ export function KitThemeStage({
             {coupleTitle}
           </h1>
           <p className="text-xs font-semibold tracking-[0.2em] uppercase" style={{ color: "var(--vk-muted)" }}>
-            {formatIndonesianDateLong(content.hero_date)}
+            {fmtDate(content.hero_date)}
           </p>
           <Ornament src={assets.ornament} compact />
         </Reveal>
@@ -1362,7 +1382,11 @@ export function KitThemeStage({
                 <MediaSlot
                   src={content.quote.photo_url}
                   label="Foto Kutipan"
-                  className="w-full aspect-[2.5/1] rounded-2xl"
+                  className={
+                    content.quote.photo_shape === "portrait"
+                      ? "block w-[70%] mx-auto aspect-[3/4] rounded-2xl"
+                      : "w-full aspect-[2.5/1] rounded-2xl"
+                  }
                 />
               )}
               <h2 className="font-script text-[2.5rem] leading-none pt-2" style={{ color: "var(--vk-text)" }}>
@@ -1388,8 +1412,7 @@ export function KitThemeStage({
             <div className="space-y-2">
               <SectionTitle script="The Bride & Groom" />
               <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-                Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan
-                pernikahan putra-putri kami:
+                {t("Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami:")}
               </p>
             </div>
             <div className="space-y-7">
@@ -1425,18 +1448,22 @@ export function KitThemeStage({
                       {entry.person.full}
                     </h3>
                     <p className="text-xs max-w-[270px] mx-auto leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-                      {entry.person.parents}
+                      {tUser(entry.person.parents)}
                     </p>
                   </div>
-                  {entry.person.ig && (
-                    <button
-                      type="button"
-                      onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)}
-                      className="vk-btn-secondary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide cursor-pointer"
-                    >
-                      Instagram · {entry.person.ig}
-                    </button>
-                  )}
+                  {entry.person.ig && (() => {
+                    const ig = resolveInstagram(entry.person.ig);
+                    const cls = "vk-btn-secondary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide cursor-pointer";
+                    return ig ? (
+                      <a href={ig.url} target="_blank" rel="noopener noreferrer" className={cls}>
+                        Instagram · @{ig.handle}
+                      </a>
+                    ) : (
+                      <button type="button" onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)} className={cls}>
+                        Instagram · {entry.person.ig}
+                      </button>
+                    );
+                  })()}
                 </div>
               ))}
             </div>
@@ -1448,26 +1475,13 @@ export function KitThemeStage({
       {content.sections.events && (
         <section data-inv-sec="acara" className="relative z-10 px-5 py-13 text-center overflow-hidden" style={BAND_STYLE}>
           <Reveal instant={instantReveal} className="max-w-[352px] mx-auto space-y-6">
-            <SectionTitle script="Save The Date" sub={formatIndonesianDateLong(content.hero_date)} onBand />
-            <div className="grid grid-cols-4 gap-2.5 max-w-[330px] mx-auto tabular-nums">
-              {[
-                { label: "Hari", val: countdown.days },
-                { label: "Jam", val: countdown.hours },
-                { label: "Menit", val: countdown.minutes },
-                { label: "Detik", val: countdown.seconds },
-              ].map((unit) => (
-                <div
-                  key={unit.label}
-                  className="rounded-xl py-3 px-1 shadow-md"
-                  style={{ backgroundColor: "var(--vk-surface)", color: "var(--vk-heading)" }}
-                >
-                  <div className="text-2xl font-bold leading-none">{String(unit.val).padStart(2, "0")}</div>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider mt-1" style={{ color: "var(--vk-muted)" }}>
-                    {unit.label}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <SectionTitle script="Save The Date" sub={fmtDate(content.hero_date)} onBand />
+            <CountdownTiles
+              heroDate={content.hero_date}
+                  utcOffset={TIMEZONE_OFFSETS[content.timezone].utcOffset}
+              tileStyle={{ backgroundColor: "var(--vk-surface)", color: "var(--vk-heading)" }}
+              labelStyle={{ color: "var(--vk-muted)" }}
+            />
             <div className="space-y-5 pt-2">
               {activeEvents.map((ev) => (
                 <div
@@ -1490,12 +1504,12 @@ export function KitThemeStage({
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundColor: "var(--vk-surface)", opacity: 0.9 }} />
                   <div className="relative z-10 space-y-2.5">
                     <h3 className="font-script text-[2.4rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
-                      {ev.title}
+                      {tUser(ev.title)}
                     </h3>
                     <div className="h-px w-16 mx-auto" style={{ backgroundColor: "var(--vk-border-secondary)" }} />
-                    <div className="font-editorial text-lg font-bold">{formatIndonesianDateLong(ev.date)}</div>
+                    <div className="font-editorial text-lg font-bold">{fmtDate(ev.date)}</div>
                     <div className="text-xs font-semibold tracking-wider uppercase" style={{ color: "var(--vk-muted)" }}>
-                      Pukul {ev.time} {content.timezone}
+                      {t("Pukul")} {tUser(ev.time)} {content.timezone}
                     </div>
                     <div className="pt-1.5 space-y-1">
                       <div className="text-xs font-bold uppercase tracking-wide">{ev.venue}</div>
@@ -1511,7 +1525,7 @@ export function KitThemeStage({
                           rel="noopener noreferrer"
                           className="vk-btn-default px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm"
                         >
-                          Petunjuk Google Maps
+                          {t("Petunjuk Google Maps")}
                         </a>
                       )}
                       <a
@@ -1521,7 +1535,7 @@ export function KitThemeStage({
                         className="px-4 py-1.5 rounded-full text-[11px] font-semibold border transition hover:opacity-80"
                         style={{ borderColor: "var(--vk-border)", color: "var(--vk-heading)" }}
                       >
-                        + Simpan ke Kalender
+                        {t("+ Simpan ke Kalender")}
                       </a>
                     </div>
                   </div>
@@ -1538,7 +1552,7 @@ export function KitThemeStage({
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-4">
             <SectionTitle script="Live Streaming" />
             <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-              Saksikan akad dan resepsi kami secara daring melalui siaran berikut:
+              {t("Saksikan akad dan resepsi kami secara daring melalui siaran berikut:")}
             </p>
             <div className="rounded-3xl p-4 space-y-3 shadow-xl" style={cardStyle}>
               <YoutubeEmbed url={content.live_streaming.url} title={`Live Streaming ${coupleTitle}`} aspect="16:9" />
@@ -1550,14 +1564,14 @@ export function KitThemeStage({
                     rel="noopener noreferrer"
                     className="vk-btn-gradient px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider"
                   >
-                    Buka Siaran
+                    {t("Buka Siaran")}
                   </a>
                   <button
                     type="button"
-                    onClick={() => copyValue(content.live_streaming.url, "Tautan live streaming disalin")}
+                    onClick={() => copyValue(content.live_streaming.url, t("Tautan live streaming disalin"))}
                     className="vk-btn-secondary px-4 py-2 rounded-full text-[11px] font-semibold cursor-pointer"
                   >
-                    Salin Link
+                    {t("Salin Link")}
                   </button>
                 </div>
               )}
@@ -1604,7 +1618,7 @@ export function KitThemeStage({
       {content.sections.gallery && (
         <section data-inv-sec="galeri" className="relative z-10 px-6 py-12 text-center" style={{ backgroundColor: "var(--vk-bg-primary)" }}>
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-5">
-            <SectionTitle script="Our Moments" sub="Potret Kebahagiaan Kami" />
+            <SectionTitle script="Our Moments" sub={t("Potret Kebahagiaan Kami")} />
             {photoCount > 0 ? (
               <div className="grid grid-cols-2 gap-2.5">
                 {content.gallery.photos.map((photoUrl, idx) => {
@@ -1656,7 +1670,7 @@ export function KitThemeStage({
       )}
 
       {/* WEDDING GIFT */}
-      {content.sections.gift && (
+      {content.sections.gift && hasGiftContent(content) && (
         <section data-inv-sec="gift" className="relative z-10 px-6 py-12 text-center" style={{ backgroundColor: "var(--vk-bg-secondary)" }}>
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-4">
             {assets.giftIcon && (
@@ -1665,8 +1679,7 @@ export function KitThemeStage({
             )}
             <SectionTitle script="Wedding Gift" />
             <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-              Doa restu Bapak/Ibu/Saudara/i sudah lebih dari cukup bagi kami. Bila ingin mengirim tanda
-              kasih, silakan tekan tombol di bawah ini.
+              {t("Doa restu Bapak/Ibu/Saudara/i sudah lebih dari cukup bagi kami. Bila ingin mengirim tanda kasih, silakan tekan tombol di bawah ini.")}
             </p>
             <button
               type="button"
@@ -1674,7 +1687,7 @@ export function KitThemeStage({
               onClick={() => setGiftOpen((v) => !v)}
               className="vk-btn-gradient inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.14em] shadow-lg cursor-pointer"
             >
-              <span>{giftOpen ? "Tutup Amplop Digital" : "Kirim Tanda Kasih"}</span>
+              <span>{giftOpen ? t("Tutup Amplop Digital") : t("Kirim Tanda Kasih")}</span>
               <span aria-hidden="true">{giftOpen ? "▴" : "▾"}</span>
             </button>
             {giftOpen && (
@@ -1695,7 +1708,7 @@ export function KitThemeStage({
                 {content.gifts.physical_kado.enabled && (
                   <div className="rounded-2xl p-5 space-y-2 shadow-md" style={cardStyle}>
                     <div className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: "var(--vk-heading)" }}>
-                      Kirim Kado Fisik
+                      {t("Kirim Kado Fisik")}
                     </div>
                     <div className="text-xs font-bold">{content.gifts.physical_kado.name}</div>
                     <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
@@ -1706,19 +1719,19 @@ export function KitThemeStage({
                       onClick={() =>
                         copyValue(
                           `${content.gifts.physical_kado.name} — ${content.gifts.physical_kado.address}`,
-                          "Alamat pengiriman kado disalin",
+                          t("Alamat pengiriman kado disalin"),
                         )
                       }
                       className="vk-btn-gradient mt-1 px-4 py-1.5 rounded-full text-[11px] font-bold cursor-pointer"
                     >
-                      Salin Alamat
+                      {t("Salin Alamat")}
                     </button>
                   </div>
                 )}
                 {content.gifts.personal_qris.enabled && (
                   <div className="rounded-2xl p-5 text-center space-y-2.5 shadow-md" style={cardStyle}>
                     <div className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: "var(--vk-heading)" }}>
-                      QRIS Tanda Kasih
+                      {content.meta.country === "my" ? "DuitNow QR" : content.meta.country === "sg" ? "PayNow QR" : "QRIS Tanda Kasih"}
                     </div>
                     <MediaSlot src={content.gifts.personal_qris.image_url} label="Kode QRIS (1:1)" className="w-44 h-44 mx-auto rounded-xl" />
                   </div>
@@ -1733,16 +1746,16 @@ export function KitThemeStage({
       {content.sections.rsvp && (
         <section data-inv-sec="rsvp" className="relative z-10 px-5 py-13 text-center" style={BAND_STYLE}>
           <Reveal instant={instantReveal} className="max-w-[350px] mx-auto space-y-5">
-            <SectionTitle script="Best Wish" sub="Doa restu & konfirmasi kehadiran" onBand />
+            <SectionTitle script="Best Wish" sub={t("Doa restu & konfirmasi kehadiran")} onBand />
             <div
               className="rounded-[28px] p-5 text-left shadow-2xl space-y-4"
               style={{ backgroundColor: "var(--vk-surface)", border: "2px solid var(--vk-border-secondary)", color: "var(--vk-text)" }}
             >
               {!rsvpEnabled ? (
                 <div className="text-center py-3 space-y-1.5">
-                  <div className="text-xs font-bold">Buku tamu aktif setelah undangan dipublikasikan</div>
+                  <div className="text-xs font-bold">{t("Buku tamu aktif setelah undangan dipublikasikan")}</div>
                   <p className="text-[11px] leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-                    Pada mode pratinjau, formulir kehadiran dan daftar ucapan belum bisa dipakai.
+                    {t("Pada mode pratinjau, formulir kehadiran dan daftar ucapan belum bisa dipakai.")}
                   </p>
                 </div>
               ) : (
@@ -1754,8 +1767,8 @@ export function KitThemeStage({
                       maxLength={100}
                       value={rsvpName}
                       onChange={(e) => setRsvpName(e.target.value)}
-                      placeholder="Nama Lengkap Anda"
-                      aria-label="Nama lengkap"
+                      placeholder={t("Nama Lengkap Anda")}
+                      aria-label={t("Nama lengkap")}
                       className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                       style={{ borderColor: "var(--vk-border-secondary)" }}
                     />
@@ -1763,36 +1776,63 @@ export function KitThemeStage({
                       <select
                         value={rsvpAttendance}
                         onChange={(e) => setRsvpAttendance(e.target.value as ThemeRsvpAttendanceCompat)}
-                        aria-label="Kehadiran"
+                        aria-label={t("Kehadiran")}
                         className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                         style={{ borderColor: "var(--vk-border-secondary)" }}
                       >
-                        <option value="Hadir">Hadir</option>
-                        <option value="Ragu">Masih Ragu</option>
-                        <option value="Tidak Hadir">Berhalangan</option>
+                        <option value="Hadir">{t("Hadir")}</option>
+                        <option value="Ragu">{t("Masih Ragu")}</option>
+                        <option value="Tidak Hadir">{t("Berhalangan")}</option>
                       </select>
                       <select
                         value={rsvpPax}
                         onChange={(e) => setRsvpPax(Number(e.target.value))}
-                        aria-label="Jumlah tamu"
+                        aria-label={t("Jumlah tamu")}
                         className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                         style={{ borderColor: "var(--vk-border-secondary)" }}
                       >
                         {[1, 2, 3, 4, 5].map((n) => (
                           <option key={n} value={n}>
-                            {n} Orang
+                            {n} {t("Orang")}
                           </option>
                         ))}
                       </select>
                     </div>
+                    {dietaryEnabled(content) && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={dietChoice}
+                          onChange={(e) => setDietChoice(e.target.value)}
+                          aria-label={t("Pilihan makanan")}
+                          className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                          style={{ borderColor: "var(--vk-border-secondary)" }}
+                        >
+                          {DIETARY_CHOICES.map((d) => (
+                            <option key={d} value={d}>
+                              {t(d)}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={dietNote}
+                          onChange={(e) => setDietNote(e.target.value)}
+                          placeholder={t("Catatan makanan (opsional)")}
+                          aria-label={t("Catatan makanan (opsional)")}
+                          className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                          style={{ borderColor: "var(--vk-border-secondary)" }}
+                        />
+                      </div>
+                    )}
                     <textarea
                       rows={3}
                       required
                       maxLength={600}
                       value={rsvpMessage}
                       onChange={(e) => setRsvpMessage(e.target.value)}
-                      placeholder="Tuliskan ucapan & doa Anda..."
-                      aria-label="Ucapan"
+                      placeholder={t("Tuliskan ucapan & doa Anda...")}
+                      aria-label={t("Ucapan")}
                       className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                       style={{ borderColor: "var(--vk-border-secondary)" }}
                     />
@@ -1801,7 +1841,7 @@ export function KitThemeStage({
                       disabled={submittingRsvp}
                       className="vk-btn-gradient w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.14em] shadow-md cursor-pointer disabled:opacity-50"
                     >
-                      {submittingRsvp ? "Mengirim..." : "Kirim Ucapan & Konfirmasi"}
+                      {submittingRsvp ? t("Mengirim...") : t("Kirim Ucapan & Konfirmasi")}
                     </button>
                   </form>
                   {rsvps.length > 0 && (
@@ -1821,7 +1861,7 @@ export function KitThemeStage({
                                 color: entry.attendance === "Hadir" ? (kit.tone === "dark" ? "#6EE7B7" : "#065F46") : "var(--vk-muted)",
                               }}
                             >
-                              {entry.attendance} · {entry.pax} org
+                              {t(entry.attendance)} · {entry.pax} {t("org")}
                             </span>
                           </div>
                           <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
@@ -1847,7 +1887,7 @@ export function KitThemeStage({
           {turutMengundang && (
             <div className={`rounded-2xl px-4 py-5 space-y-4 ${photoFrameArt ? "mx-6 max-w-[336px] sm:mx-auto" : ""}`} style={cardStyle}>
               <div className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: "var(--vk-accent)" }}>
-                Turut Mengundang
+                {t("Turut Mengundang")}
               </div>
               {turutMengundang.groups.map((group) => (
                 <div key={group.label} className="space-y-1.5">
@@ -1865,12 +1905,12 @@ export function KitThemeStage({
             </div>
           )}
           {photoFrameArt ? (
-            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} photo={content.closing.photo_url}>
+            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} mask={photoFrameArt.mask} photo={content.closing.photo_url}>
               <p className="text-xs leading-relaxed" style={{ color: "var(--vk-text)" }}>
-                {content.closing.text}
+                {tUser(content.closing.text)}
               </p>
               <div className="space-y-1 pt-1">
-                <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">Kami yang berbahagia,</div>
+                <div className="text-[11px] uppercase tracking-[0.2em] opacity-80">{t("Kami yang berbahagia,")}</div>
                 <div className="font-script text-[2.5rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
                   {coupleTitle}
                 </div>
@@ -1880,10 +1920,10 @@ export function KitThemeStage({
             <>
               <FramedPhoto frame={frame} src={content.closing.photo_url} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" sizeClass="w-44 h-56" />
               <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
-                {content.closing.text}
+                {tUser(content.closing.text)}
               </p>
               <div className="space-y-1 pt-1">
-                <div className="text-[11px] uppercase tracking-[0.2em] opacity-75">Kami yang berbahagia,</div>
+                <div className="text-[11px] uppercase tracking-[0.2em] opacity-75">{t("Kami yang berbahagia,")}</div>
                 <div className="font-script text-[2.5rem] leading-tight" style={{ color: "var(--vk-accent)" }}>
                   {coupleTitle}
                 </div>
@@ -1893,7 +1933,7 @@ export function KitThemeStage({
           <Ornament src={assets.ornament} compact />
           {footerBrand.kind === "lite_vowli" && (
             <div className={`pt-4 border-t text-[11px] opacity-75 ${photoFrameArt ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
-              Dibuat dengan <strong>Vowli</strong>
+              {t("Dibuat dengan")} <strong>Vowli</strong>
             </div>
           )}
           {footerBrand.kind === "whitelabel" && (
@@ -1909,10 +1949,10 @@ export function KitThemeStage({
       {!isBuilder && (
         <div className="sticky bottom-20 float-right mr-3.5 z-30 flex flex-col items-center gap-2">
           {[
-            { key: "top", label: "Kembali ke atas", icon: "↑", active: false, onClick: scrollToTop, show: true },
+            { key: "top", label: t("Kembali ke atas"), icon: "↑", active: false, onClick: scrollToTop, show: true },
             {
               key: "auto",
-              label: autoScrolling ? "Hentikan gulir otomatis" : "Mulai gulir otomatis",
+              label: autoScrolling ? t("Hentikan gulir otomatis") : t("Mulai gulir otomatis"),
               icon: autoScrolling ? "❚❚" : "↓",
               active: autoScrolling,
               onClick: () => setAutoScrolling((v) => !v),
@@ -1920,7 +1960,7 @@ export function KitThemeStage({
             },
             {
               key: "bgm",
-              label: bgmPlaying ? "Jeda musik latar" : "Putar musik latar",
+              label: bgmPlaying ? t("Jeda musik latar") : t("Putar musik latar"),
               icon: bgmPlaying ? "♪" : "▶",
               active: bgmPlaying,
               onClick: togglePlayPause,
@@ -1947,15 +1987,15 @@ export function KitThemeStage({
 
       {/* NAVIGASI BAWAH */}
       <nav
-        aria-label="Navigasi seksi undangan"
+        aria-label={t("Navigasi seksi undangan")}
         className="sticky bottom-3 z-20 mx-3 px-2.5 py-2 rounded-full backdrop-blur-md shadow-xl flex items-center justify-around text-[10px] font-bold tracking-wide clear-both"
         style={{ backgroundColor: "var(--vk-btn-default-bg)", color: "var(--vk-btn-default-text)" }}
       >
         {[
-          { key: "mempelai", label: "Mempelai", show: content.sections.brideGroom },
-          { key: "acara", label: "Acara", show: content.sections.events },
-          { key: "galeri", label: "Galeri", show: content.sections.gallery },
-          { key: "gift", label: "Gift", show: content.sections.gift },
+          { key: "mempelai", label: t("Mempelai"), show: content.sections.brideGroom },
+          { key: "acara", label: t("Acara"), show: content.sections.events },
+          { key: "galeri", label: t("Galeri"), show: content.sections.gallery },
+          { key: "gift", label: t("Gift"), show: content.sections.gift && hasGiftContent(content) },
           { key: "rsvp", label: "RSVP", show: content.sections.rsvp },
         ]
           .filter((n) => n.show)
@@ -2069,7 +2109,7 @@ export function KitThemeStage({
         )}
         {mode === "preview" && (
           <div className="sticky top-0 z-40 bg-amber-300 text-stone-950 text-[10px] font-bold uppercase tracking-[0.16em] text-center py-1.5 px-3">
-            Pratinjau Draf 48 Jam · Belum Aktif
+            {t("Pratinjau Draf 48 Jam · Belum Aktif")}
           </div>
         )}
         {isCoverOpened ? (
@@ -2090,7 +2130,7 @@ export function KitThemeStage({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Pratinjau foto galeri"
+          aria-label={t("Pratinjau foto galeri")}
           className="fixed inset-0 z-50 bg-black/92 flex flex-col items-center justify-center p-4"
           onClick={() => setLightboxIndex(null)}
         >
@@ -2117,7 +2157,7 @@ export function KitThemeStage({
               onClick={() => setLightboxIndex((lightboxIndex + 1) % photoCount)}
               className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 font-semibold cursor-pointer"
             >
-              Berikutnya →
+              {t("Berikutnya →")}
             </button>
             <button
               type="button"

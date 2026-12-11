@@ -167,8 +167,8 @@ export function useBgmPlayer(bgm: InvitationBgm, active = true): UseBgmPlayerRes
         ytMountRef.current.appendChild(targetDiv);
 
         const player = new YT.Player(targetDiv, {
-          width: 1,
-          height: 1,
+          width: 160,
+          height: 90,
           videoId,
           playerVars: {
             autoplay: 0,

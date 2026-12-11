@@ -1,8 +1,12 @@
 "use client";
 
 import {
+  FileText,
   Gauge,
+  Magnet,
   Palette,
+  Rocket,
+  Users,
   ReceiptText,
   ShieldCheck,
   Tag,
@@ -10,6 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PesananCepatPanel } from "@/app/admin/PesananCepatPanel";
+import { PelangganPanel } from "@/app/admin/PelangganPanel";
+import { LeadsPanel } from "@/app/admin/LeadsPanel";
+import { ArtikelPanel } from "@/app/admin/ArtikelPanel";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -27,6 +35,7 @@ import {
 const VOUCHER_ITEM_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: "lite", label: "Paket Lite" },
   { id: "pro", label: "Paket Pro" },
+  { id: "gold", label: "Paket Gold" },
   { id: "renew_1y", label: "Perpanjangan" },
   { id: "quota_10", label: "WO 10 kuota" },
   { id: "quota_25", label: "WO 25 kuota" },
@@ -52,6 +61,14 @@ export interface AdminTransactionItem {
   status: string;
   paid_at: string | null;
   created_at: string;
+  /** Terisi untuk pembayaran luar negeri (Stripe), mis. "$29"; kosong = rupiah. */
+  amount_label?: string;
+  /** Metode bayar sebenarnya (Stripe tampil "Kartu · Stripe (MYR)"). */
+  method_label?: string;
+  origin?: "stripe" | "local";
+  country?: string;
+  customer_email?: string | null;
+  customer_name?: string | null;
 }
 
 export interface AdminWebhookLogItem {
@@ -79,7 +96,7 @@ export interface AdminVoucherItem {
 export interface AdminThemeItem {
   id: string;
   name: string;
-  min_tier: "lite" | "pro";
+  min_tier: "lite" | "pro" | "gold";
   supports_3d: boolean;
   is_active: boolean;
 }
@@ -96,6 +113,7 @@ interface AdminClientProps {
   mode: "cloud" | "local";
   stats: {
     totalGmvIdr: number;
+    revenueByCurrency?: Array<{ currency: string; total: number; count: number }>;
     paidTransactionsCount: number;
     activeInvitationsCount: number;
     draftInvitationsCount: number;
@@ -121,10 +139,11 @@ export function AdminClient({
   initialResellers,
 }: AdminClientProps) {
   const [tab, setTab] = useState<
-    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog"
+    "overview" | "tx" | "webhooks" | "pricing" | "vouchers" | "catalog" | "quick" | "customers" | "leads" | "artikel"
   >("overview");
   const [txQuery, setTxQuery] = useState("");
   const [txStatus, setTxStatus] = useState<"all" | "pending" | "paid" | "expired">("all");
+  const [txOrigin, setTxOrigin] = useState<"all" | "local" | "stripe">("all");
   const [inspectLog, setInspectLog] = useState<AdminWebhookLogItem | null>(null);
   const [voucherDrawerOpen, setVoucherDrawerOpen] = useState(false);
   const submitAttempt = useRef(false);
@@ -222,12 +241,15 @@ export function AdminClient({
     return transactions.filter(
       (t) =>
         (txStatus === "all" || t.status === txStatus) &&
+        (txOrigin === "all" || (t.origin ?? "local") === txOrigin) &&
         (!q ||
+          (t.customer_email ?? "").toLowerCase().includes(q) ||
+          (t.customer_name ?? "").toLowerCase().includes(q) ||
           t.gateway_ref.toLowerCase().includes(q) ||
           t.item_type.toLowerCase().includes(q) ||
           t.status.toLowerCase().includes(q)),
     );
-  }, [transactions, txQuery, txStatus]);
+  }, [transactions, txQuery, txStatus, txOrigin]);
 
   // Tutup laci voucher setelah simpan berhasil (tanpa galat dan tidak sedang memproses).
   useEffect(() => {
@@ -412,6 +434,10 @@ export function AdminClient({
 
   const navItems = [
     { id: "overview", label: "Ringkasan", icon: Gauge, badge: 0 },
+    { id: "quick", label: "Pesanan Cepat", icon: Rocket, badge: 0 },
+    { id: "leads", label: "Leads", icon: Magnet, badge: 0 },
+    { id: "artikel", label: "Artikel", icon: FileText, badge: 0 },
+    { id: "customers", label: "Pelanggan", icon: Users, badge: 0 },
     { id: "tx", label: "Transaksi", icon: ReceiptText, badge: pendingTxCount },
     { id: "webhooks", label: "Log Webhook", icon: ShieldCheck, badge: 0 },
     { id: "pricing", label: "Harga", icon: Tag, badge: 0 },
@@ -485,6 +511,11 @@ export function AdminClient({
           </div>
         )}
 
+        {tab === "quick" && <PesananCepatPanel />}
+        {tab === "customers" && <PelangganPanel />}
+        {tab === "leads" && <LeadsPanel />}
+        {tab === "artikel" && <ArtikelPanel />}
+
         {tab === "overview" && (
           <section className="space-y-4">
             {pendingTxCount > 0 && (
@@ -512,6 +543,18 @@ export function AdminClient({
                   {formatRupiah(stats.totalGmvIdr)}
                 </div>
               </div>
+              {(stats.revenueByCurrency ?? []).filter((r) => r.currency !== "IDR").map((r) => {
+                const sym: Record<string, string> = { MYR: "RM", SGD: "S$", GBP: "£", USD: "$", AED: "AED " };
+                return (
+                  <div key={r.currency} className="bg-white border border-vowli-line rounded-card p-5 space-y-1">
+                    <div className="text-xs text-vowli-muted">Pendapatan {r.currency} (kartu)</div>
+                    <div className="vowli-num text-xl font-bold text-vowli-ink">
+                      {(sym[r.currency] ?? r.currency + " ") + (r.total / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-[11px] text-vowli-muted">{r.count} transaksi lunas</div>
+                  </div>
+                );
+              })}
               {[
                 { label: "Transaksi lunas", v: stats.paidTransactionsCount, tone: "text-vowli-ok" },
                 { label: "Undangan aktif (1 tahun)", v: stats.activeInvitationsCount, tone: "text-vowli-ink" },
@@ -553,7 +596,7 @@ export function AdminClient({
                 type="search"
                 value={txQuery}
                 onChange={(e) => setTxQuery(e.target.value)}
-                placeholder="Cari referensi VWL-... atau status"
+                placeholder="Cari referensi, email, atau status"
                 aria-label="Cari transaksi"
                 className="w-full sm:w-64 min-h-11 rounded-field border border-vowli-line bg-white px-3 text-sm focus:outline-none focus:border-vowli-royal focus:ring-2 focus:ring-vowli-royal/15"
               />
@@ -584,16 +627,41 @@ export function AdminClient({
               ))}
             </div>
 
+            <div role="group" aria-label="Filter asal pembayaran" className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "all", label: "Semua negara" },
+                  { id: "local", label: "Indonesia (QRIS)" },
+                  { id: "stripe", label: "Luar negeri (kartu)" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={txOrigin === f.id}
+                  onClick={() => setTxOrigin(f.id)}
+                  className={`vowli-ui h-9 px-3.5 rounded-full text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
+                    txOrigin === f.id
+                      ? "bg-vowli-ink text-white border-vowli-ink"
+                      : "bg-white text-vowli-muted border-vowli-line hover:text-vowli-ink"
+                  }`}
+                >
+                  {f.label} <span className="vowli-num opacity-70">{transactions.filter((t) => f.id === "all" || (t.origin ?? "local") === f.id).length}</span>
+                </button>
+              ))}
+            </div>
+
             {filteredTx.length === 0 ? (
               <p className="py-8 text-center text-sm text-vowli-muted">
                 Tidak ada transaksi yang cocok dengan filter ini.
               </p>
             ) : (
               <div className="overflow-x-auto -mx-1">
-                <table className="w-full text-left text-sm min-w-[720px]">
+                <table className="w-full text-left text-sm min-w-[860px]">
                   <thead className="border-b border-vowli-line text-vowli-muted text-xs">
                     <tr>
                       <th className="py-2 px-1 pr-3 font-semibold">Referensi</th>
+                      <th className="py-2 pr-3 font-semibold">Pembeli</th>
                       <th className="py-2 pr-3 font-semibold">Paket</th>
                       <th className="py-2 pr-3 font-semibold">Metode</th>
                       <th className="py-2 pr-3 font-semibold text-right">Nominal</th>
@@ -608,10 +676,14 @@ export function AdminClient({
                         <td className="py-3 px-1 pr-3 font-mono-tabular font-semibold">
                           {tx.gateway_ref}
                         </td>
+                        <td className="py-3 pr-3 text-xs normal-case">
+                          <div className="font-semibold truncate max-w-[11rem]">{tx.customer_email ?? "-"}</div>
+                          {tx.country ? <div className="text-vowli-muted">{tx.country}</div> : null}
+                        </td>
                         <td className="py-3 pr-3 uppercase">{tx.item_type}</td>
-                        <td className="py-3 pr-3 uppercase">{tx.payment_method}</td>
+                        <td className="py-3 pr-3 uppercase">{tx.method_label ?? tx.payment_method}</td>
                         <td className="py-3 pr-3 font-semibold text-right">
-                          {formatRupiah(tx.gross_amount)}
+                          {tx.amount_label ?? formatRupiah(tx.gross_amount)}
                         </td>
                         <td className="py-3 pr-3">
                           <span
@@ -634,7 +706,7 @@ export function AdminClient({
                         </td>
                         <td className="py-3 pr-3 text-vowli-muted">{tx.created_at.slice(0, 16)}</td>
                         <td className="py-3 text-right">
-                          {(tx.status === "pending" || tx.status === "expired") && (
+                          {(tx.status === "pending" || tx.status === "expired") && !tx.amount_label && (
                             <button
                               type="button"
                               disabled={confirmingRef === tx.gateway_ref}

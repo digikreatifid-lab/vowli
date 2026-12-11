@@ -15,7 +15,7 @@ const createVoucherSchema = z.object({
   discount_type: z.enum(["fixed", "percent"]),
   discount_value: z.number().int().positive(),
   applicable_items: z
-    .array(z.enum(["lite", "pro", "renew_1y", "quota_10", "quota_25"]))
+    .array(z.enum(["lite", "pro", "gold", "renew_1y", "quota_10", "quota_25"]))
     .min(1)
     .default(["pro"]),
   max_uses: z.number().int().positive().nullable().default(null),

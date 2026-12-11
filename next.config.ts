@@ -112,6 +112,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Respons API berisi data pribadi: jangan pernah disimpan cache (browser/Cloudflare).
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+      },
+      {
         source: "/preview/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },

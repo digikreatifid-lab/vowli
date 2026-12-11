@@ -121,7 +121,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
     db
       .from("transactions")
-      .select("id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at")
+      .select("id, user_id, gateway_ref, item_type, payment_method, gross_amount, status, paid_at, created_at, gateway_provider, addons_json")
       .order("created_at", { ascending: false })
       .limit(100),
     db.from("invitations").select("status"),
@@ -139,9 +139,43 @@ export default async function AdminPage() {
     db.from("app_settings").select("value").eq("key", "pricing").maybeSingle(),
   ]);
 
-  const allTx = txRows ?? [];
-  const paidTx = allTx.filter((t) => t.status === "paid");
+  // Email pembeli untuk daftar invoice (mudah dicocokkan dan dihubungi, termasuk pelanggan luar negeri).
+  const txUserIds = [...new Set((txRows ?? []).map((t) => t.user_id).filter(Boolean))];
+  const { data: txProfiles } = txUserIds.length
+    ? await db.from("profiles").select("id, email, name").in("id", txUserIds)
+    : { data: [] as Array<{ id: string; email: string | null; name: string }> };
+  const profileById = new Map((txProfiles ?? []).map((p) => [p.id, p]));
+  const CURRENCY_COUNTRY: Record<string, string> = { myr: "MY", sgd: "SG", gbp: "GB", usd: "US", aed: "AE" };
+
+  const allTx = (txRows ?? []).map(({ gateway_provider, addons_json, user_id, ...t }) => {
+    const addons = (addons_json ?? {}) as Record<string, unknown>;
+    const isStripe = gateway_provider === "stripe" || gateway_provider === "dodo";
+    const currency = isStripe && typeof addons.currency === "string" ? addons.currency.toLowerCase() : "idr";
+    const prof = user_id ? profileById.get(user_id) : undefined;
+    return {
+      ...t,
+      amount_label: isStripe && typeof addons.display === "string" ? addons.display : undefined,
+      // payment_method bernilai "qris" hanya sebagai isian bawaan untuk Stripe, jadi tampilkan metode yang benar.
+      method_label: isStripe ? `Kartu · ${gateway_provider === "dodo" ? "Dodo" : "Stripe"} (${currency.toUpperCase()})` : undefined,
+      origin: (isStripe ? "stripe" : "local") as "stripe" | "local",
+      country: isStripe ? (CURRENCY_COUNTRY[currency] ?? "") : "ID",
+      customer_email: prof?.email ?? null,
+      customer_name: prof?.name ?? null,
+    };
+  });
+  const paidTx = allTx.filter((t) => t.status === "paid" && !t.amount_label);
   const totalGmvIdr = paidTx.reduce((sum, t) => sum + t.gross_amount, 0);
+  // Pendapatan per mata uang: IDR dari transaksi lokal, mata uang lain dari Stripe.
+  const revMap = new Map<string, { currency: string; total: number; count: number }>();
+  for (const t of allTx) {
+    if (t.status !== "paid") continue;
+    const cur = t.origin === "stripe" ? (t.method_label?.match(/\(([A-Z]{3})\)/)?.[1] ?? "?") : "IDR";
+    const cur0 = revMap.get(cur) ?? { currency: cur, total: 0, count: 0 };
+    cur0.total += t.gross_amount;
+    cur0.count += 1;
+    revMap.set(cur, cur0);
+  }
+  const revenueByCurrency = [...revMap.values()].sort((a, b) => (a.currency === "IDR" ? -1 : b.currency === "IDR" ? 1 : a.currency.localeCompare(b.currency)));
   const allInv = invRows ?? [];
   const activeInvitationsCount = allInv.filter((i) => i.status === "active").length;
   const draftInvitationsCount = allInv.filter((i) => i.status === "draft").length;
@@ -153,6 +187,7 @@ export default async function AdminPage() {
       mode="cloud"
       stats={{
         totalGmvIdr,
+        revenueByCurrency,
         paidTransactionsCount: paidTx.length,
         activeInvitationsCount,
         draftInvitationsCount,

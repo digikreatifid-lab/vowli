@@ -36,7 +36,7 @@ export async function GET(request: Request) {
 
   const { data: tx } = await supabase
     .from("transactions")
-    .select("id, gateway_ref, item_type, invitation_id, gross_amount, status, paid_at")
+    .select("id, gateway_ref, item_type, invitation_id, gross_amount, status, paid_at, gateway_provider, addons_json")
     .eq("gateway_ref", ref)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -48,5 +48,11 @@ export async function GET(request: Request) {
     );
   }
 
-  return NextResponse.json({ transaction: tx }, { status: 200 });
+  const addons = (tx.addons_json ?? {}) as Record<string, unknown>;
+  const { addons_json: _omit, ...rest } = tx;
+  void _omit;
+  return NextResponse.json(
+    { transaction: { ...rest, currency: typeof addons.currency === "string" ? addons.currency.toUpperCase() : "IDR" } },
+    { status: 200 },
+  );
 }

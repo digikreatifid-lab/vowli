@@ -2,7 +2,8 @@
 
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { readStoredVoucher } from "@/lib/promo/storedVoucher";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -14,6 +15,7 @@ import { DEFAULT_PRICE_TABLE, type PriceTable } from "@/lib/payments/priceTable"
 import { formatIndonesianDateLong, formatRupiah } from "@/lib/format";
 import { compressImageToWebP } from "@/lib/media/compress";
 import type { PaymentMethodCode } from "@/types/invitation";
+import { WoLandingSettings, type WoLandingInitial, type WoThemeOption } from "@/app/reseller/WoLandingSettings";
 
 export interface QuotaLedgerViewItem {
   id: string;
@@ -34,6 +36,8 @@ interface ResellerClientProps {
   initialQuotaExpiresAt: string | null;
   initialLedgers: QuotaLedgerViewItem[];
   prices?: PriceTable;
+  initialLanding?: WoLandingInitial;
+  themeOptions?: ReadonlyArray<WoThemeOption>;
 }
 
 export function ResellerClient({
@@ -46,6 +50,8 @@ export function ResellerClient({
   initialQuotaExpiresAt,
   initialLedgers,
   prices = DEFAULT_PRICE_TABLE,
+  initialLanding = { enabled: false, slug: "", tagline: "", themes: [] },
+  themeOptions = [],
 }: ResellerClientProps) {
   const [brandName, setBrandName] = useState(initialBrandName || "Aurelia Wedding Planner");
   const [waNumber, setWaNumber] = useState(initialWaNumber || "@aurelia.wedding");
@@ -58,6 +64,17 @@ export function ResellerClient({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodCode>("qris");
   const [savingBrand, setSavingBrand] = useState(false);
   const [buyingPack, setBuyingPack] = useState<"quota_10" | "quota_25" | null>(null);
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucherCheck, setVoucherCheck] = useState<{
+    code: string;
+    discounts: Partial<Record<"quota_10" | "quota_25", number>>;
+  } | null>(null);
+  const [voucherChecking, setVoucherChecking] = useState(false);
+
+  useEffect(() => {
+    const code = readStoredVoucher();
+    if (code) setVoucherInput((prev) => prev || code);
+  }, []);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -156,6 +173,52 @@ export function ResellerClient({
     }
   }
 
+  async function handleApplyVoucher() {
+    const code = voucherInput.trim().toUpperCase();
+    setVoucherCheck(null);
+    if (!code) {
+      showNotice("Ketik kode voucher dulu.");
+      return;
+    }
+    if (mode === "local") {
+      showNotice("Voucher hanya bisa dicek pada mode cloud.");
+      return;
+    }
+    setVoucherChecking(true);
+    try {
+      const discounts: Partial<Record<"quota_10" | "quota_25", number>> = {};
+      let lastReason = "Kode voucher belum bisa dipakai.";
+      for (const pack of ["quota_10", "quota_25"] as const) {
+        const res = await fetch("/api/checkout/quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item_type: pack, payment_method: paymentMethod, voucher_code: code }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          quote?: { discountAmount: number; appliedVoucherCode: string | null; voucherRejectionReason: string | null };
+          error?: { message?: string };
+        };
+        if (!res.ok || !json.quote) {
+          lastReason = json.error?.message ?? lastReason;
+          continue;
+        }
+        if (json.quote.appliedVoucherCode && json.quote.discountAmount > 0) {
+          discounts[pack] = json.quote.discountAmount;
+        } else if (json.quote.voucherRejectionReason) {
+          lastReason = json.quote.voucherRejectionReason;
+        }
+      }
+      if (Object.keys(discounts).length === 0) {
+        showNotice(lastReason);
+        return;
+      }
+      setVoucherCheck({ code, discounts });
+      showNotice(`Voucher ${code} diterapkan.`);
+    } finally {
+      setVoucherChecking(false);
+    }
+  }
+
   async function handlePurchaseQuota(pack: "quota_10" | "quota_25") {
     setBuyingPack(pack);
     try {
@@ -187,6 +250,7 @@ export function ResellerClient({
         body: JSON.stringify({
           item_type: pack,
           payment_method: paymentMethod,
+          voucher_code: voucherCheck && voucherCheck.discounts[pack] ? voucherCheck.code : undefined,
         }),
       });
 
@@ -258,7 +322,7 @@ export function ResellerClient({
                   <button
                     type="button"
                     aria-pressed={paymentMethod === "qris"}
-                    onClick={() => setPaymentMethod("qris")}
+                    onClick={() => { setPaymentMethod("qris"); setVoucherCheck(null); }}
                     className={`h-8 px-3 rounded-pill text-sm cursor-pointer ${paymentMethod === "qris" ? "bg-white font-semibold shadow-sm" : "text-vowli-muted font-medium"}`}
                   >
                     QRIS
@@ -267,7 +331,7 @@ export function ResellerClient({
                     <button
                       type="button"
                       aria-pressed={paymentMethod === "va"}
-                      onClick={() => setPaymentMethod("va")}
+                      onClick={() => { setPaymentMethod("va"); setVoucherCheck(null); }}
                       className={`h-8 px-3 rounded-pill text-sm cursor-pointer ${paymentMethod === "va" ? "bg-white font-semibold shadow-sm" : "text-vowli-muted font-medium"}`}
                     >
                       Virtual Account (+{formatRupiah(PRICING.VA_ADMIN_FEE_IDR)})
@@ -276,11 +340,49 @@ export function ResellerClient({
                 </div>
               </div>
 
+              <div id="kode-voucher" className="rounded-control bg-vowli-canvas border border-vowli-line p-3.5 space-y-2">
+                <label htmlFor="wo-voucher" className="block text-xs font-bold">Kode Voucher / Promo</label>
+                <div className="flex gap-2">
+                  <input
+                    id="wo-voucher"
+                    type="text"
+                    value={voucherInput}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(e) => {
+                      setVoucherInput(e.target.value.toUpperCase());
+                      setVoucherCheck(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void handleApplyVoucher();
+                      }
+                    }}
+                    placeholder="Masukkan kode voucher"
+                    className={`${STUDIO_INPUT} flex-1 min-w-0 uppercase placeholder:normal-case`}
+                  />
+                  <button
+                    type="button"
+                    disabled={voucherChecking}
+                    onClick={() => void handleApplyVoucher()}
+                    className="px-4 min-h-11 rounded-control bg-vowli-ink text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {voucherChecking ? "Mengecek…" : voucherCheck ? "Terpakai ✓" : "Pakai"}
+                  </button>
+                </div>
+                {voucherCheck && (
+                  <p className="text-xs font-semibold text-emerald-700">
+                    Voucher {voucherCheck.code} diterapkan. Harga di bawah sudah dipotong.
+                  </p>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-control border border-vowli-line p-4 flex flex-col gap-4">
                   <div>
                     <div className="text-sm font-semibold">10 kuota</div>
-                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_10_IDR + vaExtra)}</div>
+                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_10_IDR + vaExtra - (voucherCheck?.discounts.quota_10 ?? 0))}</div>
                     <div className="vowli-num text-sm text-vowli-muted mt-0.5">{formatRupiah(Math.round(perUnit10))} per klien</div>
                   </div>
                   <button
@@ -301,7 +403,7 @@ export function ResellerClient({
                   )}
                   <div>
                     <div className="text-sm font-semibold">25 kuota</div>
-                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_25_IDR + vaExtra)}</div>
+                    <div className="vowli-num text-2xl font-bold mt-1">{formatRupiah(prices.WO_QUOTA_25_IDR + vaExtra - (voucherCheck?.discounts.quota_25 ?? 0))}</div>
                     <div className="vowli-num text-sm text-vowli-muted mt-0.5">{formatRupiah(Math.round(perUnit25))} per klien</div>
                   </div>
                   <button
@@ -389,6 +491,14 @@ export function ResellerClient({
             </div>
           </div>
         </section>
+
+        <WoLandingSettings
+          mode={mode}
+          brandName={brandName}
+          initial={initialLanding}
+          themeOptions={themeOptions}
+          onNotice={showNotice}
+        />
 
         {/* Riwayat kuota */}
         <section aria-labelledby="blok-riwayat" className="space-y-4">

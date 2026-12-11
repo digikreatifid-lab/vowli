@@ -6,7 +6,7 @@
  */
 export const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "1135919392492312").trim();
 
-const TRACKED_PREFIXES = ["/login", "/register", "/dashboard", "/builder", "/checkout", "/reseller"];
+const TRACKED_PREFIXES = ["/en", "/my", "/ae", "/us", "/sg", "/login", "/register", "/lupa-password", "/atur-password", "/mulai", "/dashboard", "/builder", "/checkout", "/reseller"];
 
 export function isPixelAllowedPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
@@ -45,7 +45,16 @@ export function ensureFbqStub(): FbqFn {
   return n;
 }
 
-export type PixelEvent = "PageView" | "ViewContent" | "CompleteRegistration" | "InitiateCheckout" | "Lead";
+export type PixelEvent =
+  | "PageView"
+  | "ViewContent"
+  | "CompleteRegistration"
+  | "InitiateCheckout"
+  | "AddToCart"
+  | "AddPaymentInfo"
+  | "Lead"
+  | "Contact"
+  | "Purchase";
 
 /** Kirim event standar. Tidak melakukan apa-apa bila Pixel belum aktif di halaman ini. */
 export function trackPixel(event: PixelEvent, params?: Record<string, string | number>): void {
@@ -55,5 +64,25 @@ export function trackPixel(event: PixelEvent, params?: Record<string, string | n
     else window.fbq("track", event);
   } catch {
     // abaikan: pelacakan tidak boleh mengganggu pengguna
+  }
+}
+
+/**
+ * Kirim event sekali saja per `eventId` di browser ini (mis. Purchase per nomor transaksi),
+ * dengan eventID agar Meta bisa membuang duplikat.
+ */
+export function trackPixelOnce(
+  event: PixelEvent,
+  eventId: string,
+  params?: Record<string, string | number>,
+): void {
+  if (typeof window === "undefined" || !window.fbq || !META_PIXEL_ID) return;
+  const key = `vowli_px_${event}_${eventId}`;
+  try {
+    if (window.localStorage.getItem(key)) return;
+    window.fbq("track", event, params ?? {}, { eventID: `${event}-${eventId}` });
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // abaikan
   }
 }

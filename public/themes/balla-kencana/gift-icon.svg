@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bugisBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#21788A"/>
+      <stop offset="55%" stop-color="#165A68"/>
+      <stop offset="100%" stop-color="#0D3B45"/>
+    </linearGradient>
+    <linearGradient id="bugisLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#298C9F"/>
+      <stop offset="100%" stop-color="#13505D"/>
+    </linearGradient>
+    <linearGradient id="salokoGold" x1="54" y1="12" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2B4"/>
+      <stop offset="48%" stop-color="#DFA93B"/>
+      <stop offset="100%" stop-color="#9E6F16"/>
+    </linearGradient>
+    <linearGradient id="bajuBodoMagenta" x1="34" y1="16" x2="94" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D64A88"/>
+      <stop offset="55%" stop-color="#A62C62"/>
+      <stop offset="100%" stop-color="#701840"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#1B2A30" fill-opacity="0.2"/>
+
+  <!-- Stylized Saloko Gold Crown Rays behind bow -->
+  <path d="M46 38 C49 23, 55 17, 64 11 C73 17, 79 23, 82 38 Z" fill="url(#salokoGold)" stroke="#1B2A30" stroke-width="2.3" stroke-linejoin="round"/>
+
+  <!-- Royal Baju Bodo Magenta-Orchid Ribbon Bow Loops -->
+  <path d="M64 38 C51 20, 35 22, 38 32 C40 39, 53 40, 64 38 Z" fill="url(#bajuBodoMagenta)" stroke="#1B2A30" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M64 38 C77 20, 93 22, 90 32 C88 39, 75 40, 64 38 Z" fill="url(#bajuBodoMagenta)" stroke="#1B2A30" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Box Body (Royal Sutera Sengkang Peacock-Teal) -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#bugisBox)" stroke="#1B2A30" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#08242B" fill-opacity="0.45"/>
+
+  <!-- Subtle Sutera Sengkang gold diamond weave accents on box body -->
+  <polygon points="37,78 42,84 37,90 32,84" fill="#F2CE74" fill-opacity="0.85"/>
+  <polygon points="91,78 96,84 91,90 86,84" fill="#F2CE74" fill-opacity="0.85"/>
+
+  <!-- Vertical Radiant Saloko Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#salokoGold)" stroke="#1B2A30" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#bugisLid)" stroke="#1B2A30" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Radiant Saloko Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#salokoGold)" stroke="#1B2A30" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Center Saloko Gold Jewel Knot -->
+  <polygon points="64,27 71,34 64,41 57,34" fill="#FFF2B4" stroke="#1B2A30" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="64" cy="34" r="2.2" fill="#A62C62"/>
+
+  <!-- Gold Sparkles -->
+  <path d="M107 15 L109 20.5 L114.5 22.5 L109 24.5 L107 30 L105 24.5 L99.5 22.5 L105 20.5 Z" fill="#DFA93B"/>
+  <path d="M21 20 L22.5 24 L26.5 25.5 L22.5 27 L21 31 L19.5 27 L15.5 25.5 L19.5 24 Z" fill="#DFA93B"/>
+</svg>

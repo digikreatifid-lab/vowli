@@ -127,24 +127,12 @@ describe("Fase 2 — Kapasitas Galeri 15 Foto, Batas 5 MB MP3 & Presign R2", () 
 });
 
 describe("Fase 2 — Invarian Arsitektur R3F (frameloop=demand) & Isolasi Theme Engine", () => {
-  it("memastikan kanvas R3F dimuat via next/dynamic (ssr: false) dengan frameloop='demand' dan tanpa setState di useFrame", () => {
+  it("menjaga amplop landing tetap ringan: CSS murni tanpa Three.js/R3F", () => {
     const stageSrc = fs.readFileSync(
       path.resolve(process.cwd(), "src/components/landing/EnvelopeShowcaseStage.tsx"),
       "utf8",
     );
-    expect(stageSrc).toContain("next/dynamic");
-    expect(stageSrc).toContain("ssr: false");
-
-    const canvasSrc = fs.readFileSync(
-      path.resolve(process.cwd(), "src/components/landing/EnvelopeShowcaseCanvas.tsx"),
-      "utf8",
-    );
-    expect(canvasSrc).toContain('frameloop="demand"');
-    expect(canvasSrc).toContain("PerformanceMonitor");
-
-    const useFrameBlockMatch = /useFrame\([\s\S]*?\n  \}\);/.exec(canvasSrc);
-    expect(useFrameBlockMatch).not.toBeNull();
-    expect(useFrameBlockMatch?.[0] ?? "").not.toMatch(/(?<!\.)\bset[A-Z]\w*\s*\(/);
+    expect(stageSrc).not.toMatch(/from\s+["'](three|@react-three\/[^"']+)["']/);
   });
 
   it("menjamin isolasi mutlak src/themes/ (tanpa impor R3F/Three, Builder, Supabase, R2, atau Payment)", () => {

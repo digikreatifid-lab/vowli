@@ -34,6 +34,24 @@ export interface WebhookDependencies {
  * 2. Menjalankan pelunasan idempoten via RPC `process_paid_transaction` (FOR UPDATE).
  * 3. Mencatat seluruh jejak audit ke `payment_webhook_logs`.
  */
+/**
+ * Payload yang belum terverifikasi tidak disimpan utuh (bisa dipakai membanjiri database);
+ * cukup ringkasan kecil untuk penelusuran.
+ */
+function summarizeUntrustedPayload(rawBody: unknown): Json {
+  if (typeof rawBody !== "object" || rawBody === null || Array.isArray(rawBody)) return {};
+  const rec = rawBody as Record<string, unknown>;
+  const pick = (k: string): string | null =>
+    typeof rec[k] === "string" ? (rec[k] as string).slice(0, 80) : null;
+  return {
+    order_id: pick("order_id"),
+    transaction_status: pick("transaction_status"),
+    status_code: pick("status_code"),
+    gross_amount: pick("gross_amount"),
+    truncated: true,
+  };
+}
+
 export async function handlePaymentWebhookPayload(
   rawBody: unknown,
   deps: WebhookDependencies,
@@ -48,7 +66,7 @@ export async function handlePaymentWebhookPayload(
       signatureValid: false,
       eventStatus: null,
       outcome: "malformed_payload",
-      rawPayload: safeRawPayload,
+      rawPayload: summarizeUntrustedPayload(rawBody),
     });
     return {
       httpStatus: 400,
@@ -71,7 +89,7 @@ export async function handlePaymentWebhookPayload(
       signatureValid: false,
       eventStatus: notif.transaction_status,
       outcome: "invalid_signature",
-      rawPayload: safeRawPayload,
+      rawPayload: summarizeUntrustedPayload(rawBody),
     });
     return {
       httpStatus: 401,

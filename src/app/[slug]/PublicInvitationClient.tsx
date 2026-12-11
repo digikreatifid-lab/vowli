@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { GuestTicketPass } from "@/components/checkin/GuestTicketPass";
-import { formatCoupleNickTitle, formatIndonesianDateLong } from "@/lib/format";
+import { formatCoupleNickTitle } from "@/lib/format";
+import { createGuestI18n, type GuestLang } from "@/lib/i18n/guest";
+import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { getThemeDefinition } from "@/themes/registry";
 import type {
   ThemeFooterBrand,
@@ -12,6 +14,7 @@ import type {
 import type { InvitationContentJSON } from "@/types/invitation";
 
 interface PublicInvitationClientProps {
+  lang?: GuestLang;
   slug: string;
   themeId: string;
   content: InvitationContentJSON;
@@ -140,6 +143,77 @@ const DESKTOP_STAGE_STYLES: Readonly<
     gradient:
       "linear-gradient(180deg, rgba(36,29,27,0) 0%, rgba(36,29,27,0.4) 56%, rgba(36,29,27,0.88) 100%)",
   },
+  "puri-kamboja": {
+    shellBg: "#F2E8D6",
+    border: "rgba(142, 52, 38, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(46,34,27,0) 0%, rgba(46,34,27,0.4) 56%, rgba(46,34,27,0.88) 100%)",
+  },
+  "siger-parahyangan": {
+    shellBg: "#EEF1ED",
+    border: "rgba(79, 107, 96, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(40,51,46,0) 0%, rgba(40,51,46,0.4) 56%, rgba(40,51,46,0.88) 100%)",
+  },
+  "songket-sriwijaya": {
+    shellBg: "#F4EADB",
+    border: "rgba(140, 29, 58, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(44,20,30,0) 0%, rgba(44,20,30,0.4) 56%, rgba(44,20,30,0.88) 100%)",
+  },
+  "balla-kencana": {
+    shellBg: "#F1EBDD",
+    border: "rgba(22, 90, 104, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(27,42,48,0) 0%, rgba(27,42,48,0.4) 56%, rgba(27,42,48,0.88) 100%)",
+  },
+  "pinto-aceh": {
+    shellBg: "#F1EBDD",
+    border: "rgba(27, 94, 75, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(26,29,32,0) 0%, rgba(26,29,32,0.4) 56%, rgba(26,29,32,0.88) 100%)",
+  },
+  "siger-tapis": {
+    shellBg: "#F2E8D6",
+    border: "rgba(142, 62, 36, 0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(38,24,17,0) 0%, rgba(38,24,17,0.4) 56%, rgba(38,24,17,0.88) 100%)",
+  },  "monochrome-atelier": {
+    shellBg: "#E9E5DF",
+    border: "rgba(38,36,34,0.22)",
+    gradient:
+      "linear-gradient(180deg, rgba(38,36,34,0) 0%, rgba(38,36,34,0.4) 56%, rgba(38,36,34,0.88) 100%)",
+  },
+  "sable-and-sand": {
+    shellBg: "#EDE3D4",
+    border: "rgba(74,66,58,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(44,38,33,0) 0%, rgba(44,38,33,0.4) 56%, rgba(44,38,33,0.88) 100%)",
+  },
+  "sage-and-shadow": {
+    shellBg: "#E4E9E1",
+    border: "rgba(58,64,58,0.22)",
+    gradient:
+      "linear-gradient(180deg, rgba(47,52,47,0) 0%, rgba(47,52,47,0.4) 56%, rgba(47,52,47,0.88) 100%)",
+  },
+  "slate-and-silver": {
+    shellBg: "#E4E5E6",
+    border: "rgba(52,54,56,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(43,45,47,0) 0%, rgba(43,45,47,0.4) 56%, rgba(43,45,47,0.88) 100%)",
+  },
+  "mauve-noir": {
+    shellBg: "#E6D3D0",
+    border: "rgba(42,40,41,0.24)",
+    gradient:
+      "linear-gradient(180deg, rgba(42,40,41,0) 0%, rgba(42,40,41,0.4) 56%, rgba(42,40,41,0.88) 100%)",
+  },
+  "noir-and-petal": {
+    shellBg: "#1E1E1E",
+    border: "rgba(232,207,194,0.25)",
+    gradient:
+      "linear-gradient(180deg, rgba(30,30,30,0) 0%, rgba(30,30,30,0.4) 56%, rgba(30,30,30,0.88) 100%)",
+  },
 };
 
 export function PublicInvitationClient({
@@ -152,7 +226,9 @@ export function PublicInvitationClient({
   guestQrToken = null,
   initialRsvps,
   footerBrand,
+  lang = "id",
 }: PublicInvitationClientProps) {
+  const gi = createGuestI18n(lang, content.meta.country);
   const [rsvps, setRsvps] = useState<ThemeRsvpEntry[]>(initialRsvps);
   const themeDef = getThemeDefinition(themeId);
   const ThemeComponent = themeDef.Component;
@@ -185,7 +261,9 @@ export function PublicInvitationClient({
   }
 
   return (
+    <GuestLangProvider lang={lang} country={content.meta.country}>
     <main
+      dir="ltr"
       className="min-h-screen flex justify-center lg:justify-between"
       style={{ backgroundColor: stageStyle.shellBg }}
     >
@@ -226,16 +304,16 @@ export function PublicInvitationClient({
             className="font-script text-3xl"
             style={{ color: themeDef.desktopPanel?.accent ?? "#F2DFB6" }}
           >
-            The Wedding of
+            {gi.t("The Wedding of")}
           </div>
           <div className="font-editorial text-6xl font-semibold tracking-wide leading-none">
             {coupleTitle}
           </div>
           <div className="text-xs tracking-[0.22em] uppercase text-white/85 pt-1">
-            {formatIndonesianDateLong(content.hero_date)}
+            {gi.fmtDate(content.hero_date)}
           </div>
           <div className="pt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 backdrop-blur-md border border-white/25 text-xs">
-            <span className="opacity-85">Kepada Yth.</span>
+            <span className="opacity-85">{gi.t("Kepada Yth.")}</span>
             <strong>{guestName}</strong>
           </div>
         </div>
@@ -243,6 +321,7 @@ export function PublicInvitationClient({
 
       {/* Kolom Undangan Mobile-First (420px–430px) */}
       <div
+        dir={gi.dir}
         className="w-full max-w-[426px] min-h-screen shadow-[0_0_70px_rgba(0,0,0,0.38)]"
         style={{ backgroundColor: themeDef.palettePreview.bg }}
       >
@@ -257,5 +336,6 @@ export function PublicInvitationClient({
         />
       </div>
     </main>
+    </GuestLangProvider>
   );
 }

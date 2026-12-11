@@ -8,6 +8,9 @@ import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { isR2Configured } from "@/lib/r2";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
+import { THEME_LIST } from "@/themes/registry";
+
+const THEME_OPTIONS = THEME_LIST.map((t) => ({ id: t.id, name: t.name }));
 
 export const metadata: Metadata = {
   title: "Portal Reseller & WO White-Label",
@@ -19,6 +22,7 @@ export default async function ResellerPage() {
       <ResellerClient
         mode="local"
         r2Configured={false}
+        themeOptions={THEME_OPTIONS}
         initialBrandName="Aurelia Wedding Planner"
         initialWaNumber="@aurelia.wedding"
         initialLogoUrl={null}
@@ -50,7 +54,7 @@ export default async function ResellerPage() {
   const [{ data: reseller }, { data: ledgerRows }] = await Promise.all([
     supabase
       .from("reseller_profiles")
-      .select("brand_name, wa_number, logo_url, quota_balance, quota_expires_at")
+      .select("brand_name, wa_number, logo_url, quota_balance, quota_expires_at, landing_enabled, landing_slug, landing_tagline, landing_themes")
       .eq("user_id", user.id)
       .maybeSingle(),
     supabase
@@ -81,6 +85,13 @@ export default async function ResellerPage() {
       initialQuotaExpiresAt={reseller?.quota_expires_at ?? null}
       initialLedgers={mappedLedgers}
       prices={(await getPricingSettings()).prices}
+      themeOptions={THEME_OPTIONS}
+      initialLanding={{
+        enabled: reseller?.landing_enabled ?? false,
+        slug: reseller?.landing_slug ?? "",
+        tagline: reseller?.landing_tagline ?? "",
+        themes: reseller?.landing_themes ?? [],
+      }}
     />
   );
 }

@@ -7,6 +7,10 @@ import {
   getPublicInvitationBySlug,
   sanitizeGuestQueryParam,
 } from "@/lib/invitations/public";
+import { parseGuestLang } from "@/lib/i18n/guest";
+import { tierHasRsvp } from "@/lib/tiers";
+import { parseCountry } from "@/lib/countryProfiles";
+import { localizeDemoContent, localizeDemoRsvps } from "@/lib/demoLocalized";
 import type { ThemeFooterBrand } from "@/themes/types";
 
 interface PublicSlugPageProps {
@@ -15,6 +19,8 @@ interface PublicSlugPageProps {
     to?: string | string[];
     g?: string | string[];
     theme?: string | string[];
+    lang?: string | string[];
+    country?: string | string[];
   }>;
 }
 
@@ -92,16 +98,30 @@ export default async function PublicInvitationPage({
   const effectiveThemeId =
     invitation.slug === "citra-dimas" && rawTheme ? rawTheme : invitation.theme_id;
 
+  const rawLang = Array.isArray(query.lang) ? query.lang[0] : query.lang;
+  const lang = parseGuestLang(rawLang ?? invitation.content_json.meta.lang);
+
+  // Paket Lite tidak punya Buku Tamu / RSVP: seksinya disembunyikan di undangan.
+  const hasRsvp = tierHasRsvp(invitation.tier);
+  // Halaman contoh (citra-dimas) bisa ditampilkan dengan isi contoh per negara: ?country=my|uk|ae
+  const rawCountry = Array.isArray(query.country) ? query.country[0] : query.country;
+  const demoCountry = invitation.slug === "citra-dimas" ? parseCountry(rawCountry) : "id";
+  const baseContent = localizeDemoContent(invitation.content_json, demoCountry);
+  const content = hasRsvp
+    ? baseContent
+    : { ...baseContent, sections: { ...baseContent.sections, rsvp: false } };
+
   return (
     <PublicInvitationClient
+      lang={lang}
       slug={invitation.slug}
       themeId={effectiveThemeId}
-      content={invitation.content_json}
+      content={content}
       guestName={guestName}
-      rsvpEnabled={Boolean(invitation.content_json.sections.rsvp)}
+      rsvpEnabled={hasRsvp && Boolean(invitation.content_json.sections.rsvp)}
       hasQrCheckin={invitation.has_qr_checkin}
       guestQrToken={safeQrToken}
-      initialRsvps={initialRsvps}
+      initialRsvps={localizeDemoRsvps(initialRsvps, demoCountry)}
       footerBrand={footerBrand}
     />
   );

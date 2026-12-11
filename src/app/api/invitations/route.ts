@@ -7,12 +7,13 @@ import { DEFAULT_THEME_ID } from "@/lib/constants";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import {
-  createDefaultInvitationContent,
+  createStarterInvitationContent,
   sanitizeSlug,
   slugSchema,
 } from "@/lib/validators";
 
 const createInvitationSchema = z.object({
+  country: z.enum(["id", "my", "uk", "ae", "us", "sg"]).optional(),
   bride_nick: z.string().trim().min(1).max(50).default("Wulan"),
   groom_nick: z.string().trim().min(1).max(50).default("Brian"),
   theme_id: z.string().trim().min(3).max(60).default(DEFAULT_THEME_ID),
@@ -94,17 +95,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { bride_nick, groom_nick, theme_id } = parsed.data;
+  const { bride_nick, groom_nick, theme_id, country } = parsed.data;
   const baseSlug = sanitizeSlug(`${bride_nick}-${groom_nick}`) || "undangan-kami";
   const suffix = crypto.randomBytes(2).toString("hex");
   const candidateSlug = slugSchema.safeParse(baseSlug).success
     ? `${baseSlug}-${suffix}`
     : `undangan-${suffix}`;
 
-  const initialContent = createDefaultInvitationContent({ theme_id });
-  initialContent.couple.bride.nick = bride_nick;
-  initialContent.couple.groom.nick = groom_nick;
-  initialContent.meta.og_title = `Undangan Pernikahan ${bride_nick} & ${groom_nick}`;
+  const initialContent = createStarterInvitationContent({ theme_id, bride_nick, groom_nick, country });
 
   const { data, error } = await supabase
     .from("invitations")
@@ -120,8 +118,19 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
+    if (error?.message?.includes("DRAFT_LIMIT_REACHED")) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "DRAFT_LIMIT_REACHED",
+            message: "Draf Anda sudah 100. Hapus draf lama dulu sebelum membuat yang baru.",
+          },
+        },
+        { status: 422 },
+      );
+    }
     return NextResponse.json(
-      { error: { code: "CREATE_FAILED", message: error?.message ?? "Gagal membuat undangan." } },
+      { error: { code: "CREATE_FAILED", message: "Gagal membuat undangan. Coba lagi." } },
       { status: 500 },
     );
   }

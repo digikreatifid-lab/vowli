@@ -12,6 +12,7 @@ import type {
 export const PRICING = {
   LITE_IDR: 49_000,
   PRO_IDR: 99_000,
+  GOLD_IDR: 125_000,
   ORDER_BUMP_QR_IDR: 49_000,
   RENEW_LITE_IDR: 29_000,
   RENEW_PRO_IDR: 39_000,
@@ -43,6 +44,20 @@ export const LIFECYCLE_LIMITS = {
 export const DEFAULT_THEME_ID = "moon-navy";
 
 export const RESERVED_SLUGS = new Set<string>([
+  "mulai",
+  "lupa-password",
+  "atur-password",
+  "tema",
+  "untuk-wo",
+  "harga",
+  "w",
+  "blog",
+  "en",
+  "my",
+  "uk",
+  "us",
+  "sg",
+  "ae",
   "admin",
   "api",
   "auth",
@@ -75,6 +90,19 @@ export const TIMEZONE_OFFSETS: Record<TimezoneCode, { label: string; utcOffset: 
   WIB: { label: "WIB (UTC+7)", utcOffset: "+07:00" },
   WITA: { label: "WITA (UTC+8)", utcOffset: "+08:00" },
   WIT: { label: "WIT (UTC+9)", utcOffset: "+09:00" },
+  MYT: { label: "MYT Malaysia (UTC+8)", utcOffset: "+08:00" },
+  SGT: { label: "SGT Singapura (UTC+8)", utcOffset: "+08:00" },
+  GMT: { label: "GMT Inggris musim dingin (UTC+0)", utcOffset: "+00:00" },
+  BST: { label: "BST Inggris musim panas (UTC+1)", utcOffset: "+01:00" },
+  GST: { label: "GST UEA (UTC+4)", utcOffset: "+04:00" },
+  EST: { label: "EST AS Timur, musim dingin (UTC-5)", utcOffset: "-05:00" },
+  CST: { label: "CST AS Tengah, musim dingin (UTC-6)", utcOffset: "-06:00" },
+  MST: { label: "MST AS Pegunungan, musim dingin (UTC-7)", utcOffset: "-07:00" },
+  PST: { label: "PST AS Barat, musim dingin (UTC-8)", utcOffset: "-08:00" },
+  EDT: { label: "EDT AS Timur, musim panas (UTC-4)", utcOffset: "-04:00" },
+  CDT: { label: "CDT AS Tengah, musim panas (UTC-5)", utcOffset: "-05:00" },
+  MDT: { label: "MDT AS Pegunungan, musim panas (UTC-6)", utcOffset: "-06:00" },
+  PDT: { label: "PDT AS Barat, musim panas (UTC-7)", utcOffset: "-07:00" },
 };
 
 export const BGM_PRESETS: ReadonlyArray<{ id: BgmPresetId; label: string; path: string }> = [

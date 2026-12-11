@@ -32,7 +32,7 @@ export function formatCoupleNickTitle(
 /**
  * Format tanggal panjang Bahasa Indonesia (contoh: "2026-12-28" -> "Senin, 28 Desember 2026").
  */
-export function formatIndonesianDateLong(isoDate: string): string {
+export function formatIndonesianDateLong(isoDate: string, locale: string = "id-ID"): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
   if (!match) return isoDate;
   const year = Number(match[1]);
@@ -41,7 +41,7 @@ export function formatIndonesianDateLong(isoDate: string): string {
   const utcNoon = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
   if (Number.isNaN(utcNoon.getTime())) return isoDate;
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -61,6 +61,8 @@ export function buildWhatsAppBroadcastMessage(params: {
   baseUrl: string;
   slug: string;
   qrToken?: string | null;
+  /** Lokal tanggal pesan: id-ID (bawaan), ms-MY, atau en-GB. */
+  dateLocale?: string;
 }): string {
   const trimmedBase = params.baseUrl.replace(/\/+$/, "");
   const url = new URL(`${trimmedBase}/${encodeURIComponent(params.slug)}`);
@@ -72,7 +74,7 @@ export function buildWhatsAppBroadcastMessage(params: {
   return params.templateBody
     .replace(/\{\{nama_tamu\}\}/g, params.guestName.trim())
     .replace(/\{\{pasangan\}\}/g, params.coupleTitle)
-    .replace(/\{\{tanggal\}\}/g, formatIndonesianDateLong(params.heroDateIso))
+    .replace(/\{\{tanggal\}\}/g, formatIndonesianDateLong(params.heroDateIso, params.dateLocale))
     .replace(/\{\{link\}\}/g, url.toString());
 }
 
@@ -89,7 +91,7 @@ export function buildGoogleCalendarUrl(params: {
   const startHour = timeMatch ? Math.min(23, Math.max(0, Number(timeMatch[1]))) : 9;
   const startMin = timeMatch ? Math.min(59, Math.max(0, Number(timeMatch[2]))) : 0;
 
-  const offsetHours = params.timezone === "WITA" ? 8 : params.timezone === "WIT" ? 9 : 7;
+  const offsetHours = Number(TIMEZONE_OFFSETS[params.timezone].utcOffset.slice(0, 3));
   const year = Number(datePart.slice(0, 4)) || 2026;
   const month = Number(datePart.slice(4, 6)) || 12;
   const day = Number(datePart.slice(6, 8)) || 28;
@@ -119,4 +121,39 @@ export function buildGoogleCalendarUrl(params: {
   );
 
   return calendarUrl.toString();
+}
+
+/**
+ * Menormalkan nomor WhatsApp Indonesia ke format 62xxxxxxxxxx.
+ * Menerima 08xx, 8xx, 62xx, atau +62xx (spasi/tanda hubung diabaikan).
+ * Mengembalikan null bila bukan nomor seluler Indonesia yang masuk akal (9 sampai 13 digit setelah 62).
+ */
+export function normalizeIndonesianPhone(raw: string): string | null {
+  let d = raw.replace(/[^0-9]/g, "");
+  if (d.startsWith("0")) d = `62${d.slice(1)}`;
+  else if (d.startsWith("8")) d = `62${d}`;
+  if (!d.startsWith("628")) return null;
+  const rest = d.length - 2;
+  if (rest < 9 || rest > 13) return null;
+  return d;
+}
+
+/**
+ * Mengubah isian Instagram (link, @username, atau username saja) menjadi tautan profil.
+ * Hanya menerima domain instagram.com; selain itu mengembalikan null.
+ */
+export function resolveInstagram(input: string): { url: string; handle: string } | null {
+  const raw = (input ?? "").trim();
+  if (!raw) return null;
+  let candidate = raw;
+  if (/^(https?:\/\/)?([a-z0-9-]+\.)*(instagram\.com|instagr\.am)(\/|$)/i.test(raw)) {
+    const path = raw.replace(/^(https?:\/\/)?([a-z0-9-]+\.)*(instagram\.com|instagr\.am)\/?/i, "");
+    candidate = path.split(/[/?#]/)[0] ?? "";
+  } else if (/[\/:]/.test(raw)) {
+    return null;
+  }
+  const handle = candidate.replace(/^@/, "").trim();
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return null;
+  if (["p", "reel", "reels", "stories", "explore", "accounts"].includes(handle.toLowerCase())) return null;
+  return { url: `https://www.instagram.com/${handle}/`, handle };
 }

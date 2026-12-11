@@ -4,9 +4,13 @@ import { readJsonBody } from "@/lib/http/readJsonBody";
 import { createPaymentGatewayInvoice } from "@/lib/payments/gateway";
 import {
   computeCheckoutQuote,
-  detectLiteTierViolations,
+  detectTierViolations,
   validateInvitationPublishReadiness,
 } from "@/lib/payments/pricing";
+import { higherTier, parseTier } from "@/lib/tiers";
+import { formatIntlAmount, intlPriceFor, isIntlCountry } from "@/lib/payments/intlPrices";
+import { createDodoCheckoutSession, dodoProductId, isDodoConfigured } from "@/lib/payments/dodo";
+import type { InvitationTier } from "@/types/invitation";
 import { getPricingSettings } from "@/lib/payments/pricingSettings";
 import { guardVoucherAttempt } from "@/lib/payments/voucherGuard";
 import {
@@ -90,7 +94,10 @@ export async function POST(request: Request) {
   }
 
   const needsInvitation =
-    req.item_type === "lite" || req.item_type === "pro" || req.item_type === "renew_1y";
+    req.item_type === "lite" ||
+    req.item_type === "pro" ||
+    req.item_type === "gold" ||
+    req.item_type === "renew_1y";
 
   if (needsInvitation && !req.invitation_id) {
     return NextResponse.json(
@@ -104,9 +111,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let existingTier: "lite" | "pro" | undefined;
+  let existingTier: InvitationTier | undefined;
   let alreadyHasQrCheckin = false;
   let isWhitelabelInvitation = false;
+  let invCountry: "id" | "my" | "uk" | "us" | "ae" | "sg" | undefined;
+  let invActiveTier: InvitationTier | null = null;
 
   if (req.invitation_id) {
     const { data: inv } = await supabase
@@ -130,7 +139,7 @@ export async function POST(request: Request) {
         {
           error: {
             code: "RENEW_REQUIRES_PUBLISHED_INVITATION",
-            message: "Undangan draf belum pernah aktif. Pilih paket Lite atau Pro.",
+            message: "Undangan draf belum pernah aktif. Pilih paket Lite, Pro, atau Gold.",
           },
         },
         { status: 422 },
@@ -139,8 +148,10 @@ export async function POST(request: Request) {
 
     const content = parseInvitationContent(inv.content_json);
 
-    if (req.item_type === "lite") {
-      const liteViolations = detectLiteTierViolations(content);
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
+      // Fitur dicek terhadap paket tertinggi antara paket yang dibeli dan paket undangan saat ini.
+      const effectiveTier = higherTier(req.item_type, parseTier(inv.tier));
+      const liteViolations = detectTierViolations(content, effectiveTier);
       if (liteViolations.length > 0) {
         return NextResponse.json(
           {
@@ -155,7 +166,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (req.item_type === "lite" || req.item_type === "pro") {
+    if (req.item_type === "lite" || req.item_type === "pro" || req.item_type === "gold") {
       const readinessIssues = validateInvitationPublishReadiness(content);
       if (readinessIssues.length > 0) {
         return NextResponse.json(
@@ -171,9 +182,124 @@ export async function POST(request: Request) {
       }
     }
 
+    invCountry = content.meta.country;
+    invActiveTier = inv.status === "active" ? parseTier(inv.tier) : null;
     existingTier = inv.tier;
     alreadyHasQrCheckin = inv.has_qr_checkin;
     isWhitelabelInvitation = inv.is_whitelabel;
+  }
+
+  // Pelanggan luar negeri (Malaysia, UK, Amerika, UEA): bayar kartu lewat Dodo dalam mata uang setempat.
+  if (isIntlCountry(invCountry)) {
+    if (invActiveTier && (req.item_type === "lite" || (req.item_type === "pro" && invActiveTier !== "lite"))) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "ALREADY_ON_PLAN",
+            message: "Undangan ini sudah memakai paket tersebut. Gunakan Perpanjang atau Upgrade.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    const intlUpgrade = invActiveTier === "lite" && req.item_type === "pro";
+    const price = intlPriceFor(invCountry, req.item_type, { activeTier: invActiveTier });
+    if (!price || !req.invitation_id) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "INTL_ITEM_UNSUPPORTED",
+            message: "Paket ini belum tersedia untuk pembayaran luar negeri. Hubungi kami lewat WhatsApp.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    if (!isDodoConfigured()) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "GATEWAY_NOT_CONFIGURED",
+            message: "Pembayaran kartu belum aktif di server. Hubungi admin lewat WhatsApp.",
+          },
+        },
+        { status: 503 },
+      );
+    }
+
+    const payRef = generateGatewayReference();
+    const payBase = process.env.NEXT_PUBLIC_APP_URL || getPublicOrigin(request);
+    const tierName = req.item_type === "pro" ? "Pro" : "Lite";
+    let session;
+    try {
+      const productId = dodoProductId(invCountry, req.item_type === "pro" ? "pro" : "lite", req.item_type === "pro" && invActiveTier === "lite");
+      if (!productId) throw new Error("DODO_API_ERROR:ID produk Dodo untuk paket/negara ini belum diisi di env");
+      session = await createDodoCheckoutSession({
+        gatewayRef: payRef,
+        productId,
+        customerEmail: user.email || "",
+        returnUrl: `${payBase}/checkout/finish?ref=${encodeURIComponent(payRef)}&c=${invCountry ?? ""}`,
+      });
+    } catch (e) {
+      // Pesan Dodo (mis. "Invalid API Key provided") aman ditampilkan: tidak memuat kunci lengkap.
+      const detail = e instanceof Error ? e.message.replace(/^DODO_(API|NETWORK)_ERROR:/, "") : "";
+      return NextResponse.json(
+        {
+          error: {
+            code: "GATEWAY_ERROR",
+            message: `Gagal menghubungi Dodo Payments${detail ? `: ${detail}` : ""}`.slice(0, 220),
+          },
+        },
+        { status: 502 },
+      );
+    }
+
+    const { data: payRow, error: payInsertError } = await admin
+      .from("transactions")
+      .insert({
+        user_id: user.id,
+        invitation_id: req.invitation_id,
+        item_type: req.item_type,
+        payment_method: "qris",
+        voucher_code: null,
+        addons_json: {
+          currency: price.currency,
+          dodo_session: session.id,
+          display: formatIntlAmount(price.minor, price.currency),
+          ...(intlUpgrade ? { upgrade: true, from_tier: "lite" } : {}),
+        },
+        base_amount: price.minor,
+        discount_amount: 0,
+        admin_fee: 0,
+        gross_amount: price.minor,
+        gateway_provider: "dodo",
+        gateway_ref: payRef,
+        snap_token: null,
+        payment_url: session.url,
+        status: "pending",
+        expires_at: new Date(Date.now() + 23 * 3_600_000).toISOString(),
+      })
+      .select("id, gateway_ref, gross_amount")
+      .single();
+    if (payInsertError || !payRow) {
+      return NextResponse.json(
+        { error: { code: "DB_INSERT_FAILED", message: "Gagal mencatat invoice transaksi." } },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json(
+      {
+        transactionId: payRow.id,
+        gatewayRef: payRow.gateway_ref,
+        grossAmount: payRow.gross_amount,
+        currency: price.currency,
+        paymentMethod: "card",
+        snapToken: null,
+        paymentUrl: session.url,
+        reused: false,
+      },
+      { status: 201 },
+    );
   }
 
   let voucherRow = null;
@@ -197,6 +323,7 @@ export async function POST(request: Request) {
     addQrCheckin: req.add_qr_checkin,
     alreadyHasQrCheckin,
     existingInvitationTier: existingTier,
+    invitationActive: invActiveTier !== null,
     isWhitelabelInvitation,
     voucher: voucherRow,
     prices: (await getPricingSettings()).prices,
@@ -230,6 +357,7 @@ export async function POST(request: Request) {
     .order("created_at", { ascending: false })
     .limit(1);
 
+  if (quote.isUpgrade) pendingQuery = pendingQuery.contains("addons_json", { upgrade: true });
   if (req.invitation_id) {
     pendingQuery = pendingQuery.eq("invitation_id", req.invitation_id);
   } else {
@@ -315,9 +443,11 @@ export async function POST(request: Request) {
       item_type: req.item_type,
       payment_method: req.payment_method,
       voucher_code: quote.appliedVoucherCode,
-      addons_json: manualMode
-        ? { qr_checkin: quote.addonQrAmount > 0, unique_code: uniqueCode }
-        : { qr_checkin: quote.addonQrAmount > 0 },
+      addons_json: {
+        qr_checkin: quote.addonQrAmount > 0,
+        ...(manualMode ? { unique_code: uniqueCode } : {}),
+        ...(quote.isUpgrade ? { upgrade: true, from_tier: existingTier ?? null } : {}),
+      },
       base_amount: quote.baseAmount + quote.addonQrAmount,
       discount_amount: quote.discountAmount,
       admin_fee: quote.adminFee,

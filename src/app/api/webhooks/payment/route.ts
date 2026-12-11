@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import crypto from "node:crypto";
+import { getClientIp } from "@/lib/http/clientIp";
+import { hitRateLimit } from "@/lib/http/rateLimit";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { getActivePaymentServerKey } from "@/lib/payments/gateway";
 import { handlePaymentWebhookPayload } from "@/lib/payments/webhookProcessor";
@@ -13,6 +16,27 @@ export async function POST(request: Request) {
     );
   }
 
+  // Tanpa server key gateway (mode QRIS manual) webhook tidak dipakai sama sekali:
+  // tolak tanpa menulis apa pun ke database agar tidak bisa dipakai membanjiri log.
+  const serverKey = getActivePaymentServerKey();
+  if (!serverKey) {
+    return NextResponse.json(
+      { error: { code: "WEBHOOK_DISABLED", message: "Webhook pembayaran tidak aktif." } },
+      { status: 404 },
+    );
+  }
+
+  const ipHash = crypto
+    .createHash("sha256")
+    .update(`vowli-webhook:${getClientIp(request)}`)
+    .digest("hex");
+  if (!(await hitRateLimit(`webhook:${ipHash}`, 120, 60))) {
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "Terlalu banyak permintaan." } },
+      { status: 429 },
+    );
+  }
+
   let rawBody: unknown;
   try {
     rawBody = await readJsonBody(request);
@@ -23,7 +47,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const serverKey = getActivePaymentServerKey();
   const admin = createSupabaseAdminClient();
 
   const result = await handlePaymentWebhookPayload(rawBody, {

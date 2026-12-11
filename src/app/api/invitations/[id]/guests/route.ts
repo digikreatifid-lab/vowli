@@ -164,6 +164,12 @@ export async function POST(
     .insert(rowsToInsert)
     .select("id, name, is_sent, qr_token");
 
+  if (error?.message?.includes("GUEST_LIMIT_REACHED")) {
+    return NextResponse.json(
+      { error: { code: "GUEST_LIMIT_REACHED", message: "Daftar tamu sudah mencapai batas 5.000 nama." } },
+      { status: 422 },
+    );
+  }
   if (error) {
     return dbErrorResponse({
       code: "INSERT_FAILED",

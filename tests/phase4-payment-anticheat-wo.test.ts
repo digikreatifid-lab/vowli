@@ -271,7 +271,7 @@ describe("Fase 4 — Payment Gate HTTP 403 Generator WA & Export CSV RSVP Jumlah
       },
     ]);
 
-    expect(csv).toContain('"Nama","Status","Jumlah_Pax","Ucapan","Tersembunyi","Waktu_Kirim"');
+    expect(csv).toContain('"Nama","Status","Jumlah_Pax","Ucapan","Tersembunyi","Pilihan_Makanan","Waktu_Kirim"');
     expect(csv).toContain('"Bapak Hendra","Hadir","4","Selamat berbahagia!","Tidak"');
     expect(csv).toContain('"\'=HYPERLINK(""http://evil"")"');
     expect(csv).toContain('"\'+SUM(1,2)"');

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="baliBox" x1="22" y1="54" x2="106" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B24838"/>
+      <stop offset="55%" stop-color="#8E3426"/>
+      <stop offset="100%" stop-color="#612016"/>
+    </linearGradient>
+    <linearGradient id="baliLid" x1="16" y1="38" x2="112" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C45645"/>
+      <stop offset="100%" stop-color="#822D20"/>
+    </linearGradient>
+    <linearGradient id="pradaGold" x1="54" y1="18" x2="74" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBE6A6"/>
+      <stop offset="50%" stop-color="#D4A446"/>
+      <stop offset="100%" stop-color="#9A6F1E"/>
+    </linearGradient>
+    <linearGradient id="tropicalLeaf" x1="30" y1="16" x2="98" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B846B"/>
+      <stop offset="100%" stop-color="#355441"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="64" cy="117" rx="44" ry="5" fill="#2E221B" fill-opacity="0.2"/>
+
+  <!-- Tropical Balinese leaves tucked behind bow -->
+  <path d="M46 38 C32 34, 24 25, 29 17 C37 15, 48 25, 52 38 Z" fill="url(#tropicalLeaf)" stroke="#2E221B" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M82 38 C96 34, 104 25, 99 17 C91 15, 80 25, 76 38 Z" fill="url(#tropicalLeaf)" stroke="#2E221B" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Gilded Prada Gold Ribbon Bow Loops -->
+  <path d="M64 38 C52 15, 36 18, 39 30 C41 39, 54 40, 64 38 Z" fill="url(#pradaGold)" stroke="#2E221B" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M64 38 C76 15, 92 18, 89 30 C87 39, 74 40, 64 38 Z" fill="url(#pradaGold)" stroke="#2E221B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Body -->
+  <rect x="22" y="54" width="84" height="58" rx="8" fill="url(#baliBox)" stroke="#2E221B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Subtle shadow under lid -->
+  <rect x="23.5" y="55.5" width="81" height="6.5" fill="#3D120C" fill-opacity="0.45"/>
+
+  <!-- Balinese Prada gold corner accents -->
+  <path d="M29 66 L29 62 L33 62" stroke="#F4D78B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M99 66 L99 62 L95 62" stroke="#F4D78B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M29 101 L29 105 L33 105" stroke="#F4D78B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M99 101 L99 105 L95 105" stroke="#F4D78B" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Vertical Prada Gold Ribbon on Body -->
+  <rect x="55" y="54" width="18" height="58" fill="url(#pradaGold)" stroke="#2E221B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Box Lid -->
+  <rect x="16" y="38" width="96" height="18" rx="6" fill="url(#baliLid)" stroke="#2E221B" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Vertical Prada Gold Ribbon on Lid -->
+  <rect x="55" y="38" width="18" height="18" fill="url(#pradaGold)" stroke="#2E221B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Iconic Kamboja (Frangipani) Blossom Knot -->
+  <circle cx="64" cy="34" r="7.2" fill="#FFFDF7" stroke="#2E221B" stroke-width="2.4"/>
+  <circle cx="64" cy="34" r="3" fill="#F2BE42"/>
+
+  <!-- Prada Gold Sparkle -->
+  <path d="M107 16 L109 21 L114 23 L109 25 L107 30 L105 25 L100 23 L105 21 Z" fill="#D4A446"/>
+</svg>

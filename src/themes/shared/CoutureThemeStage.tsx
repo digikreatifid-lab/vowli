@@ -1,16 +1,21 @@
 "use client";
 
+import { DIETARY_CHOICES, buildDietaryValue, dietaryEnabled } from "@/lib/rsvp/dietary";
+import { TIMEZONE_OFFSETS } from "@/lib/constants";
+import { useGuest } from "@/lib/i18n/GuestLangProvider";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   buildGoogleCalendarUrl,
   formatCoupleNickTitle,
   formatIndonesianDateLong,
+  resolveInstagram,
 } from "@/lib/format";
-import { extractYoutubeId } from "@/lib/validators";
+import { extractYoutubeId, hasGiftContent } from "@/lib/validators";
 import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
+import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 
 export type CoutureThemeVariant = "moon-navy" | "midnight-emerald" | "seraphine";
 
@@ -182,17 +187,6 @@ const STAR_NODES: ReadonlyArray<{ top: string; left: string; size: number; dur: 
   { top: "32%", left: "11%", size: 3, dur: "4.9s", delay: "2.3s" },
   { top: "29%", left: "89%", size: 4, dur: "3.9s", delay: "0.5s" },
 ];
-
-function computeCountdown(isoDate: string) {
-  const target = new Date(`${isoDate}T08:00:00+07:00`).getTime();
-  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff / 3_600_000) % 24),
-    minutes: Math.floor((diff / 60_000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
-}
 
 function CelestialMoonFiligreeSvg({ color = "#D7BB83" }: { color?: string }) {
   return (
@@ -446,6 +440,7 @@ function CoutureAtmGiftCard({
   motionActive: boolean;
   onCopy: (val: string, label: string) => void;
 }) {
+  const { t, tUser, fmtDate } = useGuest();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -522,7 +517,7 @@ function CoutureAtmGiftCard({
         </div>
 
         <div className="pt-1">
-          <div className="text-[10px] uppercase tracking-[0.2em] opacity-70">Nomor Rekening</div>
+          <div className="text-[10px] uppercase tracking-[0.2em] opacity-70">{t("Nomor Rekening")}</div>
           <div className="font-mono-tabular text-lg font-bold tracking-[0.14em] mt-0.5">
             {number}
           </div>
@@ -530,20 +525,20 @@ function CoutureAtmGiftCard({
 
         <div className="flex items-end justify-between gap-2 pt-1">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-[0.16em] opacity-70">Atas Nama</div>
+            <div className="text-[10px] uppercase tracking-[0.16em] opacity-70">{t("Atas Nama")}</div>
             <div className="text-xs font-semibold truncate">{holder}</div>
           </div>
 
           <button
             type="button"
-            onClick={() => onCopy(number, `Nomor rekening ${bank} disalin`)}
+            onClick={() => onCopy(number, t("Nomor rekening {bank} disalin", { bank }))}
             className="px-4 py-1.5 rounded-full text-[11px] font-bold tracking-wide shadow-sm shrink-0 cursor-pointer transition hover:opacity-95"
             style={{
               background: spec.primaryButtonBg,
               color: spec.primaryButtonFg,
             }}
           >
-            Salin Rekening
+            {t("Salin Rekening")}
           </button>
         </div>
       </div>
@@ -560,6 +555,7 @@ function CoutureYoutubeEmbed({
   title: string;
   aspect: "16:9" | "9:16";
 }) {
+  const { t, tUser, fmtDate } = useGuest();
   const videoId = extractYoutubeId(url);
   const frameClass =
     aspect === "9:16"
@@ -576,7 +572,7 @@ function CoutureYoutubeEmbed({
         </span>
         <span className="text-xs font-medium mt-2">{title}</span>
         <span className="text-[11px] text-stone-400 mt-1">
-          Tempel tautan YouTube yang valid pada Studio Builder.
+          {t("Tempel tautan YouTube yang valid pada Studio Builder.")}
         </span>
       </div>
     );
@@ -614,6 +610,7 @@ export function CoutureThemeStage({
   variant,
   themeVars,
 }: CoutureThemeStageProps) {
+  const { t, tUser, fmtDate } = useGuest();
   const spec = COUTURE_SPECS[variant];
   const isSeraphine = variant === "seraphine";
 
@@ -622,7 +619,6 @@ export function CoutureThemeStage({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowPowerDevice, setIsLowPowerDevice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(() => computeCountdown(content.hero_date));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [giftDrawerOpen, setGiftDrawerOpen] = useState(mode === "builder");
   const [autoScrolling, setAutoScrolling] = useState(false);
@@ -630,6 +626,8 @@ export function CoutureThemeStage({
   const [rsvpName, setRsvpName] = useState("");
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
+  const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
 
@@ -655,14 +653,6 @@ export function CoutureThemeStage({
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
-
-  useEffect(() => {
-    setCountdown(computeCountdown(content.hero_date));
-    const id = window.setInterval(() => {
-      setCountdown(computeCountdown(content.hero_date));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [content.hero_date]);
 
   const motionActive = content.motion_enabled && !prefersReducedMotion;
   const allowTwinkle = motionActive && !isLowPowerDevice && !isSeraphine;
@@ -847,13 +837,14 @@ export function CoutureThemeStage({
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
+        ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
       showTransientNotice("Ucapan & konfirmasi kehadiran terkirim");
     } catch (err) {
       showTransientNotice(
-        err instanceof Error ? err.message : "Gagal mengirim konfirmasi RSVP.",
+        err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."),
       );
     } finally {
       setSubmittingRsvp(false);
@@ -893,7 +884,7 @@ export function CoutureThemeStage({
 
       {mode === "preview" && (
         <div className="sticky top-0 z-40 bg-amber-300 text-stone-950 text-[10px] font-bold uppercase tracking-[0.16em] text-center py-1.5 px-3">
-          Pratinjau Draf 48 Jam · Belum Aktif
+          {t("Pratinjau Draf 48 Jam · Belum Aktif")}
         </div>
       )}
 
@@ -961,7 +952,7 @@ export function CoutureThemeStage({
                 </div>
 
                 <div data-vm="3" className="font-script text-3xl leading-none" style={{ color: "#B69050" }}>
-                  Save the Date
+                  {t("Save the Date")}
                 </div>
 
                 <h1 data-vm="4" className="font-editorial font-small-caps text-3xl sm:text-[2.15rem] font-semibold tracking-[0.08em] leading-tight text-[#4B587A]">
@@ -969,15 +960,15 @@ export function CoutureThemeStage({
                 </h1>
 
                 <div data-vm="5" className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#687597]">
-                  {formatIndonesianDateLong(content.hero_date)}
+                  {fmtDate(content.hero_date)}
                 </div>
 
                 <div data-vm="6" className="pt-2 border-t border-[#4B587A]/18 space-y-2.5">
                   <div className="text-[11px] text-[#687597]">
-                    Kepada Yth. Bapak/Ibu/Saudara/i
+                    {t("Kepada Yth. Bapak/Ibu/Saudara/i")}
                   </div>
                   <div className="font-editorial text-lg font-bold text-[#4B587A] break-words">
-                    {guestName || "Tamu Undangan"}
+                    {guestName || t("Tamu Undangan")}
                   </div>
                   <button
                     type="button"
@@ -988,7 +979,7 @@ export function CoutureThemeStage({
                       background: spec.primaryButtonBg,
                     }}
                   >
-                    {content.cover.button_text}
+                    {tUser(content.cover.button_text)}
                   </button>
                 </div>
               </div>
@@ -1068,12 +1059,12 @@ export function CoutureThemeStage({
                 }}
               >
                 <div className="text-[11px] tracking-[0.14em] uppercase text-white/80">
-                  {formatIndonesianDateLong(content.hero_date)}
+                  {fmtDate(content.hero_date)}
                 </div>
                 <div className="h-px w-16 mx-auto bg-[#D7BB83]/45" />
-                <div className="text-xs text-white/80">Kepada Yth. Bapak/Ibu/Saudara/i</div>
+                <div className="text-xs text-white/80">{t("Kepada Yth. Bapak/Ibu/Saudara/i")}</div>
                 <div className="font-editorial text-xl font-semibold text-white break-words">
-                  {guestName || "Tamu Undangan"}
+                  {guestName || t("Tamu Undangan")}
                 </div>
                 <button
                   type="button"
@@ -1084,7 +1075,7 @@ export function CoutureThemeStage({
                     background: spec.primaryButtonBg,
                   }}
                 >
-                  {content.cover.button_text}
+                  {tUser(content.cover.button_text)}
                 </button>
               </div>
             </div>
@@ -1212,7 +1203,7 @@ export function CoutureThemeStage({
                 className="text-xs font-semibold tracking-[0.2em] uppercase"
                 style={{ color: spec.textMuted }}
               >
-                {formatIndonesianDateLong(content.hero_date)}
+                {fmtDate(content.hero_date)}
               </p>
 
               {isSeraphine && (
@@ -1260,7 +1251,11 @@ export function CoutureThemeStage({
                     <CoutureMediaSlot
                       src={content.quote.photo_url}
                       label="Foto Kutipan"
-                      className="w-full h-40 rounded-2xl"
+                      className={
+                        content.quote.photo_shape === "portrait"
+                          ? "block w-[70%] mx-auto aspect-[3/4] rounded-2xl"
+                          : "w-full h-40 rounded-2xl"
+                      }
                     />
                   )}
                   <p
@@ -1303,8 +1298,7 @@ export function CoutureThemeStage({
                     The Bride &amp; Groom
                   </div>
                   <p className="text-xs leading-relaxed" style={{ color: spec.textMuted }}>
-                    Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud
-                    menyelenggarakan pernikahan putra-putri kami:
+                    {t("Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami:")}
                   </p>
                 </div>
 
@@ -1362,33 +1356,31 @@ export function CoutureThemeStage({
                           className="text-xs max-w-[270px] mx-auto leading-relaxed"
                           style={{ color: spec.textMuted }}
                         >
-                          {entry.person.parents}
+                          {tUser(entry.person.parents)}
                         </p>
                       </div>
 
-                      {entry.person.ig && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)
-                          }
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition cursor-pointer"
-                          style={
-                            isSeraphine
-                              ? {
-                                  backgroundColor: "#E4B9C9",
-                                  color: "#3F2B38",
-                                }
-                              : {
-                                  backgroundColor: "transparent",
-                                  border: "1px solid rgba(255, 254, 254, 0.65)",
-                                  color: "#FFFFFF",
-                                }
-                          }
-                        >
-                          <span>Instagram · {entry.person.ig}</span>
-                        </button>
-                      )}
+                      {entry.person.ig && (() => {
+                        const ig = resolveInstagram(entry.person.ig);
+                        const cls = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-semibold tracking-wide transition cursor-pointer";
+                        const style: CSSProperties = isSeraphine
+                          ? { backgroundColor: "#E4B9C9", color: "#3F2B38" }
+                          : { backgroundColor: "transparent", border: "1px solid rgba(255, 254, 254, 0.65)", color: "#FFFFFF" };
+                        return ig ? (
+                          <a href={ig.url} target="_blank" rel="noopener noreferrer" className={cls} style={style}>
+                            <span>Instagram · @{ig.handle}</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => copyValue(entry.person.ig, `Akun ${entry.person.ig} disalin`)}
+                            className={cls}
+                            style={style}
+                          >
+                            <span>Instagram · {entry.person.ig}</span>
+                          </button>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>
@@ -1421,38 +1413,18 @@ export function CoutureThemeStage({
                     Save The Date
                   </h2>
                   <p className="text-xs tracking-[0.16em] uppercase text-white/80">
-                    {formatIndonesianDateLong(content.hero_date)}
+                    {fmtDate(content.hero_date)}
                   </p>
                 </div>
 
                 {/* 4 Signature Countdown Tiles */}
-                <div className="grid grid-cols-4 gap-2.5 max-w-[330px] mx-auto tabular-nums">
-                  {[
-                    { label: "Hari", val: countdown.days },
-                    { label: "Jam", val: countdown.hours },
-                    { label: "Menit", val: countdown.minutes },
-                    { label: "Detik", val: countdown.seconds },
-                  ].map((unit) => (
-                    <div
-                      key={unit.label}
-                      className="rounded-xl py-3 px-1 shadow-md"
-                      style={{ backgroundColor: spec.countdownBoxBg }}
-                    >
-                      <div
-                        className="text-2xl font-bold leading-none"
-                        style={{ color: spec.countdownDigitColor }}
-                      >
-                        {String(unit.val).padStart(2, "0")}
-                      </div>
-                      <div
-                        className="text-[10px] font-semibold uppercase tracking-wider mt-1"
-                        style={{ color: spec.countdownLabelColor }}
-                      >
-                        {unit.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CountdownTiles
+                  heroDate={content.hero_date}
+                  utcOffset={TIMEZONE_OFFSETS[content.timezone].utcOffset}
+                  tileStyle={{ backgroundColor: spec.countdownBoxBg }}
+                  digitStyle={{ color: spec.countdownDigitColor }}
+                  labelStyle={{ color: spec.countdownLabelColor }}
+                />
 
                 {/* Bespoke Stadium / Capsule / Toile Arch Event Cards */}
                 <div className="space-y-5 pt-2">
@@ -1489,19 +1461,19 @@ export function CoutureThemeStage({
                           className="font-script text-[2.4rem] leading-tight"
                           style={{ color: spec.eventScriptColor }}
                         >
-                          {ev.title}
+                          {tUser(ev.title)}
                         </h3>
 
                         <div className="h-px w-16 mx-auto bg-current opacity-20" />
 
                         <div className="font-editorial text-lg font-bold">
-                          {formatIndonesianDateLong(ev.date)}
+                          {fmtDate(ev.date)}
                         </div>
                         <div
                           className="text-xs font-semibold tracking-wider uppercase"
                           style={{ color: spec.eventArchMuted }}
                         >
-                          Pukul {ev.time} {content.timezone}
+                          {t("Pukul")} {tUser(ev.time)} {content.timezone}
                         </div>
 
                         <div className="pt-1.5 space-y-1">
@@ -1528,7 +1500,7 @@ export function CoutureThemeStage({
                                 color: spec.mapsPillFg,
                               }}
                             >
-                              Petunjuk Google Maps
+                              {t("Petunjuk Google Maps")}
                             </a>
                           )}
                           <a
@@ -1545,7 +1517,7 @@ export function CoutureThemeStage({
                               color: spec.eventArchInk,
                             }}
                           >
-                            + Simpan ke Kalender
+                            {t("+ Simpan ke Kalender")}
                           </a>
                         </div>
                       </div>
@@ -1576,7 +1548,7 @@ export function CoutureThemeStage({
                   Live Streaming
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: spec.textMuted }}>
-                  Saksikan momen sakral pernikahan kami secara daring melalui siaran langsung berikut:
+                  {t("Saksikan momen sakral pernikahan kami secara daring melalui siaran langsung berikut:")}
                 </p>
 
                 <div
@@ -1601,12 +1573,12 @@ export function CoutureThemeStage({
                         className="px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider text-white"
                         style={{ background: spec.primaryButtonBg }}
                       >
-                        Buka Siaran
+                        {t("Buka Siaran")}
                       </a>
                       <button
                         type="button"
                         onClick={() =>
-                          copyValue(content.live_streaming.url, "Tautan live streaming disalin")
+                          copyValue(content.live_streaming.url, t("Tautan live streaming disalin"))
                         }
                         className="px-4 py-2 rounded-full text-[11px] font-semibold border cursor-pointer"
                         style={{
@@ -1614,7 +1586,7 @@ export function CoutureThemeStage({
                           color: spec.storyCardInk,
                         }}
                       >
-                        Salin Link
+                        {t("Salin Link")}
                       </button>
                     </div>
                   )}
@@ -1719,7 +1691,7 @@ export function CoutureThemeStage({
                     Our Moments
                   </h2>
                   <p className="text-[11px] tracking-[0.16em] uppercase" style={{ color: spec.textMuted }}>
-                    Potret Kebahagiaan Kami
+                    {t("Potret Kebahagiaan Kami")}
                   </p>
                 </div>
 
@@ -1795,7 +1767,7 @@ export function CoutureThemeStage({
           {/* ================================================================
               SECTION 8: EXPANDABLE WEDDING GIFT / TANDA KASIH DRAWER + EMV CARDS
              ================================================================ */}
-          {content.sections.gift && (
+          {content.sections.gift && hasGiftContent(content) && (
             <section
               data-inv-sec="gift"
               className="relative z-10 px-6 py-12 text-center"
@@ -1827,7 +1799,7 @@ export function CoutureThemeStage({
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.14em] text-white shadow-lg transition hover:opacity-95 cursor-pointer"
                   style={{ background: spec.primaryButtonBg }}
                 >
-                  <span>{giftDrawerOpen ? "Tutup Amplop Digital" : "Kirim Tanda Kasih"}</span>
+                  <span>{giftDrawerOpen ? t("Tutup Amplop Digital") : t("Kirim Tanda Kasih")}</span>
                   <span aria-hidden="true">{giftDrawerOpen ? "▴" : "▾"}</span>
                 </button>
 
@@ -1859,10 +1831,10 @@ export function CoutureThemeStage({
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold uppercase tracking-[0.14em]">
-                            Kirim Kado Fisik
+                            {t("Kirim Kado Fisik")}
                           </span>
                           <span className="text-[10px] uppercase tracking-widest opacity-70">
-                            Alamat Penerima
+                            {t("Alamat Penerima")}
                           </span>
                         </div>
                         <div className="text-xs font-bold">{content.gifts.physical_kado.name}</div>
@@ -1877,13 +1849,13 @@ export function CoutureThemeStage({
                           onClick={() =>
                             copyValue(
                               `${content.gifts.physical_kado.name} — ${content.gifts.physical_kado.address}`,
-                              "Alamat pengiriman kado disalin",
+                              t("Alamat pengiriman kado disalin"),
                             )
                           }
                           className="mt-1 px-4 py-1.5 rounded-full text-[11px] font-bold text-white cursor-pointer"
                           style={{ background: spec.primaryButtonBg }}
                         >
-                          Salin Alamat
+                          {t("Salin Alamat")}
                         </button>
                       </div>
                     )}
@@ -1898,7 +1870,7 @@ export function CoutureThemeStage({
                         }}
                       >
                         <div className="text-xs font-bold uppercase tracking-[0.16em]">
-                          QRIS Tanda Kasih
+                          {content.meta.country === "my" ? "DuitNow QR" : content.meta.country === "sg" ? "PayNow QR" : "QRIS Tanda Kasih"}
                         </div>
                         <CoutureMediaSlot
                           src={content.gifts.personal_qris.image_url}
@@ -1933,7 +1905,7 @@ export function CoutureThemeStage({
                     Best Wish
                   </h2>
                   <p className="text-xs text-white/82">
-                    Kirimkan doa restu dan konfirmasi kehadiran Anda untuk kedua mempelai
+                    {t("Kirimkan doa restu dan konfirmasi kehadiran Anda untuk kedua mempelai")}
                   </p>
                 </div>
 
@@ -1949,7 +1921,7 @@ export function CoutureThemeStage({
                   {!rsvpEnabled ? (
                     <div className="text-center py-3 space-y-1.5">
                       <div className="text-xs font-bold">
-                        Buku Tamu Terkunci pada Mode Pratinjau
+                        {t("Buku Tamu Terkunci pada Mode Pratinjau")}
                       </div>
                       <p
                         className="text-[11px] leading-relaxed"
@@ -1968,7 +1940,7 @@ export function CoutureThemeStage({
                           maxLength={100}
                           value={rsvpName}
                           onChange={(e) => setRsvpName(e.target.value)}
-                          placeholder="Nama Lengkap Anda"
+                          placeholder={t("Nama Lengkap Anda")}
                           className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                           style={{ borderColor: spec.rsvpCardBorder }}
                         />
@@ -1981,9 +1953,9 @@ export function CoutureThemeStage({
                             className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                             style={{ borderColor: spec.rsvpCardBorder }}
                           >
-                            <option value="Hadir">Hadir</option>
-                            <option value="Ragu">Masih Ragu</option>
-                            <option value="Tidak Hadir">Berhalangan</option>
+                            <option value="Hadir">{t("Hadir")}</option>
+                            <option value="Ragu">{t("Masih Ragu")}</option>
+                            <option value="Tidak Hadir">{t("Berhalangan")}</option>
                           </select>
                           <select
                             value={rsvpPax}
@@ -1993,18 +1965,45 @@ export function CoutureThemeStage({
                           >
                             {[1, 2, 3, 4, 5].map((n) => (
                               <option key={n} value={n}>
-                                {n} Orang
+                                {n} {t("Orang")}
                               </option>
                             ))}
                           </select>
                         </div>
+                        {dietaryEnabled(content) && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <select
+                              value={dietChoice}
+                              onChange={(e) => setDietChoice(e.target.value)}
+                              aria-label={t("Pilihan makanan")}
+                              className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                              style={{ borderColor: spec.rsvpCardBorder }}
+                            >
+                              {DIETARY_CHOICES.map((d) => (
+                                <option key={d} value={d}>
+                                  {t(d)}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              maxLength={80}
+                              value={dietNote}
+                              onChange={(e) => setDietNote(e.target.value)}
+                              placeholder={t("Catatan makanan (opsional)")}
+                              aria-label={t("Catatan makanan (opsional)")}
+                              className="rounded-xl border px-3 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
+                              style={{ borderColor: spec.rsvpCardBorder }}
+                            />
+                          </div>
+                        )}
                         <textarea
                           rows={3}
                           required
                           maxLength={600}
                           value={rsvpMessage}
                           onChange={(e) => setRsvpMessage(e.target.value)}
-                          placeholder="Tuliskan ucapan & doa terbaik Anda..."
+                          placeholder={t("Tuliskan ucapan & doa terbaik Anda...")}
                           className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                           style={{ borderColor: spec.rsvpCardBorder }}
                         />
@@ -2014,7 +2013,7 @@ export function CoutureThemeStage({
                           className="w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.14em] text-white shadow-md cursor-pointer disabled:opacity-50"
                           style={{ background: spec.primaryButtonBg }}
                         >
-                          {submittingRsvp ? "Mengirim..." : "Kirim Ucapan & Konfirmasi"}
+                          {submittingRsvp ? t("Mengirim...") : t("Kirim Ucapan & Konfirmasi")}
                         </button>
                       </form>
 
@@ -2038,7 +2037,7 @@ export function CoutureThemeStage({
                                       entry.attendance === "Hadir" ? "#065F46" : spec.rsvpMuted,
                                   }}
                                 >
-                                  {entry.attendance} · {entry.pax} org
+                                  {t(entry.attendance)} · {entry.pax} {t("org")}
                                 </span>
                               </div>
                               <p
@@ -2108,7 +2107,7 @@ export function CoutureThemeStage({
                     className="text-[10px] font-bold uppercase tracking-[0.2em]"
                     style={{ color: spec.goldAccent }}
                   >
-                    Turut Mengundang
+                    {t("Turut Mengundang")}
                   </div>
                   {turutMengundang.groups.map((group) => (
                     <div key={group.label} className="space-y-1.5">
@@ -2151,12 +2150,12 @@ export function CoutureThemeStage({
                 className="text-xs leading-relaxed"
                 style={{ color: isSeraphine ? "#687597" : "rgba(255,255,255,0.82)" }}
               >
-                {content.closing.text}
+                {tUser(content.closing.text)}
               </p>
 
               <div className="space-y-1 pt-1">
                 <div className="text-[11px] uppercase tracking-[0.2em] opacity-75">
-                  Kami yang berbahagia,
+                  {t("Kami yang berbahagia,")}
                 </div>
                 <div className="font-script text-[2.5rem] leading-tight" style={{ color: spec.goldAccent }}>
                   {coupleTitle}
@@ -2167,7 +2166,7 @@ export function CoutureThemeStage({
 
               {footerBrand.kind === "lite_vowli" && (
                 <div className="pt-4 border-t border-current/15 text-[11px] opacity-75">
-                  Dibuat dengan <strong>Vowli</strong>
+                  {t("Dibuat dengan")} <strong>Vowli</strong>
                 </div>
               )}
 
@@ -2188,8 +2187,8 @@ export function CoutureThemeStage({
               <button
                 type="button"
                 onClick={scrollToTop}
-                aria-label="Kembali ke atas"
-                title="Kembali ke atas"
+                aria-label={t("Kembali ke atas")}
+                title={t("Kembali ke atas")}
                 className="w-9 h-9 rounded-full shadow-lg flex items-center justify-center text-xs font-bold border backdrop-blur-md cursor-pointer transition hover:scale-105"
                 style={{
                   backgroundColor: spec.navBarBg,
@@ -2203,8 +2202,8 @@ export function CoutureThemeStage({
               <button
                 type="button"
                 onClick={() => setAutoScrolling((prev) => !prev)}
-                aria-label={autoScrolling ? "Hentikan gulir otomatis" : "Mulai gulir otomatis"}
-                title={autoScrolling ? "Hentikan Auto-Scroll" : "Auto-Scroll Undangan"}
+                aria-label={autoScrolling ? t("Hentikan gulir otomatis") : t("Mulai gulir otomatis")}
+                title={autoScrolling ? t("Hentikan Auto-Scroll") : t("Auto-Scroll Undangan")}
                 className="w-9 h-9 rounded-full shadow-lg flex items-center justify-center text-xs font-bold border backdrop-blur-md cursor-pointer transition hover:scale-105"
                 style={{
                   background: autoScrolling ? spec.primaryButtonBg : spec.navBarBg,
@@ -2219,8 +2218,8 @@ export function CoutureThemeStage({
                 <button
                   type="button"
                   onClick={togglePlayPause}
-                  aria-label={bgmPlaying ? "Jeda musik latar" : "Putar musik latar"}
-                  title={bgmPlaying ? "Jeda musik" : "Putar musik"}
+                  aria-label={bgmPlaying ? t("Jeda musik latar") : t("Putar musik latar")}
+                  title={bgmPlaying ? t("Jeda musik") : t("Putar musik")}
                   className="w-9 h-9 rounded-full shadow-lg flex items-center justify-center text-xs font-bold border backdrop-blur-md cursor-pointer transition hover:scale-105"
                   style={{
                     background: bgmPlaying ? spec.primaryButtonBg : spec.navBarBg,
@@ -2236,7 +2235,7 @@ export function CoutureThemeStage({
 
           {/* Sticky Bottom Section Navigation */}
           <nav
-            aria-label="Navigasi Seksi Undangan"
+            aria-label={t("Navigasi Seksi Undangan")}
             className="sticky bottom-3 z-20 mx-3 px-2.5 py-2 rounded-full border backdrop-blur-md shadow-xl flex items-center justify-around text-[10px] font-bold tracking-wide clear-both"
             style={{
               backgroundColor: spec.navBarBg,
@@ -2250,7 +2249,7 @@ export function CoutureThemeStage({
                 onClick={() => scrollToSection("mempelai")}
                 className="px-2.5 py-1 rounded-full hover:bg-white/15 cursor-pointer"
               >
-                Mempelai
+                {t("Mempelai")}
               </button>
             )}
             {content.sections.events && (
@@ -2259,7 +2258,7 @@ export function CoutureThemeStage({
                 onClick={() => scrollToSection("acara")}
                 className="px-2.5 py-1 rounded-full hover:bg-white/15 cursor-pointer"
               >
-                Acara
+                {t("Acara")}
               </button>
             )}
             {content.sections.gallery && (
@@ -2268,16 +2267,16 @@ export function CoutureThemeStage({
                 onClick={() => scrollToSection("galeri")}
                 className="px-2.5 py-1 rounded-full hover:bg-white/15 cursor-pointer"
               >
-                Galeri
+                {t("Galeri")}
               </button>
             )}
-            {content.sections.gift && (
+            {content.sections.gift && hasGiftContent(content) && (
               <button
                 type="button"
                 onClick={() => scrollToSection("gift")}
                 className="px-2.5 py-1 rounded-full hover:bg-white/15 cursor-pointer"
               >
-                Gift
+                {t("Gift")}
               </button>
             )}
             {content.sections.rsvp && (
@@ -2298,7 +2297,7 @@ export function CoutureThemeStage({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Pratinjau Foto Galeri"
+          aria-label={t("Pratinjau Foto Galeri")}
           className="fixed inset-0 z-50 bg-black/92 flex flex-col items-center justify-center p-4"
           onClick={() => setLightboxIndex(null)}
         >
@@ -2335,7 +2334,7 @@ export function CoutureThemeStage({
               }
               className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 font-semibold cursor-pointer"
             >
-              Berikutnya →
+              {t("Berikutnya →")}
             </button>
             <button
               type="button"

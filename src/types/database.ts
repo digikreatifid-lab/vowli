@@ -31,6 +31,7 @@ export type Database = {
           name: string;
           email: string | null;
           phone: string | null;
+          email: string | null;
           role: UserRole;
           created_at: string;
           updated_at: string;
@@ -39,6 +40,7 @@ export type Database = {
           id: string;
           name?: string;
           phone?: string | null;
+          email?: string | null;
           role?: UserRole;
           created_at?: string;
           updated_at?: string;
@@ -57,6 +59,10 @@ export type Database = {
           wa_number: string | null;
           quota_balance: number;
           quota_expires_at: string | null;
+          landing_enabled: boolean;
+          landing_slug: string | null;
+          landing_tagline: string;
+          landing_themes: string[];
           created_at: string;
           updated_at: string;
         };
@@ -67,11 +73,19 @@ export type Database = {
           wa_number?: string | null;
           quota_balance?: number;
           quota_expires_at?: string | null;
+          landing_enabled?: boolean;
+          landing_slug?: string | null;
+          landing_tagline?: string;
+          landing_themes?: string[];
         };
         Update: {
           brand_name?: string;
           logo_url?: string | null;
           wa_number?: string | null;
+          landing_enabled?: boolean;
+          landing_slug?: string | null;
+          landing_tagline?: string;
+          landing_themes?: string[];
         };
         Relationships: [];
       };
@@ -153,6 +167,11 @@ export type Database = {
           expires_at: string | null;
           renewal_count: number;
           media_purged_at: string | null;
+          brand_owner_id: string | null;
+          quick_order_by: string | null;
+          customer_email: string | null;
+          customer_name: string | null;
+          customer_wa: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -162,11 +181,19 @@ export type Database = {
           theme_id: string;
           tier?: InvitationTier;
           content_json: InvitationContentJSON | Json;
+          /** Hanya diisi dari sisi server (service role), mis. Pesanan Cepat admin. */
+          tier?: InvitationTier;
+          quick_order_by?: string | null;
+          customer_email?: string | null;
+          customer_name?: string | null;
+          customer_wa?: string | null;
         };
         Update: {
           slug?: string;
           theme_id?: string;
           content_json?: InvitationContentJSON | Json;
+          owner_id?: string;
+          brand_owner_id?: string | null;
         };
         Relationships: [];
       };
@@ -204,6 +231,7 @@ export type Database = {
           pax: number;
           message: string;
           is_hidden: boolean;
+          dietary: string | null;
           ip_hash: string | null;
           created_at: string;
         };
@@ -213,10 +241,12 @@ export type Database = {
           attendance: RsvpAttendance;
           pax?: number;
           message: string;
+          dietary?: string | null;
           ip_hash?: string | null;
         };
         Update: {
           is_hidden?: boolean;
+          dietary?: string | null;
         };
         Relationships: [];
       };
@@ -267,6 +297,100 @@ export type Database = {
           payment_url?: string | null;
           status?: TransactionStatus;
           paid_at?: string | null;
+        };
+        Relationships: [];
+      };
+      articles: {
+        Row: {
+          id: string;
+          slug: string;
+          lang: string;
+          title: string;
+          excerpt: string;
+          content_md: string;
+          cover_url: string | null;
+          category: string;
+          author: string;
+          seo_title: string | null;
+          seo_description: string | null;
+          status: string;
+          published_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          lang?: string;
+          title: string;
+          excerpt?: string;
+          content_md?: string;
+          cover_url?: string | null;
+          category?: string;
+          author?: string;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          status?: string;
+          published_at?: string | null;
+        };
+        Update: {
+          slug?: string;
+          lang?: string;
+          title?: string;
+          excerpt?: string;
+          content_md?: string;
+          cover_url?: string | null;
+          category?: string;
+          author?: string;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          status?: string;
+          published_at?: string | null;
+        };
+        Relationships: [];
+      };
+      leads: {
+        Row: {
+          id: string;
+          name: string;
+          phone: string;
+          interest: string;
+          wedding_date: string | null;
+          message: string | null;
+          source: string;
+          utm: Json;
+          stage: string;
+          admin_note: string;
+          contact_count: number;
+          last_contact_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          phone: string;
+          interest?: string;
+          wedding_date?: string | null;
+          message?: string | null;
+          source?: string;
+          utm?: Json;
+          stage?: string;
+          admin_note?: string;
+          contact_count?: number;
+          last_contact_at?: string | null;
+        };
+        Update: {
+          name?: string;
+          phone?: string;
+          interest?: string;
+          wedding_date?: string | null;
+          message?: string | null;
+          utm?: Json;
+          stage?: string;
+          admin_note?: string;
+          contact_count?: number;
+          last_contact_at?: string | null;
         };
         Relationships: [];
       };

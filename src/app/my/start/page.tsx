@@ -1,0 +1,15 @@
+import { redirect } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
+/** Pintu masuk builder per negara: mengunci negara undangan. */
+export default async function StartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string }>;
+}) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams({ country: "my" });
+  for (const k of ["theme", "voucher", "w", "p"] as const) if (sp[k]) qs.set(k, sp[k]!);
+  redirect(`/mulai?${qs.toString()}`);
+}
