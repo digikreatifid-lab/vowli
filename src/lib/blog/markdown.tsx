@@ -81,7 +81,8 @@ export function renderMarkdown(md: string): ReactNode[] {
   const blocks: ReactNode[] = [];
   let i = 0;
   let k = 0;
-  const isBlockStart = (l: string) => /^(#{1,3}\s|[-*]\s|\d+\.\s|>\s?|---+\s*$)/.test(l);
+  const isBlockStart = (l: string) => /^(#{1,3}\s|[-*]\s|\d+\.\s|>\s?|---+\s*$|\|)/.test(l);
+  const cells = (l: string) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 
   while (i < lines.length) {
     const line = lines[i] ?? "";
@@ -98,6 +99,30 @@ export function renderMarkdown(md: string): ReactNode[] {
       else if (level === 2) blocks.push(<h2 key={key} className="mt-10 mb-3 text-2xl font-bold">{content}</h2>);
       else blocks.push(<h3 key={key} className="mt-8 mb-2 text-xl font-semibold">{content}</h3>);
       i++;
+      continue;
+    }
+    if (/^\|/.test(line) && /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1] ?? "")) {
+      const head = cells(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && /^\|/.test(lines[i] ?? "")) {
+        rows.push(cells(lines[i] ?? ""));
+        i++;
+      }
+      blocks.push(
+        <div key={key} className="my-6 overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>{head.map((c, ci) => <th key={ci} className="border border-black/15 bg-black/5 px-3 py-2 text-left font-semibold">{renderInline(c, `${key}h${ci}`)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri}>{r.map((c, ci) => <td key={ci} className="border border-black/15 px-3 py-2 align-top">{renderInline(c, `${key}r${ri}c${ci}`)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
       continue;
     }
     if (/^---+\s*$/.test(line)) {

@@ -37,3 +37,12 @@ describe("blog schema", () => {
     expect(articleInputSchema.safeParse({ ...base, cover_url: "javascript:alert(1)" }).success).toBe(false);
   });
 });
+
+describe("blog tabel", () => {
+  it("merender tabel Markdown", () => {
+    const out = html("| A | B |\n| --- | --- |\n| 1 | **2** |");
+    expect(out).toContain("<table");
+    expect(out).toContain("<th");
+    expect(out).toContain("<strong>2</strong>");
+  });
+});
