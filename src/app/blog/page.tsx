@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LANG_LABEL, formatArticleDate, listPublishedArticles, parseLang } from "@/lib/blog/articles";
+import { buildBlogIndexJsonLd, serializeJsonLd } from "@/lib/blog/jsonld";
 import { BlogShell } from "./BlogShell";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
   const articles = await listPublishedArticles({ lang });
   return (
     <BlogShell>
+      <script type="application/ld+json">{serializeJsonLd(buildBlogIndexJsonLd((process.env.NEXT_PUBLIC_APP_URL || "https://vowli.art").replace(/\/+$/, "")))}</script>
       <main className="mx-auto max-w-5xl px-4 py-10">
         <h1 className="text-3xl sm:text-4xl font-bold">Blog Vowli</h1>
         <p className="mt-2 text-black/70 max-w-2xl">Tips, panduan, dan inspirasi untuk undangan pernikahan digital Anda.</p>

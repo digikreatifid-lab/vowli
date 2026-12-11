@@ -76,6 +76,29 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   return out;
 }
 
+const TABLE_SEP_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+
+function splitRow(line: string): string[] {
+  let t = line.trim();
+  if (t.startsWith("|")) t = t.slice(1);
+  if (t.endsWith("|") && !t.endsWith("\\|")) t = t.slice(0, -1);
+  return t.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
+}
+
+/** Tabel dimulai bila baris ini berisi "|" dan baris berikutnya adalah pemisah (---). */
+function isTableStart(lines: string[], i: number): boolean {
+  const head = lines[i] ?? "";
+  const sep = lines[i + 1] ?? "";
+  return head.includes("|") && TABLE_SEP_RE.test(sep) && sep.includes("-") && splitRow(head).length === splitRow(sep).length;
+}
+
+function alignOf(cell: string): "left" | "center" | "right" {
+  const c = cell.trim();
+  if (c.startsWith(":") && c.endsWith(":")) return "center";
+  if (c.endsWith(":")) return "right";
+  return "left";
+}
+
 export function renderMarkdown(md: string): ReactNode[] {
   const lines = md.replace(/\r\n?/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
@@ -98,6 +121,40 @@ export function renderMarkdown(md: string): ReactNode[] {
       else if (level === 2) blocks.push(<h2 key={key} className="mt-10 mb-3 text-2xl font-bold">{content}</h2>);
       else blocks.push(<h3 key={key} className="mt-8 mb-2 text-xl font-semibold">{content}</h3>);
       i++;
+      continue;
+    }
+    if (isTableStart(lines, i)) {
+      const head = splitRow(lines[i] ?? "");
+      const aligns = splitRow(lines[i + 1] ?? "").map(alignOf);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && (lines[i] ?? "").trim() && (lines[i] ?? "").includes("|")) {
+        rows.push(splitRow(lines[i] ?? ""));
+        i++;
+      }
+      const alignClass = (n: number) => (aligns[n] === "center" ? "text-center" : aligns[n] === "right" ? "text-right" : "text-left");
+      blocks.push(
+        <div key={key} className="my-6 overflow-x-auto rounded-xl border border-black/10">
+          <table className="w-full min-w-[32rem] border-collapse text-[15px]">
+            <thead className="bg-black/5">
+              <tr>
+                {head.map((c, n) => (
+                  <th key={n} scope="col" className={`px-3 py-2 font-semibold ${alignClass(n)}`}>{renderInline(c, `${key}-h${n}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri} className="border-t border-black/10 align-top">
+                  {head.map((_, n) => (
+                    <td key={n} className={`px-3 py-2 ${alignClass(n)}`}>{renderInline(r[n] ?? "", `${key}-${ri}-${n}`)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
       continue;
     }
     if (/^---+\s*$/.test(line)) {
@@ -137,7 +194,7 @@ export function renderMarkdown(md: string): ReactNode[] {
       continue;
     }
     const para: string[] = [];
-    while (i < lines.length && (lines[i] ?? "").trim() && !isBlockStart(lines[i] ?? "")) {
+    while (i < lines.length && (lines[i] ?? "").trim() && !isBlockStart(lines[i] ?? "") && !isTableStart(lines, i)) {
       para.push(lines[i] ?? "");
       i++;
     }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LANG_LABEL, ctaFor, formatArticleDate, getPublishedArticle, listPublishedArticles } from "@/lib/blog/articles";
+import { buildArticleJsonLd, serializeJsonLd } from "@/lib/blog/jsonld";
 import { readingMinutes, renderMarkdown, safeImageUrl } from "@/lib/blog/markdown";
 import { BlogShell } from "../BlogShell";
 
@@ -47,9 +48,14 @@ export default async function ArticlePage({ params }: Props) {
   const related = (await listPublishedArticles({ lang: a.lang, limit: 4 })).filter((r) => r.slug !== a.slug).slice(0, 3);
   const cta = ctaFor(a.lang);
   const cover = a.cover_url ? safeImageUrl(a.cover_url) : null;
+  const jsonLd = buildArticleJsonLd({ ...a, cover_url: cover }, origin());
+  const updatedDay = a.updated_at?.slice(0, 10);
+  const showUpdated = Boolean(updatedDay) && updatedDay !== a.published_at.slice(0, 10);
 
   return (
     <BlogShell>
+      {/* Teks anak <script> tidak di-escape React; serializeJsonLd sudah meng-escape "<" sehingga tag tidak bisa ditutup dari dalam. */}
+      <script type="application/ld+json">{serializeJsonLd(jsonLd)}</script>
       <main className="mx-auto max-w-3xl px-4 py-10">
         <nav className="text-xs text-black/60">
           <Link href="/blog" className="underline">Blog</Link> / {a.category}
@@ -57,6 +63,7 @@ export default async function ArticlePage({ params }: Props) {
         <h1 className="mt-3 text-3xl sm:text-4xl font-bold leading-tight">{a.title}</h1>
         <div className="mt-3 text-xs text-black/60">
           {formatArticleDate(a.published_at, a.lang)} · {a.author} · {readingMinutes(a.content_md)} min · {LANG_LABEL[a.lang]}
+          {showUpdated && <> · Diperbarui {formatArticleDate(a.updated_at, a.lang)}</>}
         </div>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
