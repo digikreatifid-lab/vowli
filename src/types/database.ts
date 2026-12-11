@@ -29,6 +29,7 @@ export type Database = {
         Row: {
           id: string;
           name: string;
+          email: string | null;
           phone: string | null;
           email: string | null;
           role: UserRole;
@@ -178,6 +179,7 @@ export type Database = {
           owner_id: string;
           slug: string;
           theme_id: string;
+          tier?: InvitationTier;
           content_json: InvitationContentJSON | Json;
           /** Hanya diisi dari sisi server (service role), mis. Pesanan Cepat admin. */
           tier?: InvitationTier;

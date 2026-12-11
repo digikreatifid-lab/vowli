@@ -9,6 +9,8 @@ import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { VoucherCapture } from "@/components/analytics/VoucherCapture";
 
 export const metadata: Metadata = {
+  // Tanpa ini, canonical dan og:url relatif di halaman blog bisa menunjuk ke localhost di server produksi.
+  metadataBase: new URL((process.env.NEXT_PUBLIC_APP_URL || "https://vowli.art").replace(/\/+$/, "")),
   title: {
     default: "Vowli — Buat Undangan Pernikahan Sendiri, Siap Sebar dalam 5 Menit",
     template: "%s · Vowli",

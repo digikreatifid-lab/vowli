@@ -43,4 +43,12 @@ export const articleInputSchema = z.object({
   status: z.enum(["draft", "published"]),
 });
 
+/** Masukan dari Agent Zoey: sama dengan panel admin, tetapi tanpa `status` (selalu draf). */
+export const zoeyDraftSchema = articleInputSchema.omit({ status: true }).extend({
+  /** true = terbitkan (butuh ZOEY_AUTO_PUBLISH=true di server). Bawaan: tetap draf. */
+  publish: z.boolean().default(false),
+  /** Jadwal tayang (ISO 8601). Kosong = tayang sekarang. Maksimal 60 hari ke depan. */
+  publish_at: z.string().datetime({ offset: true }).optional(),
+});
+
 export type ArticleInput = z.infer<typeof articleInputSchema>;
