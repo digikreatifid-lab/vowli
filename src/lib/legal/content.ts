@@ -6,8 +6,8 @@ export type Lang = "id" | "en";
 export interface LegalSection { h: string; p: string[] }
 export interface LegalDoc { title: string; intro: string; sections: LegalSection[] }
 
-const OPERATOR_ID = "Vowli (vowli.art) dikelola oleh Digital Kreatif Indonesia";
-const OPERATOR_EN = "Vowli (vowli.art) is operated by Digital Kreatif Indonesia";
+const OPERATOR_ID = "Vowli (vowli.art) dikelola oleh Vowli Art";
+const OPERATOR_EN = "Vowli (vowli.art) is operated by Vowli Art";
 
 export const TERMS: Record<Lang, LegalDoc> = {
   id: {
@@ -23,7 +23,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "7. Ketersediaan", p: ["Kami berusaha menjaga layanan tetap berjalan, tetapi tidak menjamin bebas gangguan. Pemeliharaan atau gangguan pihak ketiga (hosting, jaringan, penyedia pembayaran) dapat memengaruhi akses sementara."] },
       { h: "8. Batas tanggung jawab", p: ["Sejauh diizinkan hukum, tanggung jawab Vowli atas klaim apa pun terkait layanan dibatasi pada jumlah yang Anda bayarkan untuk undangan yang bersangkutan. Vowli tidak bertanggung jawab atas kerugian tidak langsung, termasuk tamu yang tidak menerima atau tidak membuka tautan."] },
       { h: "9. Perubahan", p: ["Kami dapat memperbarui syarat ini. Versi terbaru selalu ada di halaman ini beserta tanggal pembaruannya. Memakai layanan setelah perubahan berarti Anda menyetujuinya."] },
-      { h: "10. Hukum dan kontak", p: ["Syarat ini diatur hukum Republik Indonesia. Pertanyaan dapat dikirim lewat WhatsApp admin yang tercantum di bagian Kontak di bawah."] },
+      { h: "10. Hukum dan kontak", p: ["Syarat ini diatur hukum Republik Indonesia. Pertanyaan dapat dikirim lewat email dukungan atau WhatsApp admin yang tercantum di bagian Kontak di bawah."] },
     ],
   },
   en: {
@@ -39,7 +39,7 @@ export const TERMS: Record<Lang, LegalDoc> = {
       { h: "7. Availability", p: ["We work to keep the service running but do not guarantee uninterrupted access. Maintenance or failures at third parties (hosting, networks, payment providers) may affect access temporarily."] },
       { h: "8. Limitation of liability", p: ["To the extent permitted by law, Vowli's liability for any claim relating to the service is limited to the amount you paid for the invitation concerned. Vowli is not liable for indirect losses, including guests who do not receive or open the link."] },
       { h: "9. Changes", p: ["We may update these terms. The latest version is always on this page with its update date. Continuing to use the service after a change means you accept it."] },
-      { h: "10. Governing law and contact", p: ["These terms are governed by the laws of the Republic of Indonesia. Questions can be sent via the admin WhatsApp number listed under Contact below."] },
+      { h: "10. Governing law and contact", p: ["These terms are governed by the laws of the Republic of Indonesia. Questions can be sent via the support email or admin WhatsApp number listed under Contact below."] },
     ],
   },
 };
@@ -86,7 +86,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
     sections: [
       { h: "1. Prinsip umum", p: ["Karena undangan langsung dapat dipakai setelah diaktifkan, pembayaran yang sudah diaktifkan dan dipakai pada dasarnya tidak dapat dikembalikan. Anda dapat menyusun dan melihat pratinjau undangan sebelum membayar."] },
       { h: "2. Kapan dana dapat dikembalikan", p: ["Pembayaran ganda untuk undangan yang sama.", "Pembayaran berhasil tetapi undangan gagal aktif dan kami tidak dapat memperbaikinya dalam waktu wajar.", "Gangguan layanan berat yang menghalangi pemakaian dan tidak dapat kami selesaikan.", "Penagihan yang keliru jumlahnya."] },
-      { h: "3. Cara mengajukan", p: ["Hubungi kami lewat WhatsApp admin (lihat Kontak) dalam 7 hari sejak pembayaran. Sertakan email akun, nomor referensi pembayaran, dan penjelasan masalah. Kami menjawab dalam beberapa hari kerja."] },
+      { h: "3. Cara mengajukan", p: ["Hubungi kami lewat email dukungan atau WhatsApp admin (lihat Kontak) dalam 7 hari sejak pembayaran. Sertakan email akun, nomor referensi pembayaran, dan penjelasan masalah. Kami menjawab dalam beberapa hari kerja."] },
       { h: "4. Proses", p: ["Pembayaran QRIS (Indonesia) dikembalikan lewat transfer ke rekening atas nama pembayar. Pembayaran kartu (Malaysia, Singapura) dikembalikan ke kartu semula melalui Dodo Payments; waktu masuk ke rekening bergantung pada bank penerbit kartu, biasanya beberapa hari kerja hingga beberapa minggu."] },
       { h: "5. Yang tidak dikembalikan", p: ["Perubahan pikiran setelah undangan aktif, ketidaksukaan terhadap tema yang sudah dipilih dan diaktifkan, undangan yang kedaluwarsa karena tidak diperpanjang, dan pelanggaran Syarat & Ketentuan."] },
     ],
@@ -97,7 +97,7 @@ export const REFUND: Record<Lang, LegalDoc> = {
     sections: [
       { h: "1. General rule", p: ["Because an invitation can be used as soon as it is activated, payments that have been activated and used are generally non-refundable. You can build and preview your invitation before paying."] },
       { h: "2. When we refund", p: ["A duplicate payment for the same invitation.", "Payment succeeded but the invitation failed to activate and we cannot fix it within a reasonable time.", "A serious service failure that prevents use and that we cannot resolve.", "An incorrect amount charged."] },
-      { h: "3. How to request", p: ["Contact us via the admin WhatsApp number (see Contact) within 7 days of payment. Include your account email, the payment reference number and a description of the problem. We reply within a few business days."] },
+      { h: "3. How to request", p: ["Contact us via the support email or admin WhatsApp number (see Contact) within 7 days of payment. Include your account email, the payment reference number and a description of the problem. We reply within a few business days."] },
       { h: "4. Process", p: ["QRIS payments (Indonesia) are refunded by bank transfer to an account in the payer's name. Card payments (Malaysia, Singapore) are refunded to the original card through Dodo Payments; the time to appear depends on the card issuer and is usually a few business days up to a few weeks."] },
       { h: "5. Not refundable", p: ["Change of mind after the invitation is active, dislike of a theme that was chosen and activated, invitations that expired because they were not renewed, and violations of the Terms & Conditions."] },
     ],

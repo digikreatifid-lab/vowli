@@ -36,7 +36,11 @@ export function LegalPage({ doc, lang, path }: { doc: Record<Lang, LegalDoc>; la
         ))}
         <section className="mt-9 rounded-xl border border-black/10 bg-white p-5 text-sm">
           <h2 className="font-semibold">{lang === "en" ? "Contact" : "Kontak"}</h2>
-          <p className="mt-1">Vowli · Digital Kreatif Indonesia · vowli.art</p>
+          <p className="mt-1">Vowli Art · vowli.art</p>
+          <p className="mt-1">
+            {lang === "en" ? "Support email" : "Email dukungan"}:{" "}
+            <a className="underline" href="mailto:support.vowli@gmail.com">support.vowli@gmail.com</a>
+          </p>
           {wa ? (
             <p className="mt-1">
               WhatsApp: <a className="underline" href={`https://wa.me/${wa}`}>+{wa}</a>
