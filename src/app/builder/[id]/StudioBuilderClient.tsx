@@ -41,6 +41,7 @@ import {
   clearDraftBackup,
   loadLocalInvitations,
   readDraftBackup,
+  shouldOfferDraftRecovery,
   saveLocalInvitations,
   type LocalDraftBackup,
   type StudioGuestItem,
@@ -274,15 +275,20 @@ export function StudioBuilderClient({
     if (mode !== "cloud") return;
     const backup = readDraftBackup(invitationId);
     if (!backup) return;
-    const backupMs = new Date(backup.saved_at).getTime();
-    const serverMs = new Date(initialUpdatedAt).getTime();
     if (
-      !Number.isNaN(backupMs) &&
-      !Number.isNaN(serverMs) &&
-      backupMs > serverMs + 3000
+      shouldOfferDraftRecovery(backup, {
+        slug: initialSlug,
+        content_json: initialContent,
+        updated_at: initialUpdatedAt,
+      })
     ) {
       setRecoveryBackup(backup);
+    } else {
+      // Cadangan basi (isinya sudah sama dengan server): buang diam-diam.
+      clearDraftBackup(invitationId);
     }
+    // Hanya sekali saat builder dibuka.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialUpdatedAt, invitationId, mode]);
 
   const { saveStatus, errorMessage: autosaveError } = useInvitationAutosave({

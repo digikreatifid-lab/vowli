@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { renderMarkdown } from "@/lib/blog/markdown";
+import { htmlToMarkdown } from "@/lib/blog/htmlToMarkdown";
 import { slugify } from "@/lib/blog/schema";
 import { compressImageToWebP } from "@/lib/media/compress";
 
@@ -302,7 +303,7 @@ export function ArtikelPanel() {
         </div>
         <p className="text-xs text-slate-500">
           Tulis <code># Judul besar</code>, <code>## Subjudul</code>, <code>**tebal**</code>, <code>- daftar</code>,{" "}
-          <code>[teks](https://tautan)</code>. HTML tidak dipakai.
+          <code>[teks](https://tautan)</code>. Salin dari Gemini/ChatGPT/Word lalu tempel di sini: judul, daftar, dan tabel otomatis dirapikan.
         </p>
         <div className="grid gap-3 md:grid-cols-2">
           <textarea
@@ -310,6 +311,17 @@ export function ArtikelPanel() {
             className={`${input} min-h-[360px] font-mono`}
             value={form.content_md}
             onChange={(e) => set("content_md", e.target.value)}
+            onPaste={(e) => {
+              const html = e.clipboardData.getData("text/html");
+              if (!html || !/<(h[1-6]|ul|ol|table|strong|b)\b/i.test(html)) return;
+              const md = htmlToMarkdown(html);
+              if (!md) return;
+              e.preventDefault();
+              const ta = e.currentTarget;
+              const a = ta.selectionStart;
+              const b = ta.selectionEnd;
+              set("content_md", ta.value.slice(0, a) + md + ta.value.slice(b));
+            }}
           />
           <div className="min-h-[360px] overflow-auto rounded-lg border bg-white p-4 text-sm">
             <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">Pratinjau</p>

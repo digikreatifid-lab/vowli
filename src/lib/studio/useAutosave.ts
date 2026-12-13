@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  clearDraftBackup,
   loadLocalInvitations,
   saveLocalInvitations,
   writeDraftBackup,
@@ -63,15 +64,17 @@ export function useInvitationAutosave({
 
       setSaveStatus("saving");
       try {
+        const body = JSON.stringify({
+          slug: snapshot.slug,
+          theme_id: snapshot.themeId,
+          content_json: snapshot.content,
+        });
         const res = await fetch(`/api/invitations/${encodeURIComponent(invitationId)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          keepalive: useKeepalive,
-          body: JSON.stringify({
-            slug: snapshot.slug,
-            theme_id: snapshot.themeId,
-            content_json: snapshot.content,
-          }),
+          // Browser menolak keepalive untuk body > 64 KB; undangan besar tetap dikirim biasa.
+          keepalive: useKeepalive && body.length < 60_000,
+          body,
         });
 
         if (!res.ok) {
@@ -83,9 +86,19 @@ export function useInvitationAutosave({
           return;
         }
 
-        pendingFlushRef.current = false;
+        // Simpan berhasil: cadangan lokal tidak diperlukan lagi, KECUALI pengguna
+        // sudah mengetik perubahan baru selama proses simpan berlangsung.
+        const latest = latestPayloadRef.current;
+        const noNewerEdits =
+          latest.content === snapshot.content &&
+          latest.slug === snapshot.slug &&
+          latest.themeId === snapshot.themeId;
+        if (noNewerEdits) {
+          pendingFlushRef.current = false;
+          clearDraftBackup(invitationId);
+        }
         setErrorMessage(null);
-        setSaveStatus("saved");
+        setSaveStatus(noNewerEdits ? "saved" : "saving");
       } catch {
         setSaveStatus("offline_backup");
         setErrorMessage("Koneksi terputus — perubahan aman di cadangan lokal browser.");
@@ -130,6 +143,16 @@ export function useInvitationAutosave({
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [enabled, flushSave]);
+
+  // Pindah halaman di dalam aplikasi (mis. ke Dashboard) sebelum jeda 2 detik
+  // selesai: simpan dulu agar perubahan terakhir tidak hanya tertinggal di cadangan lokal.
+  const flushSaveRef = useRef(flushSave);
+  flushSaveRef.current = flushSave;
+  useEffect(() => {
+    return () => {
+      if (pendingFlushRef.current) void flushSaveRef.current(false);
+    };
+  }, []);
 
   return {
     saveStatus,

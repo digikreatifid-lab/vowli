@@ -296,6 +296,45 @@ export function readDraftBackup(invitationId: string): LocalDraftBackup | null {
   }
 }
 
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+/**
+ * Banner "Pulihkan cadangan lokal" hanya layak muncul bila cadangan benar-benar
+ * berisi perubahan yang BELUM ada di server. Cadangan yang isinya sama dengan
+ * server (mis. sisa sesi lama, atau jam perangkat lebih cepat dari server)
+ * tidak perlu ditawarkan.
+ */
+export function shouldOfferDraftRecovery(
+  backup: LocalDraftBackup,
+  server: { slug: string; content_json: InvitationContentJSON; updated_at: string },
+): boolean {
+  const backupMs = new Date(backup.saved_at).getTime();
+  const serverMs = new Date(server.updated_at).getTime();
+  if (Number.isNaN(backupMs) || Number.isNaN(serverMs)) return false;
+  if (backupMs <= serverMs + 3000) return false;
+
+  const serverContent = {
+    ...server.content_json,
+    gallery: {
+      ...server.content_json.gallery,
+      photos: server.content_json.gallery.photos.filter((u) => !u.startsWith("blob:")),
+    },
+  };
+  const sameSlug = backup.slug === server.slug;
+  const sameTheme = backup.theme_id === server.content_json.theme_id;
+  const sameContent = stableStringify(backup.content_json) === stableStringify(serverContent);
+  return !(sameSlug && sameTheme && sameContent);
+}
+
 export function clearDraftBackup(invitationId: string): void {
   if (typeof window === "undefined") return;
   try {

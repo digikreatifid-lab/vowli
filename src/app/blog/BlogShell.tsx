@@ -17,6 +17,9 @@ export function BlogShell({ children }: { children: ReactNode }) {
       {children}
       <footer className="mt-16 border-t border-black/10 py-8 text-center text-xs text-black/60">
         © Vowli · <Link href="/" className="underline">vowli.art</Link>
+        <span className="mx-2">·</span><Link href="/syarat-ketentuan" className="underline">Syarat &amp; Ketentuan</Link>
+        <span className="mx-2">·</span><Link href="/kebijakan-privasi" className="underline">Kebijakan Privasi</Link>
+        <span className="mx-2">·</span><Link href="/kebijakan-pengembalian" className="underline">Pengembalian Dana</Link>
       </footer>
     </div>
   );
