@@ -65,6 +65,8 @@ export const BUILDER_MS: Record<string, string> = {
   "Judul Atas Sampul": "Tajuk atas muka depan",
   "Teks Tombol Buka Undangan": "Teks butang buka jemputan",
   "Foto Sampul Utama (Atas)": "Foto muka depan utama (atas)",
+  "Izinkan tamu mengirim voice note": "Benarkan tetamu menghantar nota suara",
+  "Tamu bisa merekam sapaan suara maksimal 30 detik di formulir Ucapan. Hanya Anda yang bisa mendengarnya, di daftar RSVP.": "Tetamu boleh merakam ucapan suara sehingga 30 saat dalam borang Ucapan. Hanya anda boleh mendengarnya, dalam senarai RSVP.",
   "Reset": "Set semula",
   "Belum ada foto terpasang.": "Belum ada foto ditambah.",
   "Foto sudah terpasang": "Foto sudah dipasang",

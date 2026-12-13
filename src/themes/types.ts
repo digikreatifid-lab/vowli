@@ -28,6 +28,7 @@ export interface ThemeRsvpSubmitInput {
   pax: number;
   message: string;
   dietary?: string;
+  voice?: { mime: "audio/webm" | "audio/mp4" | "audio/ogg"; data: string; seconds: number };
 }
 
 export interface ThemeRendererProps {
@@ -39,7 +40,7 @@ export interface ThemeRendererProps {
   footerBrand: ThemeFooterBrand;
   forceOpenCover?: boolean;
   onCoverOpen?: () => void;
-  onSubmitRsvp?: (input: ThemeRsvpSubmitInput) => Promise<void> | void;
+  onSubmitRsvp?: (input: ThemeRsvpSubmitInput) => Promise<{ voice_saved?: boolean } | void> | { voice_saved?: boolean } | void;
 }
 
 export interface ThemeDefinition {

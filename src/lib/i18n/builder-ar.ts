@@ -65,6 +65,8 @@ export const BUILDER_AR: Record<string, string> = {
   "Judul Atas Sampul": "عنوان أعلى الغلاف",
   "Teks Tombol Buka Undangan": "نص زر فتح الدعوة",
   "Foto Sampul Utama (Atas)": "صورة الغلاف الرئيسية (الأعلى)",
+  "Izinkan tamu mengirim voice note": "السماح للضيوف بإرسال رسالة صوتية",
+  "Tamu bisa merekam sapaan suara maksimal 30 detik di formulir Ucapan. Hanya Anda yang bisa mendengarnya, di daftar RSVP.": "يمكن للضيوف تسجيل تحية صوتية حتى 30 ثانية في نموذج التهنئة. أنت فقط من يستطيع سماعها في قائمة الحضور.",
   "Reset": "إعادة ضبط",
   "Belum ada foto terpasang.": "لم تتم إضافة صورة بعد.",
   "Foto sudah terpasang": "تمت إضافة الصورة",

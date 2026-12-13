@@ -34,6 +34,8 @@ export interface InvitationMeta {
   country?: "id" | "my" | "uk" | "ae" | "us" | "sg";
   /** Tanyakan pilihan makanan di RSVP. Kosong = otomatis (aktif untuk MY dan SG). */
   rsvp_dietary?: boolean;
+  /** Izinkan tamu merekam voice note 30 detik di RSVP. Kosong = aktif. */
+  rsvp_voice?: boolean;
 }
 
 export interface InvitationBgm {

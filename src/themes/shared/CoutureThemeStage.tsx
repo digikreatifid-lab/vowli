@@ -17,6 +17,8 @@ import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/sha
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
 import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import { GalleryGrid } from "./GalleryGrid";
+import { VoiceNoteRecorder, voiceToPayload, type RecordedVoice } from "./VoiceNoteRecorder";
+import { voiceEnabled } from "@/lib/rsvp/voice";
 
 export type CoutureThemeVariant = "moon-navy" | "midnight-emerald" | "seraphine";
 
@@ -628,6 +630,7 @@ export function CoutureThemeStage({
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
   const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [rsvpVoice, setRsvpVoice] = useState<RecordedVoice | null>(null);
   const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
@@ -833,16 +836,23 @@ export function CoutureThemeStage({
     if (!rsvpEnabled || !onSubmitRsvp) return;
     setSubmittingRsvp(true);
     try {
-      await onSubmitRsvp({
+      const hadVoice = Boolean(rsvpVoice);
+      const result = await onSubmitRsvp({
         guest_name: rsvpName,
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
         ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
+        ...(rsvpVoice ? { voice: await voiceToPayload(rsvpVoice) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
-      showTransientNotice("Ucapan & konfirmasi kehadiran terkirim");
+      setRsvpVoice(null);
+      showTransientNotice(
+        hadVoice && result && result.voice_saved === false
+          ? t("Ucapan terkirim, tetapi voice note gagal tersimpan.")
+          : "Ucapan & konfirmasi kehadiran terkirim",
+      );
     } catch (err) {
       showTransientNotice(
         err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."),
@@ -1982,6 +1992,9 @@ export function CoutureThemeStage({
                           className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                           style={{ borderColor: spec.rsvpCardBorder }}
                         />
+                        {voiceEnabled(content) && (
+                          <VoiceNoteRecorder value={rsvpVoice} onChange={setRsvpVoice} borderColor={spec.rsvpCardBorder} disabled={submittingRsvp} />
+                        )}
                         <button
                           type="submit"
                           disabled={submittingRsvp}

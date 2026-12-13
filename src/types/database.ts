@@ -248,6 +248,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      rsvp_voices: {
+        Row: {
+          rsvp_id: string;
+          invitation_id: string;
+          object_key: string;
+          seconds: number;
+          size_bytes: number;
+          created_at: string;
+        };
+        Insert: {
+          rsvp_id: string;
+          invitation_id: string;
+          object_key: string;
+          seconds: number;
+          size_bytes: number;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       transactions: {
         Row: {
           id: string;

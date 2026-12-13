@@ -113,8 +113,21 @@ export default async function StudioBuilderPage({
     for (const d of (dRows ?? []) as Array<{ id: string; dietary: string | null }>) if (d.dietary) dietaryById.set(d.id, d.dietary);
   }
 
+  // Voice note tamu: dibaca terpisah supaya halaman tetap jalan bila tabelnya belum ada (migrasi 45).
+  const voiceById = new Map<string, { url: string; seconds: number }>();
+  if (invitation.status === "active") {
+    const base = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "").replace(/\/+$/, "");
+    const { data: vRows } = await supabase
+      .from("rsvp_voices")
+      .select("rsvp_id, object_key, seconds")
+      .eq("invitation_id", invitation.id);
+    if (base) for (const v of vRows ?? []) voiceById.set(v.rsvp_id, { url: `${base}/${v.object_key}`, seconds: v.seconds });
+  }
+
   const mappedRsvps: StudioRsvpItem[] = (rsvpRows ?? []).map((r) => ({
     dietary: dietaryById.get(r.id) ?? null,
+    voice_url: voiceById.get(r.id)?.url ?? null,
+    voice_seconds: voiceById.get(r.id)?.seconds ?? null,
     id: r.id,
     guest_name: r.guest_name,
     attendance: r.attendance,

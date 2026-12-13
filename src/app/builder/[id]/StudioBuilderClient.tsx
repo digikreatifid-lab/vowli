@@ -1428,6 +1428,21 @@ export function StudioBuilderClient({
                           </span>
                         </label>
 
+                        <label className="flex items-start gap-2 text-xs text-vowli-ink cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={content.meta.rsvp_voice !== false}
+                            onChange={(e) =>
+                              setContent((prev) => ({ ...prev, meta: { ...prev.meta, rsvp_voice: e.target.checked } }))
+                            }
+                          />
+                          <span>
+                            <span className="font-semibold">{bt("Izinkan tamu mengirim voice note")}</span>
+                            <span className="block text-vowli-muted">{bt("Tamu bisa merekam sapaan suara maksimal 30 detik di formulir Ucapan. Hanya Anda yang bisa mendengarnya, di daftar RSVP.")}</span>
+                          </span>
+                        </label>
+
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             {bt("Bahasa undangan")}
@@ -3764,6 +3779,13 @@ export function StudioBuilderClient({
                                     <p className="text-xs text-vowli-muted mt-0.5">
                                       {r.message}
                                     </p>
+                                    {r.voice_url ? (
+                                      <div className="mt-1.5 flex items-center gap-2">
+                                        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                                        <audio src={r.voice_url} controls preload="none" className="h-8 max-w-[220px]" />
+                                        <span className="text-[11px] text-vowli-muted">{r.voice_seconds ?? ""}s</span>
+                                      </div>
+                                    ) : null}
                                     {r.dietary ? (
                                       <p className="text-xs text-vowli-gold-deep mt-0.5">
                                         {bt("Makanan")}: {r.dietary}

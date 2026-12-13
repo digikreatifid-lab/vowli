@@ -18,6 +18,8 @@ import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
 import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
 import { GalleryGrid } from "../shared/GalleryGrid";
+import { VoiceNoteRecorder, voiceToPayload, type RecordedVoice } from "../shared/VoiceNoteRecorder";
+import { voiceEnabled } from "@/lib/rsvp/voice";
 
 /**
  * KitThemeStage — satu struktur untuk semua tema "tinggal isi aset".
@@ -654,6 +656,7 @@ export function KitThemeStage({
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
   const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [rsvpVoice, setRsvpVoice] = useState<RecordedVoice | null>(null);
   const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
@@ -905,16 +908,23 @@ export function KitThemeStage({
     if (!rsvpEnabled || !onSubmitRsvp) return;
     setSubmittingRsvp(true);
     try {
-      await onSubmitRsvp({
+      const hadVoice = Boolean(rsvpVoice);
+      const result = await onSubmitRsvp({
         guest_name: rsvpName,
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
         ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
+        ...(rsvpVoice ? { voice: await voiceToPayload(rsvpVoice) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
-      showNotice("Ucapan & konfirmasi kehadiran terkirim");
+      setRsvpVoice(null);
+      showNotice(
+        hadVoice && result && result.voice_saved === false
+          ? t("Ucapan terkirim, tetapi voice note gagal tersimpan.")
+          : "Ucapan & konfirmasi kehadiran terkirim",
+      );
     } catch (err) {
       showNotice(err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."));
     } finally {
@@ -1817,6 +1827,9 @@ export function KitThemeStage({
                       className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                       style={{ borderColor: "var(--vk-border-secondary)" }}
                     />
+                      {voiceEnabled(content) && (
+                        <VoiceNoteRecorder value={rsvpVoice} onChange={setRsvpVoice} borderColor={"var(--vk-border-secondary)"} disabled={submittingRsvp} />
+                      )}
                     <button
                       type="submit"
                       disabled={submittingRsvp}

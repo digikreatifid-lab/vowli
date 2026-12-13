@@ -27,6 +27,9 @@ export interface StudioRsvpItem {
   message: string;
   is_hidden: boolean;
   dietary?: string | null;
+  /** Voice note tamu (hanya dibaca pemilik). */
+  voice_url?: string | null;
+  voice_seconds?: number | null;
   created_at: string;
 }
 
