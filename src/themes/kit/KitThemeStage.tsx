@@ -17,6 +17,7 @@ import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/sha
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
 import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
+import { GalleryGrid } from "../shared/GalleryGrid";
 
 /**
  * KitThemeStage — satu struktur untuk semua tema "tinggal isi aset".
@@ -1620,32 +1621,12 @@ export function KitThemeStage({
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-5">
             <SectionTitle script="Our Moments" sub={t("Potret Kebahagiaan Kami")} />
             {photoCount > 0 ? (
-              <div className="grid grid-cols-2 gap-2.5">
-                {content.gallery.photos.map((photoUrl, idx) => {
-                  const hasFeatured = photoCount >= 3;
-                  const gridCount = hasFeatured ? photoCount - 1 : photoCount;
-                  const isFeatured = idx === 0 && hasFeatured;
-                  const isOrphanLast = idx === photoCount - 1 && gridCount % 2 === 1 && !isFeatured;
-                  const wide = isFeatured || isOrphanLast;
-                  return (
-                    <button
-                      key={`${photoUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      className={`group relative overflow-hidden rounded-2xl shadow-md cursor-pointer focus:outline-none ${wide ? "col-span-2" : ""}`}
-                      style={{ border: "2px solid var(--vk-border-secondary)" }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photoUrl}
-                        alt={`Galeri ${coupleTitle} ${idx + 1}`}
-                        className={`w-full ${wide ? "h-52" : "h-40"} object-cover transition-transform duration-500 group-hover:scale-105`}
-                        loading="lazy"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <GalleryGrid
+                photos={content.gallery.photos}
+                altPrefix={`Galeri ${coupleTitle}`}
+                onOpen={setLightboxIndex}
+                tileStyle={{ border: "2px solid var(--vk-border-secondary)" }}
+              />
             ) : (
               <div className="grid grid-cols-2 gap-2.5">
                 {[1, 2, 3, 4].map((slot) => (
