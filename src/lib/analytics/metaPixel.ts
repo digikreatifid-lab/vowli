@@ -6,7 +6,7 @@
  */
 export const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "1135919392492312").trim();
 
-const TRACKED_PREFIXES = ["/en", "/my", "/ae", "/us", "/sg", "/login", "/register", "/lupa-password", "/atur-password", "/mulai", "/dashboard", "/builder", "/checkout", "/reseller"];
+const TRACKED_PREFIXES = ["/en", "/my", "/ae", "/us", "/sg", "/login", "/register", "/lupa-password", "/atur-password", "/mulai", "/katalog", "/dashboard", "/builder", "/checkout", "/reseller"];
 
 export function isPixelAllowedPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
@@ -45,6 +45,8 @@ export function ensureFbqStub(): FbqFn {
   return n;
 }
 
+export type PixelParams = Record<string, string | number | string[]>;
+
 export type PixelEvent =
   | "PageView"
   | "ViewContent"
@@ -57,7 +59,7 @@ export type PixelEvent =
   | "Purchase";
 
 /** Kirim event standar. Tidak melakukan apa-apa bila Pixel belum aktif di halaman ini. */
-export function trackPixel(event: PixelEvent, params?: Record<string, string | number>): void {
+export function trackPixel(event: PixelEvent, params?: PixelParams): void {
   if (typeof window === "undefined" || !window.fbq || !META_PIXEL_ID) return;
   try {
     if (params) window.fbq("track", event, params);
