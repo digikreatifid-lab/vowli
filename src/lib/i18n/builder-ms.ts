@@ -66,6 +66,8 @@ export const BUILDER_MS: Record<string, string> = {
   "Teks Tombol Buka Undangan": "Teks butang buka jemputan",
   "Foto Sampul Utama (Atas)": "Foto muka depan utama (atas)",
   "Reset": "Set semula",
+  "Belum ada foto terpasang.": "Belum ada foto ditambah.",
+  "Foto sudah terpasang": "Foto sudah dipasang",
   "sampul utama": "muka depan utama",
   "Foto Sampul Penutup (Bawah)": "Foto muka depan penutup (bawah)",
   "Teks Ucapan Penutup": "Mesej penutup",

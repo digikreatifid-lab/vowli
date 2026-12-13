@@ -66,6 +66,8 @@ export const BUILDER_EN: Record<string, string> = {
   "Teks Tombol Buka Undangan": "Open button text",
   "Foto Sampul Utama (Atas)": "Main cover photo (top)",
   "Reset": "Reset",
+  "Belum ada foto terpasang.": "No photo added yet.",
+  "Foto sudah terpasang": "Photo added",
   "sampul utama": "main cover",
   "Foto Sampul Penutup (Bawah)": "Closing cover photo (bottom)",
   "Teks Ucapan Penutup": "Closing message",

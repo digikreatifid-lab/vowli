@@ -66,6 +66,8 @@ export const BUILDER_AR: Record<string, string> = {
   "Teks Tombol Buka Undangan": "نص زر فتح الدعوة",
   "Foto Sampul Utama (Atas)": "صورة الغلاف الرئيسية (الأعلى)",
   "Reset": "إعادة ضبط",
+  "Belum ada foto terpasang.": "لم تتم إضافة صورة بعد.",
+  "Foto sudah terpasang": "تمت إضافة الصورة",
   "sampul utama": "الغلاف الرئيسي",
   "Foto Sampul Penutup (Bawah)": "صورة الغلاف الختامية (الأسفل)",
   "Teks Ucapan Penutup": "رسالة الختام",
