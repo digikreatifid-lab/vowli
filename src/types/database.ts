@@ -31,7 +31,6 @@ export type Database = {
           name: string;
           email: string | null;
           phone: string | null;
-          email: string | null;
           role: UserRole;
           created_at: string;
           updated_at: string;
@@ -182,7 +181,6 @@ export type Database = {
           tier?: InvitationTier;
           content_json: InvitationContentJSON | Json;
           /** Hanya diisi dari sisi server (service role), mis. Pesanan Cepat admin. */
-          tier?: InvitationTier;
           quick_order_by?: string | null;
           customer_email?: string | null;
           customer_name?: string | null;
