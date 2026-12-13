@@ -17,6 +17,9 @@ import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/sha
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
 import { CountdownTiles } from "@/themes/shared/CountdownTiles";
 import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
+import { GalleryGrid } from "../shared/GalleryGrid";
+import { VoiceNoteRecorder, voiceToPayload, type RecordedVoice } from "../shared/VoiceNoteRecorder";
+import { voiceEnabled } from "@/lib/rsvp/voice";
 
 /**
  * KitThemeStage — satu struktur untuk semua tema "tinggal isi aset".
@@ -653,6 +656,7 @@ export function KitThemeStage({
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
   const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [rsvpVoice, setRsvpVoice] = useState<RecordedVoice | null>(null);
   const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
@@ -904,16 +908,23 @@ export function KitThemeStage({
     if (!rsvpEnabled || !onSubmitRsvp) return;
     setSubmittingRsvp(true);
     try {
-      await onSubmitRsvp({
+      const hadVoice = Boolean(rsvpVoice);
+      const result = await onSubmitRsvp({
         guest_name: rsvpName,
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
         ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
+        ...(rsvpVoice ? { voice: await voiceToPayload(rsvpVoice) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
-      showNotice("Ucapan & konfirmasi kehadiran terkirim");
+      setRsvpVoice(null);
+      showNotice(
+        hadVoice && result && result.voice_saved === false
+          ? t("Ucapan terkirim, tetapi voice note gagal tersimpan.")
+          : "Ucapan & konfirmasi kehadiran terkirim",
+      );
     } catch (err) {
       showNotice(err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."));
     } finally {
@@ -1620,32 +1631,12 @@ export function KitThemeStage({
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-5">
             <SectionTitle script="Our Moments" sub={t("Potret Kebahagiaan Kami")} />
             {photoCount > 0 ? (
-              <div className="grid grid-cols-2 gap-2.5">
-                {content.gallery.photos.map((photoUrl, idx) => {
-                  const hasFeatured = photoCount >= 3;
-                  const gridCount = hasFeatured ? photoCount - 1 : photoCount;
-                  const isFeatured = idx === 0 && hasFeatured;
-                  const isOrphanLast = idx === photoCount - 1 && gridCount % 2 === 1 && !isFeatured;
-                  const wide = isFeatured || isOrphanLast;
-                  return (
-                    <button
-                      key={`${photoUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      className={`group relative overflow-hidden rounded-2xl shadow-md cursor-pointer focus:outline-none ${wide ? "col-span-2" : ""}`}
-                      style={{ border: "2px solid var(--vk-border-secondary)" }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photoUrl}
-                        alt={`Galeri ${coupleTitle} ${idx + 1}`}
-                        className={`w-full ${wide ? "h-52" : "h-40"} object-cover transition-transform duration-500 group-hover:scale-105`}
-                        loading="lazy"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <GalleryGrid
+                photos={content.gallery.photos}
+                altPrefix={`Galeri ${coupleTitle}`}
+                onOpen={setLightboxIndex}
+                tileStyle={{ border: "2px solid var(--vk-border-secondary)" }}
+              />
             ) : (
               <div className="grid grid-cols-2 gap-2.5">
                 {[1, 2, 3, 4].map((slot) => (
@@ -1836,6 +1827,9 @@ export function KitThemeStage({
                       className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                       style={{ borderColor: "var(--vk-border-secondary)" }}
                     />
+                      {voiceEnabled(content) && (
+                        <VoiceNoteRecorder value={rsvpVoice} onChange={setRsvpVoice} borderColor={"var(--vk-border-secondary)"} disabled={submittingRsvp} />
+                      )}
                     <button
                       type="submit"
                       disabled={submittingRsvp}

@@ -1428,6 +1428,21 @@ export function StudioBuilderClient({
                           </span>
                         </label>
 
+                        <label className="flex items-start gap-2 text-xs text-vowli-ink cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={content.meta.rsvp_voice !== false}
+                            onChange={(e) =>
+                              setContent((prev) => ({ ...prev, meta: { ...prev.meta, rsvp_voice: e.target.checked } }))
+                            }
+                          />
+                          <span>
+                            <span className="font-semibold">{bt("Izinkan tamu mengirim voice note")}</span>
+                            <span className="block text-vowli-muted">{bt("Tamu bisa merekam sapaan suara maksimal 30 detik di formulir Ucapan. Hanya Anda yang bisa mendengarnya, di daftar RSVP.")}</span>
+                          </span>
+                        </label>
+
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             {bt("Bahasa undangan")}
@@ -1529,8 +1544,9 @@ export function StudioBuilderClient({
                                 bt("sampul utama"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
+                          <SlotPhotoPreview url={content.cover.photo_url} compact={false} />
                         </div>
 
                         <div>
@@ -1575,8 +1591,9 @@ export function StudioBuilderClient({
                                 "penutup",
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
+                          <SlotPhotoPreview url={content.closing.photo_url} compact={false} />
                         </div>
 
                         <div className="sm:col-span-2">
@@ -1917,8 +1934,9 @@ export function StudioBuilderClient({
                                 bt("header ayat"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
+                          <SlotPhotoPreview url={content.quote.photo_url} compact={false} />
                           <div className="mt-2.5">
                             <div className="text-xs font-semibold text-vowli-ink mb-1">{bt("Bentuk foto")}</div>
                             <div role="group" aria-label={bt("Bentuk foto header ayat")} className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1">
@@ -2092,8 +2110,9 @@ export function StudioBuilderClient({
                                   bt("mempelai wanita"),
                                 )
                               }
-                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                              className="flex-1 text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
+                            <SlotPhotoPreview url={content.couple.bride.photo_url} compact={true} />
                             {content.couple.bride.photo_url && (
                               <button
                                 type="button"
@@ -2202,8 +2221,9 @@ export function StudioBuilderClient({
                                   bt("mempelai pria"),
                                 )
                               }
-                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                              className="flex-1 text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
+                            <SlotPhotoPreview url={content.couple.groom.photo_url} compact={true} />
                             {content.couple.groom.photo_url && (
                               <button
                                 type="button"
@@ -2526,8 +2546,9 @@ export function StudioBuilderClient({
                                 bt("cerita cinta"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
+                          <SlotPhotoPreview url={content.love_story.photo_url} compact={false} />
                         </div>
 
                         <div>
@@ -3060,8 +3081,9 @@ export function StudioBuilderClient({
                               bt("QRIS pribadi"),
                             )
                           }
-                          className="block w-full text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                          className="block w-full text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                         />
+                        <SlotPhotoPreview url={content.gifts.personal_qris.image_url} compact={false} />
                       </div>
                       )}
                     </div>
@@ -3757,6 +3779,13 @@ export function StudioBuilderClient({
                                     <p className="text-xs text-vowli-muted mt-0.5">
                                       {r.message}
                                     </p>
+                                    {r.voice_url ? (
+                                      <div className="mt-1.5 flex items-center gap-2">
+                                        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                                        <audio src={r.voice_url} controls preload="none" className="h-8 max-w-[220px]" />
+                                        <span className="text-[11px] text-vowli-muted">{r.voice_seconds ?? ""}s</span>
+                                      </div>
+                                    ) : null}
                                     {r.dietary ? (
                                       <p className="text-xs text-vowli-gold-deep mt-0.5">
                                         {bt("Makanan")}: {r.dietary}
@@ -3992,6 +4021,28 @@ export function StudioBuilderClient({
 }
 
 /** Bantuan: ikon kecil di bilah atas (tidak melayang di atas formulir). Membuka WhatsApp admin. */
+/** Pratinjau foto yang sudah terpasang di sebuah slot, supaya pengguna tahu foto sudah masuk (tidak hanya tulisan "No file chosen"). */
+function SlotPhotoPreview({ url, compact = false }: { url: string | null | undefined; compact?: boolean }) {
+  if (!url) {
+    return compact ? null : (
+      <p className="mt-1.5 text-[11px] text-vowli-muted">{bt("Belum ada foto terpasang.")}</p>
+    );
+  }
+  return (
+    <div className={compact ? "shrink-0" : "mt-2 flex items-center gap-3"}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        className={`${compact ? "h-10 w-10" : "h-20 w-20"} rounded-control border border-vowli-line object-cover bg-white`}
+      />
+      {!compact && (
+        <span className="text-xs font-semibold text-emerald-700">✓ {bt("Foto sudah terpasang")}</span>
+      )}
+    </div>
+  );
+}
+
 function HelpMenu({ title, slug }: { title: string; slug: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

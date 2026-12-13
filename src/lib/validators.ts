@@ -162,6 +162,7 @@ export const invitationMetaSchema = z.object({
   lang: z.enum(["id", "en", "ms", "ar"]).optional(),
   country: z.enum(["id", "my", "uk", "ae", "us", "sg"]).optional(),
   rsvp_dietary: z.boolean().optional(),
+  rsvp_voice: z.boolean().optional(),
 });
 
 export const invitationBgmSchema = z.object({
@@ -687,6 +688,13 @@ export const rsvpSubmitSchema = z.object({
     .string()
     .transform(sanitizePlainText)
     .pipe(z.string().max(160))
+    .optional(),
+  voice: z
+    .object({
+      mime: z.enum(["audio/webm", "audio/mp4", "audio/ogg"]),
+      data: z.string().min(100).max(620_000).regex(/^[A-Za-z0-9+/]+={0,2}$/, "Rekaman tidak valid."),
+      seconds: z.coerce.number().int().min(1).max(30),
+    })
     .optional(),
 });
 
