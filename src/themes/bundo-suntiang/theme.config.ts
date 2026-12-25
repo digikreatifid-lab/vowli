@@ -29,6 +29,7 @@ export const BUNDO_SUNTIANG_KIT: ThemeKit = {
   },
   // Plakat emas-marun di gapura (768×1376): ruang krem x ±234–532, y ±447–941.
   photoFrameWindow: { aspect: 768 / 1376, left: 32.4, top: 35, width: 34.6, height: 31.2, shape: { left: 30.08, top: 32.12, width: 39.58, height: 36.92 }, zoom: 1.4, focusY: 0.5, radius: "18% / 10%", hideLabel: true },
+  closingFrame: { src: "/themes/bundo-suntiang/detail-frame.webp", mask: "/themes/bundo-suntiang/detail-mask.webp", aspect: 768 / 1376, left: 21.22, top: 26.45, width: 57.55, height: 54.07, zoom: 1.08, cropTop: 0, frameBottom: 92 },
   palette: {
     heading: "#7E1922",
     text: "#2B1618",

@@ -31,6 +31,7 @@ export const SONGKET_SRIWIJAYA_KIT: ThemeKit = {
   },
   // Bingkai marun-emas di tengah gapura (768×1376): ruang krem x ±204–555, y ±386–932.
   photoFrameWindow: { aspect: 768 / 1376, left: 27.9, top: 29.1, width: 43.0, height: 37.8, shape: { left: 26.17, top: 26.24, width: 47.14, height: 43.46 }, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
+  closingFrame: { src: "/themes/songket-sriwijaya/detail-frame.webp", mask: "/themes/songket-sriwijaya/detail-mask.webp", aspect: 768 / 1376, left: 24.61, top: 23.55, width: 50.78, height: 54.51, zoom: 1.14, cropTop: 0, frameBottom: 91 },
   palette: {
     heading: "#8C1D3A",
     text: "#2C141E",

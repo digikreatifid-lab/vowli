@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/http/readJsonBody";
 import { z } from "zod";
@@ -87,6 +88,8 @@ export async function POST(request: Request) {
     );
   }
 
+  // Kartu Pro di halaman utama ikut memakai voucher ini.
+  revalidatePath("/");
   return NextResponse.json({ voucher: data }, { status: 201 });
 }
 
@@ -121,5 +124,6 @@ export async function PATCH(request: Request) {
     );
   }
 
+  revalidatePath("/");
   return NextResponse.json({ updated: true }, { status: 200 });
 }

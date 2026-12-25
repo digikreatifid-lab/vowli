@@ -25,6 +25,7 @@ export const SLATE_AND_SILVER_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 22.14, top: 26.67, width: 55.73, height: 46.0, radius: "0 51.4% 0 0 / 0 36% 0 0" },
+  closingFrame: { src: "/themes/slate-and-silver/photo-frame.webp", aspect: 768 / 1376, left: 22.14, top: 26.67, width: 55.73, height: 46.0, radius: "0 51.4% 0 0 / 0 36% 0 0", zoom: 1.15, cropTop: 18, frameBottom: 78.5 },
   palette: {
     heading: "#343638",
     text: "#2B2D2F",
