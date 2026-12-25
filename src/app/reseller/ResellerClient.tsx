@@ -3,7 +3,7 @@
 import { isManualPaymentMode } from "@/lib/payments/mode";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { readStoredVoucher } from "@/lib/promo/storedVoucher";
+import type { FeaturedVoucher } from "@/lib/promo/autoVoucher";
 import {
   STUDIO_BTN_GOLD,
   STUDIO_BTN_PRIMARY,
@@ -36,6 +36,7 @@ interface ResellerClientProps {
   initialQuotaExpiresAt: string | null;
   initialLedgers: QuotaLedgerViewItem[];
   prices?: PriceTable;
+  featuredVoucher?: FeaturedVoucher | null;
   initialLanding?: WoLandingInitial;
   themeOptions?: ReadonlyArray<WoThemeOption>;
 }
@@ -50,6 +51,7 @@ export function ResellerClient({
   initialQuotaExpiresAt,
   initialLedgers,
   prices = DEFAULT_PRICE_TABLE,
+  featuredVoucher = null,
   initialLanding = { enabled: false, slug: "", tagline: "", themes: [] },
   themeOptions = [],
 }: ResellerClientProps) {
@@ -71,10 +73,12 @@ export function ResellerClient({
   } | null>(null);
   const [voucherChecking, setVoucherChecking] = useState(false);
 
+  // Hanya promo pilihan owner yang berlaku untuk paket kuota WO yang diisikan otomatis.
   useEffect(() => {
-    const code = readStoredVoucher();
-    if (code) setVoucherInput((prev) => prev || code);
-  }, []);
+    if (featuredVoucher?.items.some((item) => item === "quota_10" || item === "quota_25")) {
+      setVoucherInput((prev) => prev || featuredVoucher.code);
+    }
+  }, [featuredVoucher]);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 

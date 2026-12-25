@@ -42,6 +42,7 @@ export const AMETHYST_DUSK_KIT: ThemeKit = {
   },
   // Plakat kosong melengkung di langit senja (768×1376): x 264–503, y 222–696.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.5, top: 18, width: 29, height: 31, zoom: 1.6, focusY: 0.33 },
+  closingFrame: { src: "/themes/amethyst-dusk/detail-frame.webp", mask: "/themes/amethyst-dusk/detail-mask.webp", aspect: 768 / 1376, left: 22.53, top: 22.82, width: 55.08, height: 54.0, zoom: 1.13, cropTop: 0, frameBottom: 87 },
   palette: {
     heading: "#4A2F6B",
     text: "#2C1E3E",

@@ -114,6 +114,29 @@ export interface KitArtWindow {
   hideLabel?: boolean;
 }
 
+/**
+ * Bingkai besar untuk foto penutup. Lubang foto = left/top/width/height (persen gambar);
+ * `mask` = topeng bentuk lubang (seukuran lubang) supaya bunga di gambar tetap berada di depan foto.
+ */
+export interface KitClosingFrame {
+  src: string;
+  /** Tanpa mask, lubang memakai `radius` (atau oval penuh). */
+  mask?: string;
+  /** Rasio gambar asli: lebar / tinggi. */
+  aspect: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius?: string;
+  /** Perbesaran gambar terhadap lebar layar, minimal 1. Pilih agar lubang foto 55–70% lebar layar. */
+  zoom: number;
+  /** Bagian atas gambar yang dibuang (persen tinggi gambar). */
+  cropTop: number;
+  /** Tepi bawah bingkai (persen tinggi gambar): teks penutup dimulai tepat di bawahnya. */
+  frameBottom: number;
+}
+
 export interface KitFloraLayer {
   src: string;
   /** Posisi & ukuran di kanvas gambar cover (persen). Layer dipotong dari gambar cover itu sendiri. */
@@ -164,6 +187,8 @@ export interface ThemeKit {
   living?: KitLiving;
   /** Wajib bila assets.photoFrame diisi: letak lubang foto di gambar bingkai. */
   photoFrameWindow?: KitArtWindow;
+  /** Wajib untuk tema dengan photoFrame: bingkai besar di seksi penutup. */
+  closingFrame?: KitClosingFrame;
   /**
    * (Opsional) Efek tambahan. `snow`: salju turun di seluruh layar (bukan di mode builder).
    * `tile` = gambar butiran salju transparan yang bisa diulang (512×512),

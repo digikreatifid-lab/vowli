@@ -25,6 +25,7 @@ export const SABLE_AND_SAND_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 19.66, top: 17.37, width: 60.68, height: 64.83, radius: "6.9% / 3.5%" },
+  closingFrame: { src: "/themes/sable-and-sand/photo-frame.webp", aspect: 768 / 1376, left: 19.66, top: 17.37, width: 60.68, height: 64.83, radius: "6.9% / 3.5%", zoom: 1.1, cropTop: 8, frameBottom: 88 },
   palette: {
     heading: "#4A423A",
     text: "#2C2621",

@@ -39,6 +39,7 @@ export const SYLVAN_MIST_KIT: ThemeKit = {
   },
   // Plakat oval kosong di atas hutan (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 31.5, top: 24.3, width: 37, height: 31.4, zoom: 1.3, focusY: 0.42 },
+  closingFrame: { src: "/themes/sylvan-mist/detail-frame.webp", mask: "/themes/sylvan-mist/detail-mask.webp", aspect: 768 / 1376, left: 21.61, top: 21.37, width: 56.77, height: 58.36, zoom: 1.09, cropTop: 0, frameBottom: 89 },
   palette: {
     heading: "#244F44",
     text: "#1E2E28",

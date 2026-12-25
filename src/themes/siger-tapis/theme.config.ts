@@ -31,6 +31,7 @@ export const SIGER_TAPIS_KIT: ThemeKit = {
   },
   // Bingkai kayu-emas di tengah gapura (768×1376): ruang krem x ±212–556, y ±399–956.
   photoFrameWindow: { aspect: 768 / 1376, left: 28.6, top: 30.2, width: 42.4, height: 38.4, shape: { left: 25.78, top: 27.33, width: 47.92, height: 44.11 }, zoom: 1.4, focusY: 0.5, radius: "36% / 20%" },
+  closingFrame: { src: "/themes/siger-tapis/detail-frame.webp", mask: "/themes/siger-tapis/detail-mask.webp", aspect: 768 / 1376, left: 25.13, top: 25.22, width: 49.74, height: 53.05, zoom: 1.14, cropTop: 0, frameBottom: 90.5 },
   palette: {
     heading: "#8E3E24",
     text: "#261811",

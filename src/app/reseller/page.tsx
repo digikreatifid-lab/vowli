@@ -4,7 +4,7 @@ import {
   ResellerClient,
   type QuotaLedgerViewItem,
 } from "@/app/reseller/ResellerClient";
-import { getPricingSettings } from "@/lib/payments/pricingSettings";
+import { getFeaturedVoucher, getPricingSettings } from "@/lib/payments/pricingSettings";
 import { isR2Configured } from "@/lib/r2";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
@@ -74,6 +74,9 @@ export default async function ResellerPage() {
     created_at: row.created_at,
   }));
 
+  const pricing = await getPricingSettings();
+  const featuredVoucher = await getFeaturedVoucher(pricing);
+
   return (
     <ResellerClient
       mode="cloud"
@@ -84,7 +87,8 @@ export default async function ResellerPage() {
       initialQuotaBalance={reseller?.quota_balance ?? 0}
       initialQuotaExpiresAt={reseller?.quota_expires_at ?? null}
       initialLedgers={mappedLedgers}
-      prices={(await getPricingSettings()).prices}
+      prices={pricing.prices}
+      featuredVoucher={featuredVoucher}
       themeOptions={THEME_OPTIONS}
       initialLanding={{
         enabled: reseller?.landing_enabled ?? false,

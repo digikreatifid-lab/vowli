@@ -25,6 +25,7 @@ export const MONOCHROME_ATELIER_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 24.74, top: 24.06, width: 50.39, height: 51.82, radius: "50% / 27.1%" },
+  closingFrame: { src: "/themes/monochrome-atelier/photo-frame.webp", aspect: 768 / 1376, left: 24.74, top: 24.06, width: 50.39, height: 51.82, radius: "50% / 27.1%", zoom: 1.35, cropTop: 17, frameBottom: 77 },
   palette: {
     heading: "#262422",
     text: "#1E1D1C",

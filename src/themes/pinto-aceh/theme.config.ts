@@ -31,6 +31,7 @@ export const PINTO_ACEH_KIT: ThemeKit = {
   },
   // Bingkai hitam-emas di tengah gapura (768×1376): ruang krem x ±242–525, y ±325–757.
   photoFrameWindow: { aspect: 768 / 1376, left: 32.2, top: 25.0, width: 36.5, height: 30.2, shape: { left: 30.47, top: 22.09, width: 39.19, height: 35.83 }, zoom: 1.4, focusY: 0.5, radius: "38% / 20%", hideLabel: true },
+  closingFrame: { src: "/themes/pinto-aceh/detail-frame.webp", mask: "/themes/pinto-aceh/detail-mask.webp", aspect: 768 / 1376, left: 20.44, top: 23.69, width: 59.24, height: 54.29, zoom: 1.05, cropTop: 0, frameBottom: 90 },
   palette: {
     heading: "#1B5E4B",
     text: "#1A1D20",

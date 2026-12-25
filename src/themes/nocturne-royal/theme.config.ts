@@ -43,6 +43,7 @@ export const NOCTURNE_ROYAL_KIT: ThemeKit = {
   },
   // Plakat gelap di langit malam antara pilar (768×1376): x 266–501, y 392–753.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.5, top: 29.5, width: 29, height: 24.5, zoom: 1.6, focusY: 0.42 },
+  closingFrame: { src: "/themes/nocturne-royal/detail-frame.webp", mask: "/themes/nocturne-royal/detail-mask.webp", aspect: 768 / 1376, left: 22.92, top: 21.15, width: 55.99, height: 57.56, zoom: 1.11, cropTop: 0, frameBottom: 89 },
   palette: {
     heading: "#E8C170",
     text: "#F6F2E9",
