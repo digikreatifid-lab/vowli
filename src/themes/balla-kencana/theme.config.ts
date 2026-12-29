@@ -31,6 +31,7 @@ export const BALLA_KENCANA_KIT: ThemeKit = {
   },
   // Bingkai toska-emas di tengah gapura (768×1376): ruang krem x ±212–555, y ±377–952.
   photoFrameWindow: { aspect: 768 / 1376, left: 28.9, top: 28.7, width: 42.0, height: 38.9, shape: { left: 27.08, top: 26.82, width: 45.96, height: 43.39 }, zoom: 1.4, focusY: 0.5, radius: "36% / 20%", hideLabel: true },
+  closingFrame: { src: "/themes/balla-kencana/detail-frame.webp", mask: "/themes/balla-kencana/detail-mask.webp", aspect: 768 / 1376, left: 23.18, top: 25.15, width: 53.78, height: 51.24, zoom: 1.14, cropTop: 0, frameBottom: 88.5 },
   palette: {
     heading: "#165A68",
     text: "#1B2A30",

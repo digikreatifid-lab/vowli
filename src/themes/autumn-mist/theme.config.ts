@@ -49,6 +49,7 @@ export const AUTUMN_MIST_KIT: ThemeKit = {
   },
   // Bingkai oriental polos di langit (768×1376): x ±259–508, y ±322–827.
   photoFrameWindow: { aspect: 768 / 1376, left: 34.5, top: 24.5, width: 31, height: 34.5, zoom: 1.6, focusY: 0.42 },
+  closingFrame: { src: "/themes/autumn-mist/detail-frame.webp", mask: "/themes/autumn-mist/detail-mask.webp", aspect: 768 / 1376, left: 25.39, top: 23.11, width: 49.35, height: 53.78, zoom: 1.14, cropTop: 0, frameBottom: 85 },
   palette: {
     heading: "#7E2A20",
     text: "#2B2522",

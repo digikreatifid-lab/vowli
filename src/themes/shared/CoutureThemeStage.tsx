@@ -2117,7 +2117,7 @@ export function CoutureThemeStage({
 
               {/* Arch / Oval Closing Portrait */}
               <div
-                className={`w-44 h-56 mx-auto p-1.5 shadow-xl ${
+                className={`w-[76%] max-w-[300px] aspect-[4/5] mx-auto p-2 shadow-xl ${
                   isSeraphine ? "rounded-full bg-white" : "rounded-t-[160px] rounded-b-2xl bg-white/8"
                 }`}
                 style={{

@@ -825,7 +825,7 @@ export function AdminClient({
 
               <label className="block space-y-1 pt-3 border-t border-vowli-line">
                 <span className="text-xs font-semibold text-vowli-ink">
-                  Promo yang ditonjolkan di kartu Pro halaman utama
+                  Promo utama: kartu Pro halaman depan dan kolom voucher otomatis
                 </span>
                 <select
                   value={featuredCode}
@@ -846,7 +846,8 @@ export function AdminClient({
                     ))}
                 </select>
                 <span className="block text-xs text-vowli-muted">
-                  Hanya tampil bila voucher masih aktif, belum lewat tanggal, dan berlaku untuk Pro.
+                  Dipakai bila voucher masih aktif, belum lewat tanggal, dan kuotanya ada. Di kolom voucher
+                  pelanggan, kode terisi hanya untuk paket yang dicentang pada voucher (termasuk Perpanjangan).
                 </span>
               </label>
 

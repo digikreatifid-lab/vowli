@@ -45,6 +45,7 @@ export const CELESTIA_FROST_KIT: ThemeKit = {
   },
   // Plakat kosong di tengah lengkungan kaca (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 37.8, top: 39.2, width: 24.1, height: 21.1, zoom: 1.9, focusY: 0.49 },
+  closingFrame: { src: "/themes/celestia-frost/detail-frame.webp", mask: "/themes/celestia-frost/detail-mask.webp", aspect: 768 / 1376, left: 22.53, top: 23.04, width: 57.68, height: 53.63, zoom: 1.07, cropTop: 0, frameBottom: 88.5 },
   palette: {
     heading: "#2E3A5C",
     text: "#242B3D",

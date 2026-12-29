@@ -49,6 +49,7 @@ export const ZEN_HARMONY_KIT: ThemeKit = {
   },
   // Bingkai oriental polos di langit (768×1376): x ±259–508, y ±370–832.
   photoFrameWindow: { aspect: 768 / 1376, left: 34.5, top: 27.5, width: 31, height: 32.5, zoom: 1.6, focusY: 0.44 },
+  closingFrame: { src: "/themes/zen-harmony/detail-frame.webp", mask: "/themes/zen-harmony/detail-mask.webp", aspect: 768 / 1376, left: 22.53, top: 21.73, width: 54.3, height: 56.47, zoom: 1.14, cropTop: 0, frameBottom: 90 },
   palette: {
     heading: "#4F4560",
     text: "#332C38",

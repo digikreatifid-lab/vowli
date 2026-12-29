@@ -530,7 +530,9 @@ export function InteractiveLandingClient({
   const [adVoucher, setAdVoucher] = useState<string | null>(null);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    setAdVoucher(normalizeVoucherCode(p.get("voucher") ?? p.get("promo")) ?? readStoredVoucher());
+    // Hanya kode di tautan yang sedang dibuka. Kode lama di browser tidak ikut dibawa,
+    // supaya promo pilihan owner di admin yang dipakai.
+    setAdVoucher(normalizeVoucherCode(p.get("voucher") ?? p.get("promo")));
   }, []);
   // Satu pintu masuk: daftar (bila perlu) lalu langsung ke editor undangan sendiri.
   const startHref = (themeId?: string) => {

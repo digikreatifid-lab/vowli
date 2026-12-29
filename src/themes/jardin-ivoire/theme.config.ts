@@ -22,6 +22,7 @@ export const JARDIN_IVOIRE_KIT: ThemeKit = {
   coverPlaque: { aspect: 1536 / 2752, left: 27.5, top: 28.5, width: 45, height: 43 },
   // Lubang oval cermin di gambar bingkai (1536×2752).
   photoFrameWindow: { aspect: 1536 / 2752, left: 32, top: 30, width: 36, height: 35 },
+  closingFrame: { src: "/themes/jardin-ivoire/photo-frame.webp", aspect: 1536 / 2752, left: 32, top: 30, width: 36, height: 35, zoom: 1.7, cropTop: 20, frameBottom: 67 },
   palette: {
     heading: "#5E4D3B",
     text: "#5E4D3B",

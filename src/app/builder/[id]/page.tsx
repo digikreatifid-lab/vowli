@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { StudioBuilderClient } from "@/app/builder/[id]/StudioBuilderClient";
 import { LOCAL_DEMO_PREVIEW_TOKEN } from "@/lib/invitations/public";
-import { getPricingSettings } from "@/lib/payments/pricingSettings";
+import { getFeaturedVoucher, getPricingSettings } from "@/lib/payments/pricingSettings";
 import { isR2Configured } from "@/lib/r2";
 import type { StudioGuestItem, StudioRsvpItem } from "@/lib/studio/localStore";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -137,6 +137,9 @@ export default async function StudioBuilderPage({
     created_at: r.created_at,
   }));
 
+  const pricing = await getPricingSettings();
+  const featuredVoucher = await getFeaturedVoucher(pricing);
+
   return (
     <StudioBuilderClient
       invitationId={invitation.id}
@@ -159,7 +162,8 @@ export default async function StudioBuilderPage({
       initialRsvps={mappedRsvps}
       initialTab={initialTab}
       requestedThemeOverride={validThemeOverride}
-      prices={(await getPricingSettings()).prices}
+      prices={pricing.prices}
+      featuredVoucher={featuredVoucher}
     />
   );
 }
