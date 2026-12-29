@@ -16,7 +16,10 @@ import { getTurutMengundangView } from "@/lib/turutMengundang";
 import type { ThemeRendererProps, ThemeRsvpAttendanceCompat } from "@/themes/shared/internal-types";
 import { useBgmPlayer } from "@/themes/shared/useBgmPlayer";
 import { CountdownTiles } from "@/themes/shared/CountdownTiles";
-import type { KitArtWindow, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
+import type { KitArtWindow, KitClosingFrame, KitFloraLayer, ThemeKit, ThemeKitPalette } from "@/themes/kit/types";
+import { GalleryGrid } from "../shared/GalleryGrid";
+import { VoiceNoteRecorder, voiceToPayload, type RecordedVoice } from "../shared/VoiceNoteRecorder";
+import { voiceEnabled } from "@/lib/rsvp/voice";
 
 /**
  * KitThemeStage — satu struktur untuk semua tema "tinggal isi aset".
@@ -299,14 +302,14 @@ function ArtFramedPhoto({
 }
 
 /** Kotak & gaya potong foto di lubang bingkai: mengikuti topeng bentuk bila ada, jika tidak oval/radius biasa. */
-function photoHoleStyle(win: KitArtWindow, mask: string | null | undefined, inset: number, div = 1): CSSProperties {
+function photoHoleStyle(win: KitArtWindow, mask: string | null | undefined, inset: number): CSSProperties {
   if (mask && win.shape) {
     const m = `url(${mask})`;
     return {
       left: `${win.shape.left}%`,
-      top: `${win.shape.top / div}%`,
+      top: `${win.shape.top}%`,
       width: `${win.shape.width}%`,
-      height: `${win.shape.height / div}%`,
+      height: `${win.shape.height}%`,
       maskImage: m,
       WebkitMaskImage: m,
       maskSize: "100% 100%",
@@ -317,9 +320,9 @@ function photoHoleStyle(win: KitArtWindow, mask: string | null | undefined, inse
   }
   return {
     left: `${win.left + inset}%`,
-    top: `${(win.top + inset * win.aspect) / div}%`,
+    top: `${win.top + inset * win.aspect}%`,
     width: `${win.width - inset * 2}%`,
-    height: `${(win.height - inset * 2 * win.aspect) / div}%`,
+    height: `${win.height - inset * 2 * win.aspect}%`,
     borderRadius: win.radius,
   };
 }
@@ -393,38 +396,63 @@ function ArtHeroStage({
   );
 }
 
-/** Penutup layar penuh: bingkai utuh + foto, lalu teks penutup tepat di bawah bingkai. */
+/** Penutup layar penuh: bingkai besar + foto di tengah, lalu teks penutup tepat di bawah bingkai. */
 function ArtClosingStage({
-  art, win, mask, photo, children,
+  frame, photo, children,
 }: {
-  art: string; win: KitArtWindow; mask?: string | null; photo: string | null; children: React.ReactNode;
+  frame: KitClosingFrame; photo: string | null; children: ReactNode;
 }) {
-  const inset = 1.2;
-  const textTop = win.top + win.height + 6.4;
-  // Hanya sebagian atas gambar yang dipakai (sampai teks selesai), memudar ke latar halaman.
-  const f = Math.min(100, textTop + 24) / 100;
-  const fade = "linear-gradient(180deg, #000 72%, transparent 100%)";
+  const z = frame.zoom;
+  // Satuan: lebar layar = 1. Pusat lubang foto diletakkan di tengah tanpa memperlihatkan tepi gambar.
+  const imgH = z / frame.aspect;
+  const offX = Math.min(0, Math.max(1 - z, 0.5 - (z * (frame.left + frame.width / 2)) / 100));
+  const offY = (-imgH * frame.cropTop) / 100;
+  const frameEnd = offY + (imgH * frame.frameBottom) / 100;
+  const boxH = Math.min(offY + imgH, frameEnd + 0.24);
+  const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
+  const fade = `linear-gradient(180deg, transparent 0%, #000 5%, #000 ${pct((frameEnd - 0.04) / boxH)}, transparent 100%)`;
+  const hole: CSSProperties = {
+    left: pct(offX + (z * frame.left) / 100),
+    top: pct((offY + (imgH * frame.top) / 100) / boxH),
+    width: pct((z * frame.width) / 100),
+    height: pct((imgH * frame.height) / 100 / boxH),
+    ...(frame.mask
+      ? {
+          maskImage: `url(${frame.mask})`,
+          WebkitMaskImage: `url(${frame.mask})`,
+          maskSize: "100% 100%",
+          WebkitMaskSize: "100% 100%",
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
+        }
+      : { borderRadius: frame.radius ?? "50%" }),
+  };
   return (
     <div>
       <div
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: String(win.aspect / f), maskImage: fade, WebkitMaskImage: fade }}
+        style={{ aspectRatio: (1 / boxH).toFixed(4), maskImage: fade, WebkitMaskImage: fade }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art} alt="" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-full select-none" style={{ height: `${100 / f}%` }} loading="lazy" decoding="async" />
-        <div
-          className={`absolute z-[2] overflow-hidden ${win.radius || (mask && win.shape) ? "" : "rounded-full"}`}
-          style={photoHoleStyle(win, mask, inset, f)}
-        >
-          <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" className="w-full h-full" />
+        <img
+          src={frame.src}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute max-w-none select-none"
+          style={{ left: pct(offX), top: pct(offY / boxH), width: pct(z), height: pct(imgH / boxH) }}
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="absolute z-[2] overflow-hidden" style={hole}>
+          <MediaSlot src={photo} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" className="w-full h-full object-[50%_30%]" />
         </div>
       </div>
-      <div className="relative z-[3] px-9" style={{ marginTop: `-${(f - textTop / 100) / win.aspect * 100}%` }}>
+      <div className="relative z-[3] px-9" style={{ marginTop: pct(frameEnd + 0.045 - boxH) }}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute"
           style={{
-            inset: "-8% -4% -4%",
+            inset: "-6% -4% -4%",
             backgroundImage:
               "radial-gradient(ellipse 64% 60% at 50% 50%, color-mix(in srgb, var(--vk-bg-primary) 96%, transparent) 0%, color-mix(in srgb, var(--vk-bg-primary) 86%, transparent) 58%, transparent 100%)",
             filter: "blur(6px)",
@@ -653,6 +681,7 @@ export function KitThemeStage({
   const [rsvpAttendance, setRsvpAttendance] = useState<ThemeRsvpAttendanceCompat>("Hadir");
   const [rsvpPax, setRsvpPax] = useState(2);
   const [dietChoice, setDietChoice] = useState<string>(DIETARY_CHOICES[0]);
+  const [rsvpVoice, setRsvpVoice] = useState<RecordedVoice | null>(null);
   const [dietNote, setDietNote] = useState("");
   const [rsvpMessage, setRsvpMessage] = useState("");
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
@@ -904,16 +933,23 @@ export function KitThemeStage({
     if (!rsvpEnabled || !onSubmitRsvp) return;
     setSubmittingRsvp(true);
     try {
-      await onSubmitRsvp({
+      const hadVoice = Boolean(rsvpVoice);
+      const result = await onSubmitRsvp({
         guest_name: rsvpName,
         attendance: rsvpAttendance,
         pax: rsvpPax,
         message: rsvpMessage,
         ...(dietaryEnabled(content) ? { dietary: buildDietaryValue(dietChoice, dietNote) } : {}),
+        ...(rsvpVoice ? { voice: await voiceToPayload(rsvpVoice) } : {}),
       });
       setRsvpName("");
       setRsvpMessage("");
-      showNotice("Ucapan & konfirmasi kehadiran terkirim");
+      setRsvpVoice(null);
+      showNotice(
+        hadVoice && result && result.voice_saved === false
+          ? t("Ucapan terkirim, tetapi voice note gagal tersimpan.")
+          : "Ucapan & konfirmasi kehadiran terkirim",
+      );
     } catch (err) {
       showNotice(err instanceof Error ? err.message : t("Gagal mengirim konfirmasi RSVP."));
     } finally {
@@ -1620,32 +1656,12 @@ export function KitThemeStage({
           <Reveal instant={instantReveal} className="max-w-[348px] mx-auto space-y-5">
             <SectionTitle script="Our Moments" sub={t("Potret Kebahagiaan Kami")} />
             {photoCount > 0 ? (
-              <div className="grid grid-cols-2 gap-2.5">
-                {content.gallery.photos.map((photoUrl, idx) => {
-                  const hasFeatured = photoCount >= 3;
-                  const gridCount = hasFeatured ? photoCount - 1 : photoCount;
-                  const isFeatured = idx === 0 && hasFeatured;
-                  const isOrphanLast = idx === photoCount - 1 && gridCount % 2 === 1 && !isFeatured;
-                  const wide = isFeatured || isOrphanLast;
-                  return (
-                    <button
-                      key={`${photoUrl}-${idx}`}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      className={`group relative overflow-hidden rounded-2xl shadow-md cursor-pointer focus:outline-none ${wide ? "col-span-2" : ""}`}
-                      style={{ border: "2px solid var(--vk-border-secondary)" }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photoUrl}
-                        alt={`Galeri ${coupleTitle} ${idx + 1}`}
-                        className={`w-full ${wide ? "h-52" : "h-40"} object-cover transition-transform duration-500 group-hover:scale-105`}
-                        loading="lazy"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <GalleryGrid
+                photos={content.gallery.photos}
+                altPrefix={`Galeri ${coupleTitle}`}
+                onOpen={setLightboxIndex}
+                tileStyle={{ border: "2px solid var(--vk-border-secondary)" }}
+              />
             ) : (
               <div className="grid grid-cols-2 gap-2.5">
                 {[1, 2, 3, 4].map((slot) => (
@@ -1836,6 +1852,9 @@ export function KitThemeStage({
                       className="w-full rounded-xl border px-3.5 py-2.5 text-xs bg-white text-slate-900 focus:outline-none"
                       style={{ borderColor: "var(--vk-border-secondary)" }}
                     />
+                      {voiceEnabled(content) && (
+                        <VoiceNoteRecorder value={rsvpVoice} onChange={setRsvpVoice} borderColor={"var(--vk-border-secondary)"} disabled={submittingRsvp} />
+                      )}
                     <button
                       type="submit"
                       disabled={submittingRsvp}
@@ -1880,12 +1899,12 @@ export function KitThemeStage({
 
       {/* PENUTUP */}
       <section
-        className={`relative z-10 text-center overflow-hidden ${photoFrameArt ? "pt-10 pb-26" : "px-6 pt-13 pb-26"}`}
+        className={`relative z-10 text-center overflow-hidden ${kit.closingFrame ? "pt-10 pb-26" : "px-6 pt-13 pb-26"}`}
         style={{ backgroundColor: "var(--vk-bg-primary)", color: "var(--vk-heading)" }}
       >
-        <Reveal instant={instantReveal} className={`relative z-10 space-y-5 ${photoFrameArt ? "" : "max-w-[336px] mx-auto"}`}>
+        <Reveal instant={instantReveal} className={`relative z-10 space-y-5 ${kit.closingFrame ? "" : "max-w-[336px] mx-auto"}`}>
           {turutMengundang && (
-            <div className={`rounded-2xl px-4 py-5 space-y-4 ${photoFrameArt ? "mx-6 max-w-[336px] sm:mx-auto" : ""}`} style={cardStyle}>
+            <div className={`rounded-2xl px-4 py-5 space-y-4 ${kit.closingFrame ? "mx-6 max-w-[336px] sm:mx-auto" : ""}`} style={cardStyle}>
               <div className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: "var(--vk-accent)" }}>
                 {t("Turut Mengundang")}
               </div>
@@ -1904,9 +1923,9 @@ export function KitThemeStage({
               )}
             </div>
           )}
-          {photoFrameArt ? (
-            <ArtClosingStage art={photoFrameArt.src} win={photoFrameArt.win} mask={photoFrameArt.mask} photo={content.closing.photo_url}>
-              <p className="text-xs leading-relaxed" style={{ color: "var(--vk-text)" }}>
+          {kit.closingFrame ? (
+            <ArtClosingStage frame={kit.closingFrame} photo={content.closing.photo_url}>
+              <p className="text-sm leading-relaxed" style={{ color: "var(--vk-text)" }}>
                 {tUser(content.closing.text)}
               </p>
               <div className="space-y-1 pt-1">
@@ -1918,8 +1937,8 @@ export function KitThemeStage({
             </ArtClosingStage>
           ) : (
             <>
-              <FramedPhoto frame={frame} src={content.closing.photo_url} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" sizeClass="w-44 h-56" />
-              <p className="text-xs leading-relaxed" style={{ color: "var(--vk-muted)" }}>
+              <FramedPhoto frame={frame} src={content.closing.photo_url} fallbackSrc={FALLBACK_COUPLE} label="Foto Penutup" sizeClass="w-[76%] max-w-[300px] aspect-[4/5]" />
+              <p className="text-sm leading-relaxed" style={{ color: "var(--vk-muted)" }}>
                 {tUser(content.closing.text)}
               </p>
               <div className="space-y-1 pt-1">
@@ -1932,12 +1951,12 @@ export function KitThemeStage({
           )}
           <Ornament src={assets.ornament} compact />
           {footerBrand.kind === "lite_vowli" && (
-            <div className={`pt-4 border-t text-[11px] opacity-75 ${photoFrameArt ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
+            <div className={`pt-4 border-t text-[11px] opacity-75 ${kit.closingFrame ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
               {t("Dibuat dengan")} <strong>Vowli</strong>
             </div>
           )}
           {footerBrand.kind === "whitelabel" && (
-            <div className={`pt-4 border-t text-[11px] opacity-80 ${photoFrameArt ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
+            <div className={`pt-4 border-t text-[11px] opacity-80 ${kit.closingFrame ? "mx-6" : ""}`} style={{ borderColor: "var(--vk-border-secondary)" }}>
               Diselenggarakan bersama <strong>{footerBrand.brand.brand_name}</strong>
               {footerBrand.brand.wa_number ? ` · ${footerBrand.brand.wa_number}` : ""}
             </div>

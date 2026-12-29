@@ -28,6 +28,7 @@ export const NOIR_AND_PETAL_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 19.27, top: 16.13, width: 61.33, height: 67.66, radius: "0.8% / 0.5%" },
+  closingFrame: { src: "/themes/noir-and-petal/photo-frame.webp", aspect: 768 / 1376, left: 19.27, top: 16.13, width: 61.33, height: 67.66, radius: "0.8% / 0.5%", zoom: 1.12, cropTop: 9, frameBottom: 85.5 },
   palette: {
     heading: "#F4EAE4",
     text: "#F5F5F5",

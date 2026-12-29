@@ -304,8 +304,10 @@ export async function POST(request: Request) {
 
   let voucherRow = null;
   if (req.voucher_code) {
-    const limited = await guardVoucherAttempt(request, user.id);
-    if (limited) return limited;
+    if (req.voucher_code !== (await getPricingSettings()).featuredVoucherCode) {
+      const limited = await guardVoucherAttempt(request, user.id);
+      if (limited) return limited;
+    }
 
     const { data: vData } = await admin
       .from("vouchers")

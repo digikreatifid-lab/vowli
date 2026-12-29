@@ -43,6 +43,7 @@ export const BOREALIS_VOW_KIT: ThemeKit = {
   },
   // Plakat gelap di bawah aurora (768×1376): x 267–500, y 246–613.
   photoFrameWindow: { aspect: 768 / 1376, left: 35.8, top: 19, width: 28.3, height: 24.5, zoom: 1.6, focusY: 0.31 },
+  closingFrame: { src: "/themes/borealis-vow/detail-frame.webp", mask: "/themes/borealis-vow/detail-mask.webp", aspect: 768 / 1376, left: 22.92, top: 23.84, width: 54.17, height: 52.25, zoom: 1.14, cropTop: 0, frameBottom: 88 },
   palette: {
     heading: "#EBD08A",
     text: "#F4F7FC",

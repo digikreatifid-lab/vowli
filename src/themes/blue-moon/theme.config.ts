@@ -45,6 +45,7 @@ export const BLUE_MOON_KIT: ThemeKit = {
   },
   // Bingkai bercahaya di atas danau (768×1376): x 260–507, y 445–862.
   photoFrameWindow: { aspect: 768 / 1376, left: 35, top: 33.5, width: 30, height: 28, zoom: 1.6, focusY: 0.47 },
+  closingFrame: { src: "/themes/blue-moon/detail-frame.webp", mask: "/themes/blue-moon/detail-mask.webp", aspect: 768 / 1376, left: 19.27, top: 24.78, width: 60.55, height: 51.31, zoom: 1.02, cropTop: 0, frameBottom: 88.5 },
   palette: {
     heading: "#CFEFFF",
     text: "#F4FAFF",

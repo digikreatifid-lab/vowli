@@ -1,11 +1,11 @@
 "use client";
 
 import type { AnchorHTMLAttributes } from "react";
-import { trackPixel, type PixelEvent } from "@/lib/analytics/metaPixel";
+import { trackPixel, type PixelEvent, type PixelParams } from "@/lib/analytics/metaPixel";
 
 interface PixelLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   pixelEvent: PixelEvent;
-  pixelParams?: Record<string, string | number>;
+  pixelParams?: PixelParams;
 }
 
 /** Tautan biasa yang mengirim satu event Pixel saat diklik. */

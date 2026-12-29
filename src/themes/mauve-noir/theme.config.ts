@@ -25,6 +25,7 @@ export const MAUVE_NOIR_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 20.83, top: 26.09, width: 58.33, height: 47.75, radius: "2.5% 36.6% 2% 2.2% / 2.1% 25.4% 2% 2.1%" },
+  closingFrame: { src: "/themes/mauve-noir/photo-frame.webp", aspect: 768 / 1376, left: 20.83, top: 26.09, width: 58.33, height: 47.75, radius: "2.5% 36.6% 2% 2.2% / 2.1% 25.4% 2% 2.1%", zoom: 1.18, cropTop: 17, frameBottom: 76 },
   palette: {
     heading: "#2A2829",
     text: "#1F1D1E",

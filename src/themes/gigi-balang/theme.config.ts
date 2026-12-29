@@ -30,6 +30,7 @@ export const GIGI_BALANG_KIT: ThemeKit = {
   },
   // Plakat hijau-emas di beranda (768×1376): ruang krem x ±214–553, y ±353–940.
   photoFrameWindow: { aspect: 768 / 1376, left: 29.9, top: 28.5, width: 40.1, height: 37.7, shape: { left: 27.08, top: 25.58, width: 45.44, height: 43.17 }, zoom: 1.4, focusY: 0.5, radius: "18% / 10%" },
+  closingFrame: { src: "/themes/gigi-balang/detail-frame.webp", mask: "/themes/gigi-balang/detail-mask.webp", aspect: 768 / 1376, left: 22.53, top: 22.46, width: 54.95, height: 55.81, zoom: 1.13, cropTop: 0, frameBottom: 90 },
   palette: {
     heading: "#174A37",
     text: "#1E2B24",

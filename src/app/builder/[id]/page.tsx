@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { StudioBuilderClient } from "@/app/builder/[id]/StudioBuilderClient";
 import { LOCAL_DEMO_PREVIEW_TOKEN } from "@/lib/invitations/public";
-import { getPricingSettings } from "@/lib/payments/pricingSettings";
+import { getFeaturedVoucher, getPricingSettings } from "@/lib/payments/pricingSettings";
 import { isR2Configured } from "@/lib/r2";
 import type { StudioGuestItem, StudioRsvpItem } from "@/lib/studio/localStore";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -113,8 +113,21 @@ export default async function StudioBuilderPage({
     for (const d of (dRows ?? []) as Array<{ id: string; dietary: string | null }>) if (d.dietary) dietaryById.set(d.id, d.dietary);
   }
 
+  // Voice note tamu: dibaca terpisah supaya halaman tetap jalan bila tabelnya belum ada (migrasi 45).
+  const voiceById = new Map<string, { url: string; seconds: number }>();
+  if (invitation.status === "active") {
+    const base = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL ?? "").replace(/\/+$/, "");
+    const { data: vRows } = await supabase
+      .from("rsvp_voices")
+      .select("rsvp_id, object_key, seconds")
+      .eq("invitation_id", invitation.id);
+    if (base) for (const v of vRows ?? []) voiceById.set(v.rsvp_id, { url: `${base}/${v.object_key}`, seconds: v.seconds });
+  }
+
   const mappedRsvps: StudioRsvpItem[] = (rsvpRows ?? []).map((r) => ({
     dietary: dietaryById.get(r.id) ?? null,
+    voice_url: voiceById.get(r.id)?.url ?? null,
+    voice_seconds: voiceById.get(r.id)?.seconds ?? null,
     id: r.id,
     guest_name: r.guest_name,
     attendance: r.attendance,
@@ -123,6 +136,9 @@ export default async function StudioBuilderPage({
     is_hidden: r.is_hidden,
     created_at: r.created_at,
   }));
+
+  const pricing = await getPricingSettings();
+  const featuredVoucher = await getFeaturedVoucher(pricing);
 
   return (
     <StudioBuilderClient
@@ -146,7 +162,8 @@ export default async function StudioBuilderPage({
       initialRsvps={mappedRsvps}
       initialTab={initialTab}
       requestedThemeOverride={validThemeOverride}
-      prices={(await getPricingSettings()).prices}
+      prices={pricing.prices}
+      featuredVoucher={featuredVoucher}
     />
   );
 }

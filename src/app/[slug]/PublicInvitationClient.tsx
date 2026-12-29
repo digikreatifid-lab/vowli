@@ -241,7 +241,7 @@ export function PublicInvitationClient({
       "linear-gradient(180deg, rgba(28,20,21,0.14) 0%, rgba(28,20,21,0.42) 55%, rgba(28,20,21,0.9) 100%)",
   };
 
-  async function handleSubmitRsvp(input: ThemeRsvpSubmitInput) {
+  async function handleSubmitRsvp(input: ThemeRsvpSubmitInput): Promise<{ voice_saved?: boolean }> {
     const res = await fetch(`/api/rsvp/${encodeURIComponent(slug)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -250,6 +250,7 @@ export function PublicInvitationClient({
 
     const json = (await res.json().catch(() => ({}))) as {
       rsvp?: ThemeRsvpEntry;
+      voice_saved?: boolean;
       error?: { message?: string };
     };
 
@@ -258,6 +259,7 @@ export function PublicInvitationClient({
     }
 
     setRsvps((prev) => [json.rsvp!, ...prev]);
+    return { voice_saved: json.voice_saved };
   }
 
   return (

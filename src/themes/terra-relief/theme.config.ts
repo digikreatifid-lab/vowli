@@ -41,6 +41,7 @@ export const TERRA_RELIEF_KIT: ThemeKit = {
   },
   // Bingkai kapsul polos di langit (768×1376): x ±248–502, y ±240–780.
   photoFrameWindow: { aspect: 768 / 1376, left: 35, top: 19.5, width: 27.5, height: 35.5, zoom: 1.6, focusY: 0.37 },
+  closingFrame: { src: "/themes/terra-relief/detail-frame.webp", mask: "/themes/terra-relief/detail-mask.webp", aspect: 768 / 1376, left: 25.0, top: 21.0, width: 49.35, height: 57.85, zoom: 1.14, cropTop: 0, frameBottom: 89 },
   palette: {
     heading: "#4A3D30",
     text: "#362E26",

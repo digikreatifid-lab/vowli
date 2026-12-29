@@ -55,6 +55,8 @@ export const RESERVED_SLUGS = new Set<string>([
   "harga",
   "w",
   "blog",
+  "katalog",
+  "feed",
   "en",
   "my",
   "uk",

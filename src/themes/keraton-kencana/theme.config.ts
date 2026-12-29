@@ -30,6 +30,7 @@ export const KERATON_KENCANA_KIT: ThemeKit = {
   },
   // Plakat berukir di gapura (768×1376): ruang krem x ±209–558, y ±395–957.
   photoFrameWindow: { aspect: 768 / 1376, left: 29.4, top: 31.3, width: 41.2, height: 36.8, shape: { left: 26.56, top: 28.42, width: 46.74, height: 42.51 }, zoom: 1.4, focusY: 0.5, radius: "18% / 10%" },
+  closingFrame: { src: "/themes/keraton-kencana/detail-frame.webp", mask: "/themes/keraton-kencana/detail-mask.webp", aspect: 768 / 1376, left: 26.04, top: 23.98, width: 48.31, height: 52.91, zoom: 1.14, cropTop: 0, frameBottom: 91 },
   palette: {
     heading: "#422B1F",
     text: "#2C1D15",

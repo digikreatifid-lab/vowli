@@ -41,6 +41,7 @@ export const SERENADE_LOTUS_KIT: ThemeKit = {
   },
   // Plakat kosong di atas paviliun (768×1376); plakat ada di bagian atas gambar.
   photoFrameWindow: { aspect: 768 / 1376, left: 33.7, top: 10.8, width: 32.3, height: 33.3, zoom: 1.45, focusY: 0.3 },
+  closingFrame: { src: "/themes/serenade-lotus/detail-frame.webp", mask: "/themes/serenade-lotus/detail-mask.webp", aspect: 768 / 1376, left: 21.48, top: 19.91, width: 57.16, height: 59.81, zoom: 1.08, cropTop: 0, frameBottom: 91 },
   palette: {
     heading: "#1E515E",
     text: "#2F293B",

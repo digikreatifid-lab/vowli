@@ -7,6 +7,8 @@ import { hitRateLimits } from "@/lib/http/rateLimit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { tierHasRsvp } from "@/lib/tiers";
+import { buildInvitationMediaKey, isR2Configured, putR2Object } from "@/lib/r2";
+import { VOICE_MAX_BYTES, looksLikeAudio, voiceEnabled, voiceExtension } from "@/lib/rsvp/voice";
 import { rsvpSubmitSchema } from "@/lib/validators";
 
 const RSVP_MAX_PER_MINUTE = 5;
@@ -14,6 +16,9 @@ const RSVP_WINDOW_SECONDS = 60;
 // Batas kedua per undangan, tidak bergantung pada IP (tetap menahan spam walau IP dipalsukan).
 const RSVP_MAX_PER_INVITATION_PER_10_MIN = 60;
 const RSVP_INVITATION_WINDOW_SECONDS = 600;
+// Voice note memakai penyimpanan R2, jadi dibatasi lebih ketat daripada ucapan teks.
+const VOICE_MAX_PER_IP_PER_10_MIN = 3;
+const VOICE_MAX_PER_INVITATION_PER_DAY = 40;
 
 function hashClientIp(request: Request): string {
   const rawIp = getClientIp(request);
@@ -175,5 +180,37 @@ export async function POST(
     if (dietErr) console.warn("[rsvp] dietary tidak tersimpan:", dietErr.message);
   }
 
-  return NextResponse.json({ rsvp: created }, { status: 201 });
+  // Voice note tamu (opsional). Gagal menyimpan suara tidak membatalkan ucapan yang sudah masuk.
+  let voiceSaved = false;
+  const voice = parsed.data.voice;
+  if (voice && createdId && target && (target.content_json ? voiceEnabled(target.content_json) : false) && isR2Configured()) {
+    try {
+      const voiceLimit = await hitRateLimits([
+        { key: `rsvp-voice:${ipHash}`, max: VOICE_MAX_PER_IP_PER_10_MIN, windowSeconds: 600 },
+        { key: `rsvp-voice-inv:${normalizedSlug}`, max: VOICE_MAX_PER_INVITATION_PER_DAY, windowSeconds: 86_400 },
+      ]);
+      const bytes = new Uint8Array(Buffer.from(voice.data, "base64"));
+      if (voiceLimit.ok && bytes.byteLength <= VOICE_MAX_BYTES && looksLikeAudio(voice.mime, bytes)) {
+        const key = buildInvitationMediaKey({
+          invitationId: target.id,
+          slot: "voice",
+          extension: voiceExtension(voice.mime),
+        });
+        await putR2Object({ key, contentType: voice.mime, body: bytes });
+        const { error: voiceErr } = await supabase.from("rsvp_voices").insert({
+          rsvp_id: createdId,
+          invitation_id: target.id,
+          object_key: key,
+          seconds: voice.seconds,
+          size_bytes: bytes.byteLength,
+        });
+        if (voiceErr) console.warn("[rsvp] voice note tidak tersimpan:", voiceErr.message);
+        else voiceSaved = true;
+      }
+    } catch (err) {
+      console.warn("[rsvp] voice note gagal:", err instanceof Error ? err.message : err);
+    }
+  }
+
+  return NextResponse.json({ rsvp: created, voice_saved: voiceSaved }, { status: 201 });
 }

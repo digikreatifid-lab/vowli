@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
+import type { FeaturedVoucher } from "@/lib/promo/autoVoucher";
 import {
   DEFAULT_PRICE_TABLE,
   normalizePricingSettings,
@@ -44,11 +45,8 @@ export function invalidatePricingCache(): void {
   cached = null;
 }
 
-/**
- * Promo yang ditampilkan di kartu Pro halaman utama. Hanya muncul bila voucher
- * masih aktif, belum kedaluwarsa, kuota belum habis, dan berlaku untuk paket Pro.
- */
-export async function getFeaturedPromo(settings: PricingSettings): Promise<FeaturedPromo | null> {
+/** Voucher pilihan owner (admin → Harga), hanya bila masih aktif, belum kedaluwarsa, dan kuota belum habis. */
+async function readFeaturedVoucherRow(settings: PricingSettings) {
   const code = settings.featuredVoucherCode;
   if (!code || !isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
 
@@ -63,14 +61,26 @@ export async function getFeaturedPromo(settings: PricingSettings): Promise<Featu
     if (!v || !v.is_active) return null;
     if (v.expires_at && new Date(v.expires_at).getTime() <= Date.now()) return null;
     if (v.max_uses !== null && v.used_count >= v.max_uses) return null;
-    if (!v.applicable_items.includes("pro")) return null;
-
-    const pro = settings.prices.PRO_IDR;
-    const raw =
-      v.discount_type === "percent" ? Math.floor((pro * v.discount_value) / 100) : v.discount_value;
-    const discountIdr = Math.min(Math.max(0, raw), Math.max(0, pro - 1_000));
-    return discountIdr > 0 ? { code: v.code, discountIdr } : null;
+    return v;
   } catch {
     return null;
   }
+}
+
+/** Promo pilihan owner untuk diisikan otomatis di kolom voucher builder & portal WO. */
+export async function getFeaturedVoucher(settings: PricingSettings): Promise<FeaturedVoucher | null> {
+  const v = await readFeaturedVoucherRow(settings);
+  return v ? { code: v.code, items: v.applicable_items } : null;
+}
+
+/** Promo yang ditampilkan di kartu Pro halaman utama. Hanya muncul bila berlaku untuk paket Pro. */
+export async function getFeaturedPromo(settings: PricingSettings): Promise<FeaturedPromo | null> {
+  const v = await readFeaturedVoucherRow(settings);
+  if (!v || !v.applicable_items.includes("pro")) return null;
+
+  const pro = settings.prices.PRO_IDR;
+  const raw =
+    v.discount_type === "percent" ? Math.floor((pro * v.discount_value) / 100) : v.discount_value;
+  const discountIdr = Math.min(Math.max(0, raw), Math.max(0, pro - 1_000));
+  return discountIdr > 0 ? { code: v.code, discountIdr } : null;
 }

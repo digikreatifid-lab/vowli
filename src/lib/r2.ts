@@ -89,7 +89,7 @@ function deriveSigningKey(secretAccessKey: string, dateStamp: string, region = "
 export function buildInvitationMediaKey(params: {
   invitationId: string;
   slot: string;
-  extension: "webp" | "jpg" | "png" | "mp3";
+  extension: "webp" | "jpg" | "png" | "mp3" | "webm" | "m4a" | "ogg";
 }): string {
   const id = crypto.randomUUID();
   return `invitations/${params.invitationId}/${params.slot}/${id}.${params.extension}`;

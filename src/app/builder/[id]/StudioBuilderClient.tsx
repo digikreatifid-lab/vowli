@@ -9,6 +9,7 @@ import { COUNTRY_PROFILES } from "@/lib/countryProfiles";
 import { GUEST_LANGS, parseGuestLang } from "@/lib/i18n/guest";
 import { GuestLangProvider } from "@/lib/i18n/GuestLangProvider";
 import { trackPixel } from "@/lib/analytics/metaPixel";
+import { autoVoucherCandidates, type FeaturedVoucher } from "@/lib/promo/autoVoucher";
 import { normalizeVoucherCode, readStoredVoucher } from "@/lib/promo/storedVoucher";
 import { getAdminWhatsappNumber, isManualPaymentMode } from "@/lib/payments/mode";
 import {
@@ -98,6 +99,8 @@ interface StudioBuilderClientProps {
   requestedThemeOverride?: string;
   /** Harga aktif dari /admin → Harga. */
   prices?: PriceTable;
+  /** Promo pilihan owner di admin, terisi otomatis di kolom voucher. */
+  featuredVoucher?: FeaturedVoucher | null;
 }
 
 /**
@@ -182,6 +185,7 @@ export function StudioBuilderClient({
   initialTab = 1,
   requestedThemeOverride,
   prices = DEFAULT_PRICE_TABLE,
+  featuredVoucher = null,
 }: StudioBuilderClientProps) {
   const [studioView, setStudioView] = useState<"builder" | "full" | "json">(
     "builder",
@@ -559,102 +563,128 @@ export function StudioBuilderClient({
 
   // Voucher harus dicek ulang bila paket / add-on berubah.
   useEffect(() => {
+    voucherRequestId.current += 1;
+    setVoucherChecking(false);
     setVoucherApplied(false);
     setVoucherDiscount(0);
   }, [tier, selectedBumpQr, status]);
 
-  // Kode voucher dari tautan iklan (?voucher=KODE) langsung terisi di kolom voucher.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const fromUrl = normalizeVoucherCode(
-      new URLSearchParams(window.location.search).get("voucher"),
-    );
-    const code = fromUrl ?? readStoredVoucher();
-    if (code) setVoucherInput((prev) => prev || code);
-  }, []);
-
-  // Setelah tiba di langkah aktivasi, voucher yang sudah terisi dicek otomatis sekali per paket.
+  // Kolom voucher terisi otomatis (lihat autoVoucherCandidates) sampai pengguna mengetik sendiri.
+  const voucherTyped = useRef(false);
   const autoVoucherTried = useRef<string | null>(null);
+  // Naik tiap kali paket / isi kolom berubah, supaya jawaban server yang terlambat diabaikan.
+  const voucherRequestId = useRef(0);
+  const checkoutIsRenew = (status === "active" || status === "expired") && !isUpgrade;
+  const checkoutItemType = checkoutIsRenew ? "renew_1y" : tier;
 
-  async function handleApplyVoucher() {
-    const code = voucherInput.trim().toUpperCase();
-    if (!code) {
-      showToast(bt("Ketik kode promo dulu."));
-      return;
+  async function requestVoucherQuote(
+    code: string,
+  ): Promise<{ discount: number } | { reason: string }> {
+    const res = await fetch("/api/checkout/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_type: checkoutItemType,
+        invitation_id: invitationId,
+        payment_method: paymentMethod,
+        add_qr_checkin: status === "draft" && !intlCountry && selectedBumpQr,
+        voucher_code: code,
+      }),
+    }).catch(() => null);
+    const json = (await res?.json().catch(() => ({}))) as
+      | {
+          quote?: {
+            discountAmount: number;
+            appliedVoucherCode: string | null;
+            voucherRejectionReason: string | null;
+          };
+          error?: { message?: string };
+        }
+      | undefined;
+    if (!res?.ok || !json?.quote) {
+      return { reason: json?.error?.message ?? bt("Kode promo belum bisa dicek. Coba lagi.") };
     }
-    const isRenew = (status === "active" || status === "expired") && !isUpgrade;
-    const itemType = isRenew ? "renew_1y" : tier;
-
-    if (mode === "local") {
-      if (code === "LAUNCH20" && itemType === "pro") {
-        setVoucherApplied(true);
-        setVoucherDiscount(20_000);
-        showToast(bt("Kode LAUNCH20 diterapkan (-Rp20.000, simulasi lokal)"));
-      } else {
-        setVoucherApplied(false);
-        setVoucherDiscount(0);
-        showToast(bt("Mode lokal hanya mengenal LAUNCH20 untuk paket Pro."));
-      }
-      return;
+    if (json.quote.appliedVoucherCode && json.quote.discountAmount > 0) {
+      return { discount: json.quote.discountAmount };
     }
+    return { reason: json.quote.voucherRejectionReason ?? bt("Kode promo tidak berlaku.") };
+  }
 
+  /** Mencoba kode berurutan; kode pertama yang diterima server dipakai. */
+  async function applyVoucherCodes(codes: string[], auto: boolean): Promise<string | null> {
+    const requestId = ++voucherRequestId.current;
     setVoucherChecking(true);
+    let reason: string | null = null;
     try {
-      const res = await fetch("/api/checkout/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          item_type: itemType,
-          invitation_id: invitationId,
-          payment_method: paymentMethod,
-          add_qr_checkin: !isRenew && !isUpgrade && !intlCountry && selectedBumpQr,
-          voucher_code: code,
-        }),
-      });
-      const json = (await res.json().catch(() => ({}))) as {
-        quote?: {
-          discountAmount: number;
-          appliedVoucherCode: string | null;
-          voucherRejectionReason: string | null;
-        };
-        error?: { message?: string };
-      };
-      if (!res.ok || !json.quote) {
-        setVoucherApplied(false);
-        setVoucherDiscount(0);
-        showToast(
-          json.error?.message ?? bt("Kode promo belum bisa dicek. Coba lagi."),
-        );
-        return;
+      for (const code of codes) {
+        const result = await requestVoucherQuote(code);
+        if (requestId !== voucherRequestId.current) return null;
+        if ("discount" in result) {
+          setVoucherInput(code);
+          setVoucherApplied(true);
+          setVoucherDiscount(result.discount);
+          showToast(
+            bt("Kode {code} diterapkan (-{amount})", { code, amount: formatRupiah(result.discount) }),
+          );
+          return code;
+        }
+        reason = result.reason;
       }
-      if (json.quote.appliedVoucherCode && json.quote.discountAmount > 0) {
-        setVoucherApplied(true);
-        setVoucherDiscount(json.quote.discountAmount);
-        showToast(
-          bt("Kode {code} diterapkan (-{amount})", { code, amount: formatRupiah(json.quote.discountAmount) }),
-        );
-      } else {
-        setVoucherApplied(false);
-        setVoucherDiscount(0);
-        showToast(
-          json.quote.voucherRejectionReason ?? bt("Kode promo tidak berlaku."),
-        );
-      }
+      setVoucherApplied(false);
+      setVoucherDiscount(0);
+      // Kode otomatis yang ditolak tidak ditampilkan; hanya kode ketikan pengguna yang diberi alasan.
+      if (auto) setVoucherInput("");
+      else if (reason) showToast(reason);
+      return null;
     } finally {
-      setVoucherChecking(false);
+      if (requestId === voucherRequestId.current) setVoucherChecking(false);
     }
   }
 
+  async function handleApplyVoucher(): Promise<string | null> {
+    const code = voucherInput.trim().toUpperCase();
+    if (!code) {
+      showToast(bt("Ketik kode promo dulu."));
+      return null;
+    }
+
+    if (mode === "local") {
+      if (code === "LAUNCH20" && checkoutItemType === "pro") {
+        setVoucherApplied(true);
+        setVoucherDiscount(20_000);
+        showToast(bt("Kode LAUNCH20 diterapkan (-Rp20.000, simulasi lokal)"));
+        return code;
+      }
+      setVoucherApplied(false);
+      setVoucherDiscount(0);
+      showToast(bt("Mode lokal hanya mengenal LAUNCH20 untuk paket Pro."));
+      return null;
+    }
+
+    return applyVoucherCodes([code], false);
+  }
+
+  // Di langkah aktivasi, voucher dicek otomatis sekali per paket (draf maupun perpanjangan).
   useEffect(() => {
-    if (step !== BUILDER_STEPS.length || status !== "draft" || mode === "local") return;
-    const code = voucherInput.trim();
-    if (!code || voucherApplied || voucherChecking) return;
-    const key = `${tier}|${selectedBumpQr ? 1 : 0}|${code}`;
+    if (step !== BUILDER_STEPS.length || mode === "local" || isUpgrade || intlCountry) return;
+    const key = `${checkoutItemType}|${selectedBumpQr ? 1 : 0}`;
     if (autoVoucherTried.current === key) return;
     autoVoucherTried.current = key;
-    void handleApplyVoucher();
+    const typed = voucherInput.trim().toUpperCase();
+    if (voucherTyped.current) {
+      if (typed) void applyVoucherCodes([typed], false);
+      return;
+    }
+    const codes = autoVoucherCandidates({
+      urlCode: normalizeVoucherCode(new URLSearchParams(window.location.search).get("voucher")),
+      featured: featuredVoucher,
+      storedCode: readStoredVoucher(),
+      itemType: checkoutItemType,
+    });
+    if (codes.length > 0) void applyVoucherCodes(codes, true);
+    else setVoucherInput("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, status, tier, selectedBumpQr, voucherApplied]);
+  }, [step, checkoutItemType, isUpgrade, intlCountry, selectedBumpQr]);
 
   /** Bawa pengguna langsung ke panel paket & pembayaran dari langkah mana pun. */
   function jumpToActivation() {
@@ -673,8 +703,8 @@ export function StudioBuilderClient({
   async function handleStartCheckout() {
     setCheckoutBusy(true);
     try {
-      const isRenew = (status === "active" || status === "expired") && !isUpgrade;
-      const itemType = isRenew ? "renew_1y" : tier;
+      const isRenew = checkoutIsRenew;
+      const itemType = checkoutItemType;
 
       if (mode === "local") {
         const nowIso = new Date().toISOString();
@@ -712,6 +742,16 @@ export function StudioBuilderClient({
         return;
       }
 
+      // Kode sudah diketik tetapi belum menekan "Pakai": cek dulu supaya pembeli tidak membayar harga penuh.
+      let voucherCode = voucherApplied ? voucherInput.trim().toUpperCase() : null;
+      if (!voucherCode && voucherInput.trim() && !isUpgrade && !intlCountry) {
+        voucherCode = await handleApplyVoucher();
+        if (!voucherCode) {
+          setVoucherInput("");
+          return;
+        }
+      }
+
       const res = await fetch("/api/checkout/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -720,9 +760,7 @@ export function StudioBuilderClient({
           invitation_id: invitationId,
           payment_method: paymentMethod,
           add_qr_checkin: !isRenew && !isUpgrade && !intlCountry && selectedBumpQr,
-          voucher_code: voucherApplied
-            ? voucherInput.trim().toUpperCase()
-            : undefined,
+          voucher_code: voucherCode ?? undefined,
         }),
       });
 
@@ -1428,6 +1466,21 @@ export function StudioBuilderClient({
                           </span>
                         </label>
 
+                        <label className="flex items-start gap-2 text-xs text-vowli-ink cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={content.meta.rsvp_voice !== false}
+                            onChange={(e) =>
+                              setContent((prev) => ({ ...prev, meta: { ...prev.meta, rsvp_voice: e.target.checked } }))
+                            }
+                          />
+                          <span>
+                            <span className="font-semibold">{bt("Izinkan tamu mengirim voice note")}</span>
+                            <span className="block text-vowli-muted">{bt("Tamu bisa merekam sapaan suara maksimal 30 detik di formulir Ucapan. Hanya Anda yang bisa mendengarnya, di daftar RSVP.")}</span>
+                          </span>
+                        </label>
+
                         <div>
                           <label className="block text-xs font-semibold text-vowli-ink mb-1">
                             {bt("Bahasa undangan")}
@@ -1529,8 +1582,9 @@ export function StudioBuilderClient({
                                 bt("sampul utama"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
+                          <SlotPhotoPreview url={content.cover.photo_url} compact={false} />
                         </div>
 
                         <div>
@@ -1575,8 +1629,9 @@ export function StudioBuilderClient({
                                 "penutup",
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink hover:file:bg-vowli-line/70"
                           />
+                          <SlotPhotoPreview url={content.closing.photo_url} compact={false} />
                         </div>
 
                         <div className="sm:col-span-2">
@@ -1917,8 +1972,9 @@ export function StudioBuilderClient({
                                 bt("header ayat"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
+                          <SlotPhotoPreview url={content.quote.photo_url} compact={false} />
                           <div className="mt-2.5">
                             <div className="text-xs font-semibold text-vowli-ink mb-1">{bt("Bentuk foto")}</div>
                             <div role="group" aria-label={bt("Bentuk foto header ayat")} className="inline-flex bg-vowli-line/70 p-1 rounded-control gap-1">
@@ -2092,8 +2148,9 @@ export function StudioBuilderClient({
                                   bt("mempelai wanita"),
                                 )
                               }
-                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                              className="flex-1 text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
+                            <SlotPhotoPreview url={content.couple.bride.photo_url} compact={true} />
                             {content.couple.bride.photo_url && (
                               <button
                                 type="button"
@@ -2202,8 +2259,9 @@ export function StudioBuilderClient({
                                   bt("mempelai pria"),
                                 )
                               }
-                              className="flex-1 text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                              className="flex-1 text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                             />
+                            <SlotPhotoPreview url={content.couple.groom.photo_url} compact={true} />
                             {content.couple.groom.photo_url && (
                               <button
                                 type="button"
@@ -2526,8 +2584,9 @@ export function StudioBuilderClient({
                                 bt("cerita cinta"),
                               )
                             }
-                            className="block w-full text-xs text-vowli-muted file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
+                            className="block w-full text-xs text-transparent file:mr-2.5 file:py-2 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-vowli-line/70 file:text-vowli-ink"
                           />
+                          <SlotPhotoPreview url={content.love_story.photo_url} compact={false} />
                         </div>
 
                         <div>
@@ -3060,8 +3119,9 @@ export function StudioBuilderClient({
                               bt("QRIS pribadi"),
                             )
                           }
-                          className="block w-full text-xs text-vowli-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
+                          className="block w-full text-xs text-transparent file:mr-2 file:py-1.5 file:px-3 file:rounded-field file:border-0 file:text-xs file:font-semibold file:bg-white file:text-vowli-ink"
                         />
+                        <SlotPhotoPreview url={content.gifts.personal_qris.image_url} compact={false} />
                       </div>
                       )}
                     </div>
@@ -3295,6 +3355,8 @@ export function StudioBuilderClient({
 
                         {!intlCountry && !isUpgrade && (
                         <>
+                        {/* Tambahan QR hanya dijual bersama aktivasi pertama, bukan saat perpanjangan. */}
+                        {status === "draft" && (
                         <label className="flex items-center gap-2.5 p-2.5 rounded-control bg-vowli-gate border border-vowli-gate-line text-xs cursor-pointer">
                           <input
                             type="checkbox"
@@ -3312,6 +3374,7 @@ export function StudioBuilderClient({
                             {formatRupiah(prices.ORDER_BUMP_QR_IDR)})
                           </span>
                         </label>
+                        )}
 
                         <div
                           id="kode-voucher"
@@ -3332,6 +3395,9 @@ export function StudioBuilderClient({
                               autoCapitalize="characters"
                               spellCheck={false}
                               onChange={(e) => {
+                                voucherTyped.current = true;
+                                voucherRequestId.current += 1;
+                                setVoucherChecking(false);
                                 setVoucherInput(e.target.value.toUpperCase());
                                 setVoucherApplied(false);
                                 setVoucherDiscount(0);
@@ -3757,6 +3823,13 @@ export function StudioBuilderClient({
                                     <p className="text-xs text-vowli-muted mt-0.5">
                                       {r.message}
                                     </p>
+                                    {r.voice_url ? (
+                                      <div className="mt-1.5 flex items-center gap-2">
+                                        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                                        <audio src={r.voice_url} controls preload="none" className="h-8 max-w-[220px]" />
+                                        <span className="text-[11px] text-vowli-muted">{r.voice_seconds ?? ""}s</span>
+                                      </div>
+                                    ) : null}
                                     {r.dietary ? (
                                       <p className="text-xs text-vowli-gold-deep mt-0.5">
                                         {bt("Makanan")}: {r.dietary}
@@ -3836,7 +3909,8 @@ export function StudioBuilderClient({
                 </div>
 
                 <div className="rounded-[2.5rem] p-2.5 bg-slate-900 shadow-xl border-4 border-slate-800">
-                  <div className="relative rounded-[2rem] overflow-hidden h-[min(660px,calc(100dvh-170px))] lg:h-[660px] bg-white">
+                  {/* transform: efek tema yang fixed (salju, kelopak) tetap di dalam bingkai ponsel. */}
+                  <div className="relative rounded-[2rem] overflow-hidden h-[min(660px,calc(100dvh-170px))] lg:h-[660px] bg-white [transform:translateZ(0)]">
                     <div className="h-full overflow-y-auto no-scrollbar">
                       <GuestLangProvider lang={parseGuestLang(content.meta.lang)} country={content.meta.country}>
                       <SelectedThemeComponent
@@ -3876,7 +3950,7 @@ export function StudioBuilderClient({
               </button>
             </div>
 
-            <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white">
+            <div className="w-full max-w-[430px] rounded-modal overflow-hidden shadow-xl border border-vowli-line bg-white [clip-path:inset(0)]">
               <GuestLangProvider lang={parseGuestLang(content.meta.lang)} country={content.meta.country}>
               <SelectedThemeComponent
                 content={previewContent}
@@ -3992,6 +4066,28 @@ export function StudioBuilderClient({
 }
 
 /** Bantuan: ikon kecil di bilah atas (tidak melayang di atas formulir). Membuka WhatsApp admin. */
+/** Pratinjau foto yang sudah terpasang di sebuah slot, supaya pengguna tahu foto sudah masuk (tidak hanya tulisan "No file chosen"). */
+function SlotPhotoPreview({ url, compact = false }: { url: string | null | undefined; compact?: boolean }) {
+  if (!url) {
+    return compact ? null : (
+      <p className="mt-1.5 text-[11px] text-vowli-muted">{bt("Belum ada foto terpasang.")}</p>
+    );
+  }
+  return (
+    <div className={compact ? "shrink-0" : "mt-2 flex items-center gap-3"}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        className={`${compact ? "h-10 w-10" : "h-20 w-20"} rounded-control border border-vowli-line object-cover bg-white`}
+      />
+      {!compact && (
+        <span className="text-xs font-semibold text-emerald-700">✓ {bt("Foto sudah terpasang")}</span>
+      )}
+    </div>
+  );
+}
+
 function HelpMenu({ title, slug }: { title: string; slug: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

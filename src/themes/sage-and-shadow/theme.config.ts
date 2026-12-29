@@ -25,6 +25,7 @@ export const SAGE_AND_SHADOW_KIT: ThemeKit = {
   },
   // Lubang foto pada gambar bingkai (768×1376).
   photoFrameWindow: { aspect: 768 / 1376, left: 21.09, top: 24.42, width: 56.9, height: 50.65, radius: "0 22.4% 0 22.4% / 0 14.8% 0 13.8%" },
+  closingFrame: { src: "/themes/sage-and-shadow/photo-frame.webp", aspect: 768 / 1376, left: 21.09, top: 24.42, width: 56.9, height: 50.65, radius: "0 22.4% 0 22.4% / 0 14.8% 0 13.8%", zoom: 1.15, cropTop: 15, frameBottom: 81.5 },
   palette: {
     heading: "#3A403A",
     text: "#2F342F",

@@ -91,8 +91,11 @@ export async function POST(request: Request) {
   let voucherRow: VoucherRecordForPricing | null = null;
   let voucherNotFound = false;
   if (req.voucher_code) {
-    const limited = await guardVoucherAttempt(request, user.id);
-    if (limited) return limited;
+    // Promo pilihan owner tampil terbuka dan diisi otomatis, jadi bukan percobaan menebak kode.
+    if (req.voucher_code !== (await getPricingSettings()).featuredVoucherCode) {
+      const limited = await guardVoucherAttempt(request, user.id);
+      if (limited) return limited;
+    }
 
     const voucherDb = process.env.SUPABASE_SERVICE_ROLE_KEY
       ? createSupabaseAdminClient()
