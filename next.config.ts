@@ -30,6 +30,7 @@ function originOf(url: string | undefined): string | null {
  * Content-Security-Policy: hanya mengizinkan sumber yang memang dipakai Vowli.
  * - Supabase (auth & data), Cloudflare R2 (unggah langsung + media publik)
  * - YouTube (musik latar & video galeri), Meta Pixel (halaman pemasaran)
+ * - frame-src 'self': demo undangan (/tema/demo) di dalam halaman depan
  * 'unsafe-inline' pada script masih dibutuhkan oleh skrip inline Next.js; lapisan
  * ini tetap memblokir skrip dari domain lain, plugin, <base> palsu, dan form ke domain lain.
  */
@@ -77,7 +78,7 @@ function buildContentSecurityPolicy(): string {
       isDev && "ws:",
       isDev && "http://localhost:*",
     ),
-    "frame-src": "https://www.youtube.com https://www.youtube-nocookie.com",
+    "frame-src": "'self' https://www.youtube.com https://www.youtube-nocookie.com",
     "worker-src": "'self' blob:",
     "object-src": "'none'",
     "base-uri": "'self'",

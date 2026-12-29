@@ -19,10 +19,12 @@ export function VowliMark({
   title?: string;
   className?: string;
 }) {
+  // Ukuran kecil (header, footer) memakai berkas ringan 6 KB, bukan PNG 512 px.
+  const file = `/brand/vowli-mark${tone === "dark" ? "-light" : ""}${size <= 56 ? "-112.webp" : ".png"}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={tone === "dark" ? "/brand/vowli-mark-light.png" : "/brand/vowli-mark.png"}
+      src={file}
       width={size}
       height={size}
       alt={title ?? ""}

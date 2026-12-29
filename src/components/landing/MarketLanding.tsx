@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VowliLogo, VowliMark } from "@/components/brand/VowliLogo";
 import { EnvelopeShowcaseStage } from "@/components/landing/EnvelopeShowcaseStage";
-import { LIGHT_THEME_IDS, THEME_CARD_META } from "@/components/landing/InteractiveLandingClient";
+import { LIGHT_THEME_IDS, THEME_CARD_META } from "@/components/landing/themeCardMeta";
 import { TIER_LABEL } from "@/lib/tiers";
 import { THEME_LIST } from "@/themes/registry";
 import type { GuestLang } from "@/lib/i18n/guest";
@@ -694,7 +694,7 @@ export function MarketLanding({ market, whatsapp }: { market: Market; whatsapp: 
         </div>
         <div className="border-t border-white/10">
           <p className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/60 flex flex-wrap gap-x-4 gap-y-1">
-            <span>© 2026 Vowli · vowli.art · v2026-12-25-a</span>
+            <span>© 2026 Vowli · vowli.art · v2026-12-29-a</span>
             <a href="/syarat-ketentuan?lang=en" className="underline">Terms &amp; Conditions</a>
             <a href="/kebijakan-privasi?lang=en" className="underline">Privacy Policy</a>
             <a href="/kebijakan-pengembalian?lang=en" className="underline">Refund Policy</a>

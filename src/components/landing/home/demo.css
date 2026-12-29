@@ -1,0 +1,3 @@
+/* ---------- Bingkai demo (/tema/demo) ---------- */
+html:has(.vowli-demo) { scrollbar-width: none; }
+html:has(.vowli-demo)::-webkit-scrollbar { display: none; }
