@@ -1,19 +1,18 @@
 "use client";
 
-import "@fontsource/yeseva-one/latin-400.css";
 import "@/components/landing/home/home.css";
-import { CalendarDays, ImagePlus, Menu, Pencil, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AskWhatsappButton } from "@/components/landing/AskWhatsappButton";
-import { isIsoDate, type DemoSection } from "@/components/landing/home/demoProtocol";
+import { isIsoDate } from "@/components/landing/home/demoProtocol";
+import { displayFont } from "@/components/landing/home/displayFont";
 import { GuestMessages } from "@/components/landing/home/GuestMessages";
-import type { LandingLook, LandingTheme, LandingThemeGroup } from "@/components/landing/home/landingThemes";
+import { Journey, type JourneyHandle, type Scene, type StoryStep } from "@/components/landing/home/Journey";
+import type { LandingTheme, LandingThemeGroup } from "@/components/landing/home/landingThemes";
 import { Pricing, type Audience } from "@/components/landing/home/Pricing";
 import { shrinkPhoto } from "@/components/landing/home/shrinkPhoto";
-import { Stage, type StageHandle } from "@/components/landing/home/Stage";
-import { ThemeRail } from "@/components/landing/home/ThemeRail";
-import { ThemeWall } from "@/components/landing/home/ThemeWall";
+import { ThemeIndex } from "@/components/landing/home/ThemeIndex";
 import { RegionSuggest } from "@/components/landing/RegionSuggest";
 import { SocialProofToast } from "@/components/landing/SocialProofToast";
 import { VowliLogo } from "@/components/brand/VowliLogo";
@@ -26,8 +25,8 @@ import { sanitizeSlug } from "@/lib/validators";
 import type { InvitationTier } from "@/types/invitation";
 
 /**
- * Halaman depan Vowli. Satu undangan sungguhan berjalan di dalam bingkai HP dan ikut
- * menemani pengunjung menggulir halaman; seluruh halaman memakai warna tema yang dipilih.
+ * Halaman depan Vowli. Sampul semua tema terbuka seperti kipas; saat halaman digulir kipas
+ * terlipat dan tersisa satu undangan sungguhan yang menemani penjelasan tiap bagiannya.
  */
 
 const SAMPLE_BRIDE = "Citra";
@@ -39,12 +38,6 @@ const NAV_LINKS: ReadonlyArray<{ href: string; label: string; wo?: boolean }> = 
   { href: "#sebar", label: "Sebar ke tamu" },
   { href: "#harga", label: "Harga" },
   { href: "#harga", label: "Untuk WO", wo: true },
-];
-
-const STEPS: ReadonlyArray<{ title: string; body: string }> = [
-  { title: "Isi data dari HP", body: "Daftar dengan email, lalu isi nama, tanggal, lokasi, dan foto. Tema bisa diganti kapan saja." },
-  { title: "Kirim pratinjau ke keluarga", body: "Setiap ketikan langsung terlihat. Minta pendapat dulu, ubah sepuasnya, belum ada biaya." },
-  { title: "Bayar dengan QRIS, lalu sebar", body: "Undangan aktif setelah pembayaran terkonfirmasi. Pesan WhatsApp untuk tiap tamu sudah tersusun." },
 ];
 
 const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
@@ -80,21 +73,13 @@ const FAQS: ReadonlyArray<{ q: string; a: (p: PriceTable) => string }> = [
   },
 ];
 
-function lookVars(look: LandingLook): CSSProperties {
-  return Object.fromEntries(
-    Object.entries(look).map(([key, value]) => [`--w-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, value]),
-  ) as CSSProperties;
-}
-
-/** Kolom nama di dalam judul: lebarnya mengikuti huruf yang diketik. */
+/** Kolom nama: lebarnya mengikuti huruf yang diketik. */
 function NameField({
-  id,
   label,
   value,
   sample,
   onChange,
 }: {
-  id: string;
   label: string;
   value: string;
   sample: string;
@@ -104,7 +89,6 @@ function NameField({
     <span className="vh-name">
       <span aria-hidden="true">{value || sample}</span>
       <input
-        id={id}
         type="text"
         value={value}
         placeholder={sample}
@@ -120,28 +104,6 @@ function NameField({
         onChange={(e) => onChange(e.target.value)}
       />
     </span>
-  );
-}
-
-function TourStep({
-  section,
-  title,
-  children,
-  onSee,
-}: {
-  section: DemoSection;
-  title: string;
-  children: ReactNode;
-  onSee: (section: DemoSection) => void;
-}) {
-  return (
-    <section className="vh-step" data-tour={section}>
-      <h2 className="vh-h2">{title}</h2>
-      {children}
-      <button type="button" className="vh-see" onClick={() => onSee(section)}>
-        Buka bagian ini satu layar penuh
-      </button>
-    </section>
   );
 }
 
@@ -174,8 +136,11 @@ export function InteractiveLandingClient({
   const [audience, setAudience] = useState<Audience>("b2c");
   const [promoActive, setPromoActive] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const stage = useRef<StageHandle>(null);
-  const storyRef = useRef<HTMLDivElement>(null);
+  const [journeyScene, setScene] = useState<Scene>("hero");
+  const [atEnd, setAtEnd] = useState(false);
+  const scene: Scene = atEnd ? "story" : journeyScene;
+  const endRef = useRef<HTMLElement>(null);
+  const stage = useRef<JourneyHandle>(null);
 
   const [adVoucher, setAdVoucher] = useState<string | null>(null);
   useEffect(() => {
@@ -185,10 +150,20 @@ export function InteractiveLandingClient({
     setAdVoucher(normalizeVoucherCode(p.get("voucher") ?? p.get("promo")));
   }, []);
 
+  // Kepala halaman ikut gelap saat melewati bagian penutup.
+  useEffect(() => {
+    const end = endRef.current;
+    if (!end) return;
+    const io = new IntersectionObserver(([e]) => setAtEnd(Boolean(e && (e.isIntersecting || e.boundingClientRect.top < 0))), {
+      rootMargin: "-40px 0px -100% 0px",
+    });
+    io.observe(end);
+    return () => io.disconnect();
+  }, []);
+
   const theme = themes.find((t) => t.id === themeId) ?? themes[0]!;
   const bride = brideName.trim() || SAMPLE_BRIDE;
   const groom = groomName.trim() || SAMPLE_GROOM;
-  const couple = `${bride} & ${groom}`;
   const slug = useMemo(() => sanitizeSlug(`${bride}-${groom}`) || "citra-dimas", [bride, groom]);
 
   // Satu pintu masuk: daftar (bila perlu) lalu langsung ke editor undangan sendiri.
@@ -249,72 +224,117 @@ export function InteractiveLandingClient({
         if (old) URL.revokeObjectURL(old.url);
         return { url, name: file.name };
       });
-      stage.current?.go("hero");
+      stage.current?.go("galeri");
     } catch {
       setPhotoError("Foto ini tidak bisa dibuka. Coba pakai file JPG atau PNG.");
     }
   }
 
-  // Saat halaman digulir, undangan di HP berpindah ke bagian yang sedang dijelaskan.
-  useEffect(() => {
-    const steps = Array.from(storyRef.current?.querySelectorAll<HTMLElement>("[data-tour]") ?? []);
-    const passed = new Set<Element>();
-    let active: HTMLElement | undefined;
-    // Satu langkah dianggap aktif begitu tepi atasnya melewati garis pemicu: tengah layar di
-    // desktop, area teks di bawah HP pada layar kecil. Sebelum langkah pertama: sampul.
-    const line = window.matchMedia("(min-width: 900px)").matches ? "-50%" : "-22%";
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) passed.add(e.target);
-          else passed.delete(e.target);
-        }
-        const next = steps.filter((s) => passed.has(s)).pop();
-        if (next === active) return;
-        active = next;
-        for (const s of steps) s.dataset.current = String(s === next);
-        stage.current?.go((next?.dataset.tour as DemoSection | undefined) ?? "cover");
-      },
-      { rootMargin: `100000px 0px ${line} 0px` },
-    );
-    for (const s of steps) io.observe(s);
-    return () => io.disconnect();
-  }, []);
+  const steps: ReadonlyArray<StoryStep> = [
+    {
+      section: "cover",
+      label: "Sampul",
+      title: "Tamu disambut dengan namanya",
+      body: "Nama di sampul berganti untuk setiap tamu. Begitu dibuka, lagu pilihan kalian ikut berputar.",
+      action: (
+        <label className="vh-ask">
+          <span>Nama tamu</span>
+          <input type="text" className="vh-field" value={guest} maxLength={40} autoComplete="off" enterKeyHint="done" onChange={(e) => setGuest(e.target.value)} />
+        </label>
+      ),
+    },
+    {
+      section: "acara",
+      label: "Acara",
+      title: "Jam, tempat, dan peta di satu layar",
+      body: "Satu ketukan membuka Google Maps atau menyimpan tanggalnya ke kalender tamu.",
+      action: (
+        <label className="vh-btn vh-btn-ghost vh-date">
+          <span>Ganti tanggal {formatIndonesianDateLong(date).replace(/^\S+ /, "")}</span>
+          <input
+            type="date"
+            aria-label="Tanggal acara"
+            value={date}
+            onClick={(e) => {
+              try {
+                e.currentTarget.showPicker();
+              } catch {
+                // Peramban lama: kolom tanggal tetap bisa diketik.
+              }
+            }}
+            onChange={(e) => isIsoDate(e.target.value) && setDate(e.target.value)}
+          />
+        </label>
+      ),
+    },
+    {
+      section: "galeri",
+      label: "Galeri",
+      title: "Foto kalian tampil utuh",
+      body: "Sampai 15 foto, tegak atau mendatar, tanpa kepala yang terpotong. Tamu bisa memperbesarnya.",
+      action: (
+        <div>
+          <label className="vh-btn vh-btn-ghost">
+            {photo ? "Ganti foto" : "Pasang foto kalian"}
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+          </label>
+          <small role={photoError ? "alert" : undefined}>{photoError ?? "Foto hanya tampil di layar ini, tidak diunggah."}</small>
+        </div>
+      ),
+    },
+    {
+      section: "gift",
+      label: "Kado",
+      title: "Kado tanpa bertanya nomor rekening",
+      body: "Rekening, QRIS pribadi, dan alamat kado sudah ada di undangan. Tamu menyalinnya dengan sekali sentuh.",
+      action: (
+        <button type="button" className="vh-btn vh-btn-ghost" onClick={() => stage.current?.expand("gift")}>
+          Coba salin nomornya
+        </button>
+      ),
+    },
+    {
+      section: "rsvp",
+      label: "RSVP",
+      title: "Tahu siapa yang datang sebelum hari H",
+      body: "Jumlah hadir dan ucapan terkumpul di dashboard kalian. Tersedia di paket Pro dan Gold.",
+      action: (
+        <button type="button" className="vh-btn vh-btn-ghost" onClick={() => stage.current?.expand("rsvp")}>
+          Coba kirim ucapan
+        </button>
+      ),
+    },
+  ];
 
-  const seeSection = (section: DemoSection) => stage.current?.expand(section);
   const goldCount = themes.filter((t) => t.tier === "gold").length;
   const liteCount = themes.filter((t) => t.tier === "lite").length;
-  // Ruang untuk ikon pensil di baris pertama, dan "& ," di baris kedua.
-  const longest = Math.max(bride.length + 2, groom.length + 3);
 
   return (
-    <div className="vh vowli-ui" style={lookVars(theme.look)} data-dark={theme.dark}>
+    <div className={`vh vowli-ui ${displayFont.variable}`} data-scene={scene}>
       <SocialProofToast lang="id" />
       <RegionSuggest />
 
-      <header className="vh-header" inert={expanded}>
-        <div className="vh-header-in">
-          <Link href="/" aria-label="Vowli, beranda">
-            <VowliLogo markSize={36} tone={theme.dark ? "dark" : "light"} />
+      <header className="vh-header" data-open={menuOpen} inert={expanded}>
+        <Link href="/" aria-label="Vowli, beranda">
+          <VowliLogo markSize={34} tone={scene === "story" && !menuOpen ? "dark" : "light"} />
+        </Link>
+        <nav aria-label="Menu utama" className="vh-nav">
+          {NAV_LINKS.map((n) => (
+            <a key={n.label} href={n.href} onClick={() => setAudience(n.wo ? "wo" : "b2c")}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className="vh-header-end">
+          <Link href="/login" className="vh-login">
+            Masuk
           </Link>
-          <nav aria-label="Menu utama" className="vh-nav">
-            {NAV_LINKS.map((n) => (
-              <a key={n.label} href={n.href} onClick={() => setAudience(n.wo ? "wo" : "b2c")}>
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="vh-header-end">
-            <Link href="/login" className="vh-login">
-              Masuk
-            </Link>
-            <Link href={startHref()} className="vh-btn vh-btn-main vh-btn-small">
-              Buat undangan
-            </Link>
-            <button type="button" className="vh-icon vh-burger" aria-label={menuOpen ? "Tutup menu" : "Buka menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            </button>
-          </div>
+          <Link href={startHref()} className="vh-btn vh-btn-main vh-btn-small">
+            Buat undangan
+          </Link>
+          <button type="button" className="vh-icon vh-burger" aria-label={menuOpen ? "Tutup menu" : "Buka menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
         </div>
         {menuOpen && (
           <nav aria-label="Menu seluler" className="vh-menu">
@@ -335,106 +355,41 @@ export function InteractiveLandingClient({
       </header>
 
       <main>
-        <div ref={storyRef} className="vh-story">
-          <div className="vh-intro" inert={expanded}>
-            <h1 className="vh-h1" style={{ "--len": longest } as CSSProperties}>
-              <span className="sr-only">Buat undangan pernikahan digital untuk </span>
-              <span className="vh-h1-names">
-                <span className="vh-h1-first">
-                  <NameField id="vh-bride" label="Nama panggilan mempelai wanita" value={brideName} sample={SAMPLE_BRIDE} onChange={setBrideName} />
-                  <label htmlFor="vh-bride" className="vh-pencil" title="Ganti nama">
-                    <Pencil aria-hidden="true" />
-                  </label>
-                </span>
-                <span className="vh-h1-second">
-                  &amp; <NameField id="vh-groom" label="Nama panggilan mempelai pria" value={groomName} sample={SAMPLE_GROOM} onChange={setGroomName} />,
-                </span>
-              </span>
-              <span className="vh-h1-rest">undangan kalian sudah jadi.</span>
-            </h1>
+        <Journey
+          ref={stage}
+          themes={themes}
+          theme={theme}
+          demo={{ themeId: theme.id, bride, groom, date, guest, photoUrl: photo?.url ?? null }}
+          steps={steps}
+          packageLine={packageLine}
+          startHref={startHref()}
+          onPick={setThemeId}
+          onStep={step}
+          onScene={setScene}
+          onExpandedChange={setExpanded}
+        >
+          <h1>
+            <span>Undangan seindah</span> <span>hari kalian.</span>
+          </h1>
+          <p>Undangan pernikahan digital. Tulis nama kalian, geser sampulnya, lalu buka di sini.</p>
+          <div className="vh-names" style={{ "--len": bride.length + groom.length + 3 } as CSSProperties}>
+            <span>
+              <NameField label="Nama panggilan mempelai wanita" value={brideName} sample={SAMPLE_BRIDE} onChange={setBrideName} />
+              <span className="vh-amp">&amp;</span>
+              <NameField label="Nama panggilan mempelai pria" value={groomName} sample={SAMPLE_GROOM} onChange={setGroomName} />
+            </span>
+            <Link href={startHref()} className="vh-btn vh-btn-main">
+              Buat undangan gratis
+            </Link>
           </div>
-
-          <Stage
-            ref={stage}
-            theme={theme}
-            demo={{ themeId: theme.id, bride, groom, date, guest, photoUrl: photo?.url ?? null }}
-            packageLine={packageLine}
-            startHref={startHref()}
-            onStep={step}
-            onExpandedChange={setExpanded}
-          />
-          <ThemeRail themes={themes} activeId={theme.id} onPick={setThemeId} />
-
-          <div className="vh-try" inert={expanded}>
-            <p className="vh-lead">
-              Ketik nama kalian di judul, pilih tema, lalu buka undangannya di layar ini. Menyusunnya gratis, bayar saat siap disebar.
-            </p>
-            <div className="vh-try-row">
-              <label className="vh-pick">
-                <ImagePlus aria-hidden="true" />
-                <span>{photo ? "Ganti foto" : "Pasang foto kalian"}</span>
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
-              </label>
-              <label className="vh-pick">
-                <CalendarDays aria-hidden="true" />
-                <span>{formatIndonesianDateLong(date).replace(/^\S+ /, "")}</span>
-                <input
-                  type="date"
-                  aria-label="Tanggal acara"
-                  value={date}
-                  onClick={(e) => {
-                    try {
-                      e.currentTarget.showPicker();
-                    } catch {
-                      // Peramban lama: kolom tanggal tetap bisa diketik.
-                    }
-                  }}
-                  onChange={(e) => isIsoDate(e.target.value) && setDate(e.target.value)}
-                />
-              </label>
-            </div>
-            <p className="vh-note" role={photoError ? "alert" : undefined}>
-              {photoError ?? (photo ? "Foto kalian terpasang. Foto hanya tampil di layar ini dan tidak diunggah." : "Foto hanya tampil di layar ini dan tidak diunggah.")}
-            </p>
-            <div className="vh-cta">
-              <Link href={startHref()} className="vh-btn vh-btn-main">
-                Buat undangan gratis
-              </Link>
-              <p>
-                <strong>{theme.name}</strong> {packageLine}
-              </p>
-            </div>
-          </div>
-
-          <div className="vh-tour" inert={expanded}>
-            <TourStep section="cover" title="Tamu disambut dengan namanya" onSee={seeSection}>
-              <p className="vh-lead">Nama di sampul berganti untuk setiap tamu. Begitu sampul dibuka, lagu pilihan kalian ikut berputar.</p>
-              <label className="vh-label" htmlFor="vh-guest">
-                Tulis nama satu tamu
-              </label>
-              <input id="vh-guest" className="vh-input" value={guest} maxLength={40} autoComplete="off" onChange={(e) => setGuest(e.target.value)} />
-            </TourStep>
-            <TourStep section="acara" title="Jam, tempat, dan peta di satu layar" onSee={seeSection}>
-              <p className="vh-lead">Akad dan resepsi tampil terpisah. Satu ketukan membuka Google Maps atau menyimpan tanggalnya ke kalender tamu.</p>
-            </TourStep>
-            <TourStep section="galeri" title="Foto prewedding tampil utuh" onSee={seeSection}>
-              <p className="vh-lead">Pasang sampai 15 foto, tegak atau mendatar. Tidak ada kepala yang terpotong, dan tamu bisa memperbesar fotonya.</p>
-            </TourStep>
-            <TourStep section="gift" title="Kado tanpa bertanya nomor rekening" onSee={seeSection}>
-              <p className="vh-lead">Nomor rekening, QRIS pribadi, dan alamat kado ada di undangan. Tamu menyalinnya dengan sekali sentuh.</p>
-            </TourStep>
-            <TourStep section="rsvp" title="Tahu siapa yang datang sebelum hari H" onSee={seeSection}>
-              <p className="vh-lead">
-                Jumlah hadir dan ucapan terkumpul di dashboard kalian, bisa diunduh sebagai CSV. Coba kirim satu ucapan di demo. Tersedia di paket Pro dan Gold.
-              </p>
-            </TourStep>
-          </div>
-        </div>
+        </Journey>
 
         <div inert={expanded}>
+          <ThemeIndex themes={themes} bride={bride} groom={groom} priceOf={priceOf} onOpen={openTheme} />
           <GuestMessages
             theme={theme}
-            couple={couple}
+            bride={bride}
+            groom={groom}
             slug={slug}
             date={date}
             onOpenFor={(name) => {
@@ -442,21 +397,6 @@ export function InteractiveLandingClient({
               stage.current?.expand("cover");
             }}
           />
-          <ThemeWall themes={themes} activeId={theme.id} couple={couple} priceOf={priceOf} onOpen={openTheme} />
-
-          <section className="vh-section vh-how">
-            <h2 className="vh-h2">Dari kosong sampai tersebar</h2>
-            <ol>
-              {STEPS.map((s, i) => (
-                <li key={s.title}>
-                  <span aria-hidden="true">{i + 1}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
           <Pricing
             prices={prices}
             featuredPromo={featuredPromo}
@@ -474,7 +414,7 @@ export function InteractiveLandingClient({
             <h2 className="vh-h2">Yang sering ditanyakan</h2>
             <div>
               {FAQS.map((f) => (
-                <details key={f.q}>
+                <details key={f.q} name="faq">
                   <summary>{f.q}</summary>
                   <p>{f.a(prices)}</p>
                 </details>
@@ -482,30 +422,22 @@ export function InteractiveLandingClient({
             </div>
           </section>
 
-          <section className="vh-end">
-            <div className="vh-section">
-              <h2>
-                <span>
-                  {bride} &amp; {groom},
-                </span>{" "}
-                kabari semua orang.
-              </h2>
-              <p>Undangan ini tinggal dilengkapi. Gratis sampai kalian siap menyebarnya.</p>
-              <div>
-                <Link href={startHref()} className="vh-btn vh-btn-pop">
-                  Buat undangan gratis
-                </Link>
-                <button type="button" className="vh-btn vh-btn-line" onClick={() => stage.current?.expand("cover")}>
-                  Buka demonya sekali lagi
-                </button>
-              </div>
-            </div>
+          <section ref={endRef} className="vh-end">
+            <h2>
+              <span>
+                {bride} &amp; {groom},
+              </span>{" "}
+              kabari semua orang.
+            </h2>
+            <Link href={startHref()} className="vh-btn vh-btn-pale">
+              Buat undangan gratis
+            </Link>
           </section>
         </div>
       </main>
 
       <footer className="vh-footer" inert={expanded}>
-        <div className="vh-section">
+        <div className="vh-footer-in">
           <div className="vh-footer-grid">
             <div>
               <VowliLogo tone="dark" markSize={36} />

@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { LandingTheme } from "@/components/landing/home/landingThemes";
@@ -48,27 +47,27 @@ function Plan({
 }) {
   return (
     <div className="vh-plan" data-main={main}>
-      <div className="vh-plan-top">
-        <h3>{name}</h3>
-        {mark && <span className="vh-plan-mark">{mark}</span>}
-      </div>
+      <h3>{name}</h3>
       <p className="vh-plan-price">
+        {strike && (
+          <s>
+            <span className="sr-only">Harga biasa </span>
+            {strike}
+          </s>
+        )}
         <span>{price}</span>
-        {strike && <s>{strike}</s>}
       </p>
       <p className="vh-plan-note">{note}</p>
       {extras}
       <ul>
         {items.map((it) => (
-          <li key={it}>
-            <Check aria-hidden="true" strokeWidth={2.5} />
-            {it}
-          </li>
+          <li key={it}>{it}</li>
         ))}
       </ul>
-      <Link href={href} className={`vh-btn ${main ? "vh-btn-pop" : "vh-btn-line"}`}>
+      <Link href={href} className={`vh-btn ${main ? "vh-btn-main" : "vh-btn-line"}`}>
         {cta}
       </Link>
+      {mark && <p className="vh-plan-mark">{mark}</p>}
     </div>
   );
 }
@@ -89,16 +88,16 @@ export function Pricing({
   const [brand, setBrand] = useState("");
   const discount = featuredPromo && promoActive ? featuredPromo.discountIdr : 0;
   const proTotal = prices.PRO_IDR - discount + (qr ? prices.ORDER_BUMP_QR_IDR : 0);
-  const mark = (tier: InvitationTier) => (theme.tier === tier ? `Termasuk ${theme.name}` : undefined);
+  const mark = (tier: InvitationTier) => (theme.tier === tier ? `Tema ${theme.name} termasuk di paket ini` : undefined);
 
   return (
-    <section id="harga" className="vh-section">
+    <section id="harga" className="vh-section vh-price">
       <div className="vh-price-head">
         <div>
-          <h2 className="vh-h2">Sekali bayar, aktif 365 hari</h2>
-          <p className="vh-lead">Menyusun undangan gratis. Kalian membayar saat undangan siap disebar.</p>
+          <h2 className="vh-h2">Sekali bayar, aktif setahun penuh</h2>
+          <p className="vh-lead">Menyusun undangan gratis. Kalian membayar lewat QRIS saat undangan siap disebar.</p>
         </div>
-        <div role="group" aria-label="Jenis pengguna" className="vh-chips">
+        <div role="group" aria-label="Jenis pengguna" className="vh-tabs">
           <button type="button" aria-pressed={audience === "b2c"} onClick={() => onAudienceChange("b2c")}>
             Calon pengantin
           </button>
@@ -199,10 +198,10 @@ export function Pricing({
             href="/reseller"
           />
           <div className="vh-brand">
-            <label className="vh-label" htmlFor="vh-brand">
+            <label htmlFor="vh-brand">
               Tulis nama WO Anda
             </label>
-            <input id="vh-brand" className="vh-input" value={brand} maxLength={40} placeholder="Contoh: Kirana Wedding" onChange={(e) => setBrand(e.target.value)} />
+            <input id="vh-brand" className="vh-field" value={brand} maxLength={40} placeholder="Contoh: Kirana Wedding" onChange={(e) => setBrand(e.target.value)} />
             <p className="vh-note">Begini penutup undangan klien Anda:</p>
             <div className="vh-brand-foot">
               Diselenggarakan bersama <strong>{brand.trim() || "Nama WO Anda"}</strong>

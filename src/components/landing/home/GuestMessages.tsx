@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { Cover } from "@/components/landing/home/Fan";
 import type { LandingTheme } from "@/components/landing/home/landingThemes";
 import { WA_PRESET_LABELS, WA_PRESETS } from "@/lib/constants";
 import { buildWhatsAppBroadcastMessage } from "@/lib/format";
@@ -30,17 +31,20 @@ function chatText(message: string): ReactNode[] {
 /** Coba daftar tamu: tiap baris nama menjadi satu pesan WhatsApp dengan tautannya sendiri. */
 export function GuestMessages({
   theme,
-  couple,
+  bride,
+  groom,
   slug,
   date,
   onOpenFor,
 }: {
   theme: LandingTheme;
-  couple: string;
+  bride: string;
+  groom: string;
   slug: string;
   date: string;
   onOpenFor: (guest: string) => void;
 }) {
+  const couple = `${bride} & ${groom}`;
   const [text, setText] = useState(SAMPLE);
   const [style, setStyle] = useState<WaPresetId>("formal");
   const [index, setIndex] = useState(0);
@@ -60,61 +64,56 @@ export function GuestMessages({
   });
 
   return (
-    <section id="sebar" className="vh-send">
-      <div className="vh-section vh-send-grid">
-        <div>
-          <h2 className="vh-h2">Tiap tamu menerima undangan dengan namanya sendiri</h2>
-          <p className="vh-lead">
-            Tulis nama tamu, satu baris satu nama. Vowli menyusun pesan WhatsApp untuk masing-masing, tinggal kirim.
-          </p>
-          <label className="vh-label" htmlFor="vh-guests">
-            Coba tulis nama tamu kalian
-          </label>
-          <textarea
-            id="vh-guests"
-            className="vh-input"
-            rows={4}
-            value={text}
-            maxLength={4000}
-            onChange={(e) => {
-              setText(e.target.value);
-              setIndex(0);
-            }}
-          />
-          <p className="vh-note" aria-live="polite">
-            {guests.length > 0 ? `${guests.length} pesan siap dikirim.` : "Tulis minimal satu nama untuk melihat pesannya."}
-          </p>
-          <div role="group" aria-label="Gaya bahasa pesan" className="vh-chips vh-chips-deep">
-            {STYLES.map((s) => (
-              <button key={s} type="button" aria-pressed={style === s} onClick={() => setStyle(s)}>
-                {WA_PRESET_LABELS[s]}
-              </button>
-            ))}
-          </div>
-        </div>
+    <section id="sebar" className="vh-section vh-send">
+      <div>
+        <h2 className="vh-h2">Tiap tamu menerima pesan dengan namanya sendiri</h2>
+        <label className="vh-lead" htmlFor="vh-guests">
+          Tulis nama tamu, satu baris satu nama. Pesan WhatsApp untuk masing-masing langsung tersusun.
+        </label>
+        <textarea
+          id="vh-guests"
+          className="vh-guests"
+          rows={4}
+          value={text}
+          maxLength={4000}
+          spellCheck={false}
+          onChange={(e) => {
+            setText(e.target.value);
+            setIndex(0);
+          }}
+        />
+        <p className="vh-note" aria-live="polite">
+          {guests.length > 0 ? `${guests.length} pesan siap dikirim` : "Tulis minimal satu nama untuk melihat pesannya"}
+        </p>
+      </div>
 
-        <div className="vh-chat">
-          <div className="vh-chat-people" role="group" aria-label="Pilih penerima">
-            {(guests.length > 0 ? guests : [current]).slice(0, 12).map((g, i) => (
-              <button key={`${g}-${i}`} type="button" aria-pressed={g === current} onClick={() => setIndex(i)}>
+      <div className="vh-letter">
+        <div className="vh-tabs" role="group" aria-label="Gaya bahasa pesan">
+          {STYLES.map((s) => (
+            <button key={s} type="button" aria-pressed={style === s} onClick={() => setStyle(s)}>
+              {WA_PRESET_LABELS[s]}
+            </button>
+          ))}
+        </div>
+        <div className="vh-bubble" key={`${current}-${style}`}>
+          <button type="button" className="vh-bubble-card" onClick={() => onOpenFor(current)}>
+            <Cover theme={theme} bride={bride} groom={groom} sizes="90px" />
+            <span>
+              <strong>Undangan pernikahan {couple}</strong>
+              <span>Buka sebagai {current}</span>
+            </span>
+          </button>
+          <p>{chatText(message)}</p>
+        </div>
+        {guests.length > 1 && (
+          <div className="vh-people" role="group" aria-label="Lihat pesan untuk tamu lain">
+            {guests.slice(0, 6).map((g, i) => (
+              <button key={`${g}-${i}`} type="button" aria-pressed={i === Math.min(index, guests.length - 1)} onClick={() => setIndex(i)}>
                 {g}
               </button>
             ))}
           </div>
-          <div className="vh-chat-body">
-            <div className="vh-bubble" key={`${current}-${style}`}>
-              <button type="button" className="vh-bubble-card" onClick={() => onOpenFor(current)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/katalog/mini/${theme.id}-240.webp`} alt="" width={240} height={427} loading="lazy" />
-                <span>
-                  <strong>Undangan Pernikahan {couple}</strong>
-                  <span>Buka sebagai {current}</span>
-                </span>
-              </button>
-              <p>{chatText(message)}</p>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

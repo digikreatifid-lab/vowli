@@ -10,32 +10,47 @@ import { THEME_LIST, THEME_REGISTRY } from "@/themes/registry";
 
 const root = join(__dirname, "..");
 
-describe("Halaman depan: warna mengikuti tema", () => {
-  it("memuat semua tema dan tema pembuka tersedia", () => {
+const css = readFileSync(join(root, "src/components/landing/home/home.css"), "utf8");
+
+/** Nilai satu token warna dari blok .vh di home.css. */
+function token(name: string): string {
+  const found = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(css)?.[1];
+  if (!found) throw new Error(`Token --${name} tidak ditemukan di home.css`);
+  return found;
+}
+
+describe("Halaman depan: kipas sampul", () => {
+  it("memuat semua tema sekali dan dibuka dengan tema pembuka", () => {
     expect(LANDING_THEMES.map((t) => t.id).sort()).toEqual(THEME_LIST.map((t) => t.id).sort());
-    expect(LANDING_THEMES.some((t) => t.id === OPENING_THEME_ID)).toBe(true);
+    expect(LANDING_THEMES[0]?.id).toBe(OPENING_THEME_ID);
   });
 
-  it.each(LANDING_THEMES.map((t) => [t.id, t.look] as const))("%s terbaca jelas (WCAG AA)", (_id, look) => {
-    for (const bg of [look.base, look.surface]) {
-      expect(contrast(look.ink, bg)).toBeGreaterThanOrEqual(7);
-      expect(contrast(look.head, bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(look.muted, bg)).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrast(look.onDeep, look.deep)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(look.pop, look.deep)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(look.onBtn, look.btn)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("setiap tema punya sampul kecil yang ringan dan gambar panggung", () => {
+  it("setiap tema punya sampul kecil yang ringan dan letak nama yang wajar", () => {
     for (const t of LANDING_THEMES) {
       for (const [size, max] of [[240, 40_000], [480, 130_000]] as const) {
         const file = join(root, `public/katalog/mini/${t.id}-${size}.webp`);
         expect(existsSync(file), file).toBe(true);
         expect(statSync(file).size, file).toBeLessThan(max);
       }
-      expect(existsSync(join(root, "public", t.art)), t.art).toBe(true);
+      expect(t.coverInk, t.id).toMatch(/^#[0-9A-Fa-f]{6}/);
+      expect(t.coverTop, t.id).toBeGreaterThan(10);
+      expect(t.coverTop, t.id).toBeLessThan(70);
     }
+  });
+
+  it("pasangan warna halaman terbaca jelas (WCAG AA)", () => {
+    const pairs = [
+      ["leaf", "stone"],
+      ["leaf", "paper"],
+      ["leaf", "moss"],
+      ["leaf", "janur"],
+      ["soft", "stone"],
+      ["soft", "paper"],
+      ["paper", "leaf"],
+      ["mist", "leaf"],
+      ["janur", "leaf"],
+    ] as const;
+    for (const [fg, bg] of pairs) expect(contrast(token(fg), token(bg)), `${fg} di atas ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -49,9 +64,9 @@ describe("Katalog tema terpisah dari komponennya", () => {
   it("halaman depan tidak ikut memuat kode tema di browser", () => {
     const files = [
       "InteractiveLandingClient.tsx",
-      "home/Stage.tsx",
-      "home/ThemeWall.tsx",
-      "home/ThemeRail.tsx",
+      "home/Journey.tsx",
+      "home/Fan.tsx",
+      "home/ThemeIndex.tsx",
       "home/GuestMessages.tsx",
       "home/Pricing.tsx",
     ];
