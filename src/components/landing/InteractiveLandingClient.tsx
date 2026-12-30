@@ -369,7 +369,7 @@ export function InteractiveLandingClient({
           onExpandedChange={setExpanded}
         >
           <h1>
-            <span>Undangan seindah</span> <span>hari kalian.</span>
+            <span>Siap-siap ditanya,</span> <span>“Bikin di mana?”</span>
           </h1>
           <p>Undangan pernikahan digital. Tulis nama kalian, geser sampulnya, lalu buka di sini.</p>
           <div className="vh-names" style={{ "--len": bride.length + groom.length + 3 } as CSSProperties}>

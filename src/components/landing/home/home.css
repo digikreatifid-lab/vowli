@@ -122,8 +122,8 @@ html.vh-locked { overflow: hidden; }
   --ch: 55svh;
   --cw: calc(var(--ch) * 0.5625);
   --k: 0.94;
-  --h1: min(11.8vw, 64px);
-  --top: calc(var(--head) + var(--h1) * 1.96 + 166px);
+  --h1: min(12.4vw, 64px);
+  --top: calc(var(--head) + var(--h1) * 1.96 + 172px);
   --rest: calc(var(--head) + 6px);
   position: relative;
 }
@@ -143,7 +143,7 @@ html.vh-locked { overflow: hidden; }
 .vh-hero h1 { font-family: var(--display); font-weight: 300; font-size: var(--h1); line-height: 0.98; letter-spacing: -0.04em; white-space: nowrap; }
 .vh-hero h1 span { display: block; }
 .vh-hero > p { margin-top: 14px; max-width: 34ch; min-height: 3.1em; font-size: 1rem; color: var(--soft); text-wrap: balance; }
-.vh-names { display: flex; align-items: center; justify-content: center; gap: 36px; margin-top: 12px; }
+.vh-names { display: flex; align-items: center; justify-content: center; gap: 36px; margin-top: 18px; }
 .vh-names > span { display: inline-flex; align-items: baseline; font-family: var(--display); font-size: min(1.875rem, calc((100vw - 2 * var(--edge)) / (var(--len) * 0.56))); line-height: 1.2; letter-spacing: -0.02em; }
 .vh-names .vh-btn { display: none; }
 .vh-amp { padding-inline: 0.3em; }
@@ -277,6 +277,7 @@ html.vh-locked { overflow: hidden; }
   .vh-header .vh-btn-small { padding-inline: 15px; font-size: 0.875rem; }
   .vh-pill .vh-pill-open { min-width: 124px; padding-inline: 2px; font-size: 0.9375rem; }
 }
+@media (max-width: 345px) { .vh-header .vh-btn-small { padding-inline: 11px; font-size: 0.8125rem; } .vh-header { gap: 8px; } .vh-header > :first-child { flex: none; transform: scale(0.84); transform-origin: 0 50%; margin-right: -18px; } }
 @media (min-width: 560px) and (max-width: 899px) {
   .vh-copy section { display: grid; justify-items: center; text-align: center; }
   .vh-copy h2 { font-size: 2.75rem; }
@@ -307,7 +308,7 @@ html.vh-locked { overflow: hidden; }
   .vh-journey {
     --ch: min(74svh, 747px);
     --k: 0.82;
-    --h1: min(7.15vw, 14.5svh, 138px);
+    --h1: min(6.6vw, 14.5svh, 138px);
     --top: calc(var(--head) + var(--h1) + 176px);
     --rest: calc((100svh - var(--ch)) / 2 + 18px);
   }
