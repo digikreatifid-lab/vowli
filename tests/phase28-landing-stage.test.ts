@@ -25,6 +25,13 @@ describe("Halaman depan: kipas sampul", () => {
     expect(LANDING_THEMES[0]?.id).toBe(OPENING_THEME_ID);
   });
 
+  it("daftar tema di HP: tiap kelompok punya tab, dan batas sampul awal sama di kode dan CSS", () => {
+    const src = readFileSync(join(root, "src/components/landing/home/ThemeIndex.tsx"), "utf8");
+    for (const group of new Set(LANDING_THEMES.map((t) => t.group))) expect(src).toMatch(new RegExp(`id: "${group}", title: ".+", tab: ".+"`));
+    const first = Number(/FIRST_COVERS = (\d+)/.exec(src)?.[1]);
+    expect(css).toContain(`[data-all="false"] li:nth-child(n + ${first + 1})`);
+  });
+
   it("setiap tema punya sampul kecil yang ringan dan letak nama yang wajar", () => {
     for (const t of LANDING_THEMES) {
       for (const [size, max] of [[240, 40_000], [480, 130_000]] as const) {

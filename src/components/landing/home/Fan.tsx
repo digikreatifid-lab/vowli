@@ -41,7 +41,7 @@ export function Cover({
         fetchPriority={first ? "high" : undefined}
         draggable={false}
       />
-      <span className="vh-cover-names" style={{ top: `${theme.coverTop}%`, "--word": word } as CSSProperties}>
+      <span className="vh-cover-names" style={{ "--top": `${theme.coverTop}%`, "--word": word } as CSSProperties}>
         <span>{bride}</span> <span>&amp;&nbsp;{groom}</span>
       </span>
     </span>

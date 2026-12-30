@@ -195,7 +195,7 @@ html.vh-locked { overflow: hidden; }
 .vh-card button { display: block; width: 100%; height: 100%; cursor: inherit; transition: transform 0.6s var(--glide); }
 .vh-cover { position: relative; display: block; width: 100%; height: 100%; container-type: inline-size; border-radius: 18px; overflow: hidden; background: var(--moss); box-shadow: 0 0 0 1px rgb(18 51 42 / 0.07), -14px 26px 48px -26px rgb(18 51 42 / 0.55); }
 .vh-cover img { width: 100%; height: 100%; object-fit: cover; }
-.vh-cover-names { position: absolute; inset-inline: 20%; text-align: center; font-family: var(--display); font-weight: 340; font-size: min(12.8cqi, calc(58cqi / (var(--word) * 0.61))); line-height: 1.04; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.vh-cover-names { position: absolute; inset-inline: 20%; top: var(--top); text-align: center; font-family: var(--display); font-weight: 340; font-size: min(12.8cqi, calc(58cqi / (var(--word) * 0.61))); line-height: 1.04; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .vh-cover-names > span { display: block; }
 
 .vh-live { position: absolute; inset: 0; z-index: 30; border-radius: 18px; overflow: hidden; }
@@ -349,31 +349,46 @@ html.vh-locked { overflow: hidden; }
 }
 
 /* ---------- Daftar tema ---------- */
-.vh-index-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 48px; }
-.vh-index-group h3 { font-weight: 600; }
+.vh-index-tabs { justify-content: space-between; margin-top: 28px; border-bottom: 1px solid var(--mist); }
+.vh-index-tabs button { position: relative; min-height: 52px; font-weight: 500; }
+.vh-index-tabs button[aria-pressed="true"] { text-decoration: none; }
+.vh-index-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--leaf); }
 .vh-index-group > div p { color: var(--soft); }
-.vh-index-group ul { display: flex; gap: 12px; margin: 16px calc(-1 * var(--edge)) 0; padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
-.vh-index-group ul::-webkit-scrollbar { display: none; }
-.vh-index-group li { flex: none; width: 38vw; max-width: 168px; scroll-snap-align: start; }
-.vh-index-group button { display: block; width: 100%; padding-bottom: 4px; text-align: left; }
-.vh-index-group .vh-cover { aspect-ratio: 9 / 16; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgb(18 51 42 / 0.08); }
-.vh-index-group button > span:last-child { display: block; margin-top: 10px; font-size: 0.9375rem; line-height: 1.3; }
+.vh-index-group li button { display: block; width: 100%; text-align: left; }
+.vh-index-group .vh-cover { aspect-ratio: 5 / 8; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgb(18 51 42 / 0.08); }
+.vh-index-group li button > span:last-child { display: block; margin-top: 10px; font-size: 0.9375rem; line-height: 1.3; }
+@media (max-width: 899.98px) {
+  .vh-index { padding-block: 72px; }
+  .vh-index .vh-h2 { font-size: min(8.5vw, 3.25rem); }
+  .vh-index .vh-h2 > span { display: block; }
+  .vh-index-group:not([data-on="true"]) { display: none; }
+  .vh-index-group { margin-top: 20px; animation: vh-soft 0.35s ease-out; }
+  .vh-index-group h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vh-index-group ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin-top: 16px; }
+  .vh-index-group[data-all="false"] li:nth-child(n + 7) { display: none; }
+  /* Nama di semua sampul sejajar; hanya naik bila gambar temanya memang butuh tempat (Terra Relief). */
+  .vh-index-group .vh-cover-names { top: min(38%, calc(var(--top) + 8%)); translate: 0 -50%; }
+  .vh-index-more { width: 100%; margin-top: 32px; }
+}
+@media (min-width: 600px) and (max-width: 899.98px) { .vh-index-group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; } }
+@keyframes vh-soft { from { opacity: 0; } }
 .vh-peek { position: fixed; left: 0; top: 0; z-index: 30; width: 264px; aspect-ratio: 9 / 16; pointer-events: none; opacity: 0; transition: opacity 0.2s, translate 0.55s var(--glide); }
 .vh-peek[data-on="true"] { opacity: 1; }
 .vh-peek .vh-cover { animation: vh-turn 0.5s var(--glide); }
 @keyframes vh-turn { from { clip-path: inset(0 0 100% 0 round 22px); } to { clip-path: inset(0 0 0 0 round 22px); } }
 @media (hover: none) { .vh-peek { display: none; } }
 @media (min-width: 900px) {
-  .vh-index-groups { gap: 64px; margin-top: 88px; }
+  .vh-index-tabs, .vh-index-more, .vh-index-group p > span { display: none; }
+  .vh-index-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: 88px; }
   .vh-index-group { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 19fr); }
   .vh-index-group > div { padding-top: 9px; }
-  .vh-index-group ul { flex-wrap: wrap; gap: 4px 36px; margin: 0; padding: 0; overflow: visible; }
-  .vh-index-group li { width: auto; max-width: none; }
-  .vh-index-group button { display: inline-flex; align-items: center; gap: 14px; width: auto; min-height: 68px; padding: 0; transition: opacity 0.3s; }
-  .vh-index-group .vh-cover { width: 32px; flex: none; border-radius: 5px; }
+  .vh-index-group h3 { font-weight: 600; }
+  .vh-index-group ul { display: flex; flex-wrap: wrap; gap: 4px 36px; }
+  .vh-index-group li button { display: inline-flex; align-items: center; gap: 14px; width: auto; min-height: 68px; padding: 0; transition: opacity 0.3s; }
+  .vh-index-group .vh-cover { width: 32px; aspect-ratio: 9 / 16; flex: none; border-radius: 5px; }
   .vh-index-group .vh-cover-names { display: none; }
-  .vh-index-group button > span:last-child { margin: 0; font-family: var(--display); font-weight: 330; font-size: clamp(2rem, 3.05vw, 2.875rem); line-height: 1.1; letter-spacing: -0.035em; }
-  .vh-index-group button[data-dim="true"] { opacity: 0.35; }
+  .vh-index-group li button > span:last-child { margin: 0; font-family: var(--display); font-weight: 330; font-size: clamp(2rem, 3.05vw, 2.875rem); line-height: 1.1; letter-spacing: -0.035em; }
+  .vh-index-group li button[data-dim="true"] { opacity: 0.35; }
 }
 
 /* ---------- Sebar ke tamu ---------- */
