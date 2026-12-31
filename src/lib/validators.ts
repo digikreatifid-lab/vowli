@@ -1,4 +1,5 @@
 import { applyCountryProfile, type CountryCode } from "@/lib/countryProfiles";
+import { sampleEventDate } from "@/lib/format";
 import { z } from "zod";
 import {
   DEFAULT_THEME_ID,
@@ -514,9 +515,14 @@ export function createStarterInvitationContent(params?: {
   theme_id?: string;
   bride_nick?: string;
   groom_nick?: string;
+  /** Tanggal acara YYYY-MM-DD. Tanpa ini dipakai tanggal contoh yang belum lewat. */
+  hero_date?: string;
   country?: CountryCode;
 }): InvitationContentJSON {
-  const c = createDefaultInvitationContent({ theme_id: params?.theme_id });
+  const c = createDefaultInvitationContent({
+    theme_id: params?.theme_id,
+    hero_date: params?.hero_date ?? sampleEventDate(new Date()),
+  });
   const bride = params?.bride_nick?.trim() || "Wulan";
   const groom = params?.groom_nick?.trim() || "Brian";
   c.meta.og_title = `Undangan Pernikahan ${bride} & ${groom}`;

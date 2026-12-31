@@ -78,6 +78,21 @@ export function buildWhatsAppBroadcastMessage(params: {
     .replace(/\{\{link\}\}/g, url.toString());
 }
 
+/** true bila teks berupa tanggal YYYY-MM-DD yang benar-benar ada. */
+export function isIsoDate(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  // Date.parse menerima 30 Februari dan menggesernya ke Maret, jadi hasilnya dicocokkan lagi.
+  const ms = Date.parse(`${v}T00:00:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v;
+}
+
+/** Sabtu sekitar lima bulan dari sekarang: tanggal contoh yang tidak pernah lewat. YYYY-MM-DD. */
+export function sampleEventDate(now: Date): string {
+  const d = new Date(now.getTime() + 150 * 86_400_000);
+  d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 /**
  * Menghasilkan tautan Google Calendar akurat berdasarkan zona waktu WIB/WITA/WIT.
  */

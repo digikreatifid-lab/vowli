@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MulaiClient } from "@/app/mulai/MulaiClient";
+import { isIsoDate } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import { THEME_REGISTRY } from "@/themes/registry";
@@ -20,13 +21,14 @@ export const metadata: Metadata = {
 export default async function MulaiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string; country?: string }>;
+  searchParams: Promise<{ theme?: string; voucher?: string; w?: string; p?: string; d?: string; country?: string }>;
 }) {
   const params = await searchParams;
   const cleanNick = (v?: string) =>
     v?.replace(/[^\p{L}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30) || undefined;
   const brideNick = cleanNick(params.w);
   const groomNick = cleanNick(params.p);
+  const heroDate = isIsoDate(params.d) ? params.d : undefined;
   const theme = params.theme && THEME_REGISTRY[params.theme] ? params.theme : undefined;
   const voucher = params.voucher?.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40) || undefined;
   const parsedCountry = params.country ? parseCountry(params.country) : undefined;
@@ -39,10 +41,11 @@ export default async function MulaiPage({
     qs.set("w", brideNick);
     qs.set("p", groomNick);
   }
+  if (heroDate) qs.set("d", heroDate);
   const self = `/mulai${qs.size ? `?${qs.toString()}` : ""}`;
 
   if (!isSupabaseConfigured()) {
-    return <MulaiClient mode="local" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
+    return <MulaiClient mode="local" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} heroDate={heroDate} suffix={theme ? `?theme=${encodeURIComponent(theme)}` : ""} />;
   }
 
   const supabase = await createSupabaseServerClient();
@@ -75,5 +78,5 @@ export default async function MulaiPage({
     redirect(`/builder/${encodeURIComponent(draft.id)}${suffix}`);
   }
 
-  return <MulaiClient mode="cloud" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} suffix={suffix} />;
+  return <MulaiClient mode="cloud" country={country} theme={theme} brideNick={brideNick} groomNick={groomNick} heroDate={heroDate} suffix={suffix} />;
 }
