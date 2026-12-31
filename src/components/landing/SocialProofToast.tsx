@@ -73,7 +73,7 @@ export function SocialProofToast({ lang }: { lang: Lang }) {
     <div
       role="status"
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className="fixed bottom-4 left-4 z-40 max-w-[300px] rounded-control bg-white border border-vowli-border shadow-lg px-4 py-3 flex items-start gap-3"
+      className="vk-toast fixed bottom-4 left-4 z-40 max-w-[300px] rounded-control bg-white border border-vowli-border shadow-lg px-4 py-3 flex items-start gap-3"
     >
       <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white text-xs">✓</span>
       <div className="text-sm leading-snug text-vowli-ink">

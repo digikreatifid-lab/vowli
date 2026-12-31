@@ -5,7 +5,7 @@ import { createDefaultInvitationContent } from "@/lib/validators";
 
 /**
  * Undangan contoh yang tampil di dalam bingkai HP di halaman depan.
- * Isinya sama dengan /citra-dimas; nama, tanggal, tamu, foto, dan tema dikirim
+ * Isinya sama dengan /citra-dimas; nama, tanggal, tamu, dan tema dikirim
  * halaman depan lewat postMessage (lihat demoProtocol.ts). Tidak ada data yang disimpan.
  */
 export const revalidate = 3600;

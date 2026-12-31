@@ -36,7 +36,6 @@ function applyState(base: InvitationContentJSON, s: DemoState): InvitationConten
   const bride = s.bride.trim() || base.couple.bride.nick;
   const groom = s.groom.trim() || base.couple.groom.nick;
   const customNames = bride !== base.couple.bride.nick || groom !== base.couple.groom.nick;
-  const photos = base.gallery.photos;
   return {
     ...base,
     theme_id: s.themeId,
@@ -51,13 +50,6 @@ function applyState(base: InvitationContentJSON, s: DemoState): InvitationConten
         }
       : base.couple,
     events: base.events.map((ev) => ({ ...ev, date: s.date })),
-    ...(s.photoUrl
-      ? {
-          cover: { ...base.cover, photo_url: s.photoUrl },
-          closing: { ...base.closing, photo_url: s.photoUrl },
-          gallery: { ...base.gallery, photos: [s.photoUrl, ...photos.slice(1)] },
-        }
-      : {}),
   };
 }
 
@@ -130,6 +122,8 @@ export function DemoStageClient({
       }
       const next = msg.state;
       if (themeRef.current === next.themeId) {
+        // Kembali ke tema yang sedang tampil: batalkan tema lain yang masih dimuat.
+        latest.current++;
         setState(next);
         return;
       }
@@ -162,7 +156,6 @@ export function DemoStageClient({
         groom: content.couple.groom.nick,
         date: content.hero_date,
         guest: "Tamu Undangan",
-        photoUrl: null,
         sound: true,
       });
     } else {

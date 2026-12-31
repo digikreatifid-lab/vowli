@@ -104,7 +104,7 @@ export function AskWhatsappButton() {
           setOpen(true);
           trackPixel("Contact", { content_name: "landing_whatsapp" });
         }}
-        className="vh-wa fixed right-4 bottom-5 z-40 inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:pl-3.5 sm:pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95 cursor-pointer"
+        className="vk-wa fixed right-4 bottom-5 z-40 inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:pl-3.5 sm:pr-4 rounded-full bg-[#25D366] text-white text-sm font-bold shadow-lg shadow-black/20 hover:brightness-95 cursor-pointer"
         aria-label="Tanya admin Vowli lewat WhatsApp"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="w-5 h-5 fill-current">

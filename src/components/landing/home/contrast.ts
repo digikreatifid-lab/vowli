@@ -1,4 +1,4 @@
-/** Hitungan kontras WCAG kecil, dipakai tes untuk menjaga warna halaman depan tetap terbaca. */
+/** Terang warna dan kontras WCAG: memilih bayangan nama di sampul, dan dipakai tes warna halaman depan. */
 
 export function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1, 7), 16);

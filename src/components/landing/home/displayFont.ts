@@ -1,10 +1,10 @@
 import localFont from "next/font/local";
 
-/** Newsreader (OFL), huruf judul halaman depan. Sudah dipangkas ke huruf Latin dan ukuran besar. */
+/** Ysabeau (OFL), huruf judul dan harga halaman depan. Sudah dipangkas ke huruf Latin, tebal 300 sampai 600. */
 export const displayFont = localFont({
-  src: "./fonts/newsreader-display.woff2",
-  weight: "300 450",
+  src: "./fonts/ysabeau.woff2",
+  weight: "300 600",
   display: "swap",
   variable: "--font-display",
-  adjustFontFallback: "Times New Roman",
+  adjustFontFallback: "Arial",
 });

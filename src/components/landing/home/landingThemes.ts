@@ -20,12 +20,10 @@ export interface LandingTheme {
 }
 
 /**
- * Urutan sampul di kipas, disusun menurut warna supaya peralihannya halus: hijau, putih, ungu,
- * biru malam, gelap, emas adat, lalu kembali ke gading. Yang pertama tampil di tengah saat
- * halaman dibuka; yang terakhir berada tepat di kirinya. Tema baru yang belum terdaftar di sini
- * otomatis masuk sebelum tema penutup lingkaran.
+ * Urutan tema di tiap kelompok pada daftar tema, disusun menurut warna supaya peralihannya halus.
+ * Tema baru yang belum terdaftar di sini otomatis tampil paling akhir di kelompoknya.
  */
-const FAN_ORDER: ReadonlyArray<string> = [
+const THEME_ORDER: ReadonlyArray<string> = [
   "sage-and-shadow",
   "sylvan-mist",
   "seraphine",
@@ -60,7 +58,17 @@ const FAN_ORDER: ReadonlyArray<string> = [
 ];
 
 /** Tema yang tampil pertama kali. */
-export const OPENING_THEME_ID = "sage-and-shadow";
+export const OPENING_THEME_ID = "lumiere-royale";
+
+/** Enam pilihan cepat di bawah formulir nama, sekaligus contoh dari tiap suasana. */
+export const QUICK_THEME_IDS: ReadonlyArray<string> = [
+  OPENING_THEME_ID,
+  "sylvan-mist",
+  "moon-navy",
+  "keraton-kencana",
+  "mauve-noir",
+  "amethyst-dusk",
+];
 
 /** Dua tema lama yang belum memakai Theme Kit. */
 const LEGACY_COVER = { ink: "#FFFFFF", top: 32 };
@@ -79,8 +87,8 @@ function toLandingTheme(entry: ThemeCatalogEntry): LandingTheme {
 }
 
 function rank(id: string): number {
-  const at = FAN_ORDER.indexOf(id);
-  return at === -1 ? FAN_ORDER.length - 1.5 : at;
+  const at = THEME_ORDER.indexOf(id);
+  return at === -1 ? THEME_ORDER.length : at;
 }
 
 export const LANDING_THEMES: ReadonlyArray<LandingTheme> = THEME_CATALOG_LIST.map(toLandingTheme).sort(

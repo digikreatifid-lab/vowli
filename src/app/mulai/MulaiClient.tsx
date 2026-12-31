@@ -12,6 +12,7 @@ export function MulaiClient({
   suffix,
   brideNick,
   groomNick,
+  heroDate,
   country,
 }: {
   mode: "cloud" | "local";
@@ -19,6 +20,8 @@ export function MulaiClient({
   suffix: string;
   brideNick?: string;
   groomNick?: string;
+  /** Tanggal acara dari halaman depan, YYYY-MM-DD. */
+  heroDate?: string;
   country?: "id" | "my" | "uk" | "us" | "ae" | "sg";
 }) {
   const router = useRouter();
@@ -31,7 +34,7 @@ export function MulaiClient({
     started.current = true;
     const themeQs = suffix;
     if (mode === "local") {
-      const created = createNewLocalInvitation({ brideNick, groomNick, themeId: theme, country });
+      const created = createNewLocalInvitation({ brideNick, groomNick, themeId: theme, heroDate, country });
       router.replace(`/builder/${encodeURIComponent(created.id)}${themeQs}`);
       return;
     }
@@ -44,6 +47,7 @@ export function MulaiClient({
             bride_nick: brideNick || "Wulan",
             groom_nick: groomNick || "Brian",
             ...(theme ? { theme_id: theme } : {}),
+            ...(heroDate ? { hero_date: heroDate } : {}),
             ...(country ? { country } : {}),
           }),
         });
@@ -57,7 +61,7 @@ export function MulaiClient({
         setFailed(true);
       }
     })();
-  }, [mode, theme, suffix, router, brideNick, groomNick, country]);
+  }, [mode, theme, suffix, router, brideNick, groomNick, heroDate, country]);
 
   return (
     <main className="vowli-ui flex-1 min-h-[70vh] grid place-items-center px-4 bg-vowli-canvas text-vowli-ink">

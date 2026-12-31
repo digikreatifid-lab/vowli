@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/status";
 import {
   createStarterInvitationContent,
+  isoDateSchema,
   sanitizeSlug,
   slugSchema,
 } from "@/lib/validators";
@@ -17,6 +18,7 @@ const createInvitationSchema = z.object({
   bride_nick: z.string().trim().min(1).max(50).default("Wulan"),
   groom_nick: z.string().trim().min(1).max(50).default("Brian"),
   theme_id: z.string().trim().min(3).max(60).default(DEFAULT_THEME_ID),
+  hero_date: isoDateSchema.optional(),
 });
 
 export async function GET() {
@@ -95,14 +97,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const { bride_nick, groom_nick, theme_id, country } = parsed.data;
+  const { bride_nick, groom_nick, theme_id, hero_date, country } = parsed.data;
   const baseSlug = sanitizeSlug(`${bride_nick}-${groom_nick}`) || "undangan-kami";
   const suffix = crypto.randomBytes(2).toString("hex");
   const candidateSlug = slugSchema.safeParse(baseSlug).success
     ? `${baseSlug}-${suffix}`
     : `undangan-${suffix}`;
 
-  const initialContent = createStarterInvitationContent({ theme_id, bride_nick, groom_nick, country });
+  const initialContent = createStarterInvitationContent({ theme_id, bride_nick, groom_nick, hero_date, country });
 
   const { data, error } = await supabase
     .from("invitations")
